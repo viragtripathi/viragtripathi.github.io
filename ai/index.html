@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090a10">
+<script src="../assets/theme.js"></script>
+<title>AI Engineering Fieldbook · Virag Tripathi</title>
+<meta name="description" content="Learn machine learning, GenAI, agents and GPU inference with interactive simulations, runnable Python and mock engineering interviews.">
+<link rel="canonical" href="https://viragtripathi.github.io/ai/">
+<link rel="icon" href="sun.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fieldbook.css">
+<link rel="stylesheet" href="sims.css">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="stylesheet" href="../assets/orbit.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap navrow">
+<a class="logo" href="#home"><img alt="" src="sun.svg" width="33" height="33">AI Fieldbook</a>
+<nav aria-label="Fieldbook">
+<a id="home" href="#home">Overview</a>
+<a id="chapters" href="#chapters">Chapters</a>
+<a id="labs" href="#labs">Python labs</a>
+<a id="interviews" href="#interviews">Interviews</a>
+<a id="glossary" href="#glossary">Glossary</a>
+</nav>
+<div class="utils">
+<button id="searchbtn" class="searchbtn" aria-label="Search fieldbook"><span data-icon="search"></span><span>Search</span><kbd>/</kbd></button>
+<button type="button" class="circle" data-theme-toggle aria-label="Switch to light mode"></button>
+<button id="sound" class="circle" aria-label="Turn on sound" title="Turn on sound" aria-pressed="false"><span data-icon="mute"></span></button>
+</div>
+</div></header>
+<main id="main" tabindex="-1">
+<noscript><h1>AI Engineering Fieldbook</h1><p>Enable JavaScript to use the interactive course. <a href="ai-labs.ipynb" download>Download the Python notebook</a> to run the labs locally.</p></noscript>
+</main>
+<footer class="wrap"><a href="../index.html">← Virag Tripathi</a><a href="../lab/index.html">Play Pip’s AI Lab</a><a id="progress" href="#progress">My progress</a><a id="sources" href="#sources">Sources</a><button id="motion">Pause motion</button></footer>
+<dialog id="finder" aria-label="Search all material"><div class="searchline"><span data-icon="search"></span><input id="q" type="search" autocomplete="off" placeholder="Search lessons, terms, code, interviews…" aria-label="Search everything"><button class="iconbtn" data-close aria-label="Close search"><span data-icon="x"></span></button></div><div id="hits"></div></dialog>
+<dialog id="tour" aria-label="A tour of AI engineering"></dialog>
+<dialog id="definition" aria-labelledby="term-title">
+  <div class="term-card">
+    <div class="between">
+      <button id="term-back" class="wordlink" hidden>← Back</button>
+      <span class="eyebrow" id="term-label">Fieldbook glossary</span>
+      <button class="iconbtn" id="term-close" aria-label="Close definitions" data-icon="x"></button>
+    </div>
+    <h2 id="term-title" tabindex="-1"></h2>
+    <div id="term-entry"></div>
+    <div id="term-search" hidden>
+      <input id="term-query" type="search" aria-label="Search all definitions" placeholder="Search all definitions…">
+      <p id="term-count" class="small" role="status"></p>
+      <div id="term-options"></div>
+    </div>
+  </div>
+</dialog>
+<script>window.lessons = [];</script>
+<script src="content/foundations.js"></script>
+<script src="content/models.js"></script>
+<script src="content/retrieval.js"></script>
+<script src="content/agents.js"></script>
+<script src="content/inference.js"></script>
+<script src="content/production.js"></script>
+<script src="content/labs.js"></script>
+<script src="content/python.js"></script>
+<script src="content/interviews.js"></script>
+<script src="art.js"></script>
+<script src="sims.js"></script>
+<script src="definitions.js"></script>
+<script src="../assets/worlds.js"></script>
+<script src="../assets/orbit.js"></script>
+<script src="fieldbook.js"></script>
+</body></html>

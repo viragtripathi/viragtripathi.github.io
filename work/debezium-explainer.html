@@ -1,5 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b14">
+<script src="../assets/theme.js"></script>
 <title>CockroachDB + Debezium: interactive walkthrough — Virag Tripathi</title>
 <meta name="description" content="Explore how CockroachDB changes move through Debezium. Compare deployment modes, inspect the pipeline, and follow a demo before running it yourself.">
 <link rel="canonical" href="https://viragtripathi.github.io/work/debezium-explainer.html">
@@ -8,10 +10,11 @@
 <meta property="og:type" content="website"><meta property="og:url" content="https://viragtripathi.github.io/work/debezium-explainer.html">
 <meta property="og:image" content="https://viragtripathi.github.io/assets/social-preview.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/favicon.svg"><link rel="stylesheet" href="../assets/debezium-explainer.css">
+<link rel="stylesheet" href="../assets/theme.css">
 <script src="../assets/debezium-explainer.js" defer></script></head><body>
 <a class="skip" href="#main">Skip to walkthrough</a>
 <nav class="portfolio-nav" aria-label="Portfolio navigation"><a class="portfolio-brand" href="../index.html"><span class="monogram">vt</span> Virag Tripathi</a><a href="debezium.html">The project story</a><a href="https://github.com/viragtripathi/debezium-cockroachdb-examples">Run the demos</a><a href="../resume.html">Resume</a></nav>
-<header class="top"><div class="top-in"><div class="top-row"><div class="brand"><div><h1>CockroachDB + Debezium</h1><div class="sub">Follow the data · an interactive walkthrough</div></div></div><div class="spacer"></div><button class="hbtn" id="motionBtn" aria-pressed="false">Pause motion</button><button class="hbtn icon" id="themeBtn" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"></svg></button></div><nav class="timeline" id="timeline" aria-label="Walkthrough chapters"></nav></div></header>
+<header class="top"><div class="top-in"><div class="top-row"><div class="brand"><div><h1>CockroachDB + Debezium</h1><div class="sub">Follow the data · an interactive walkthrough</div></div></div><div class="spacer"></div><button class="hbtn" id="motionBtn" aria-pressed="false">Pause motion</button><button type="button" data-theme-toggle aria-label="Switch to light mode"></button></div><nav class="timeline" id="timeline" aria-label="Walkthrough chapters"></nav></div></header>
 <main id="main" class="stage-wrap"><p id="chapterStatus" class="sr-only" role="status" aria-live="polite"></p><section class="stage pad-lg" id="stage" aria-label="Current chapter"></section>
 <div class="chapter-controls"><button class="pbtn" id="prevBtn">Previous</button><span class="chapter-count" id="scTc">01 / 09</span><button class="pbtn primary" id="nextBtn">Next</button></div>
 <details class="presenter"><summary>Presenter notes</summary><div class="sc-body" id="scBody"></div></details>

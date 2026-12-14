@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none" stroke-linejoin="round">
+<defs>
+  <radialGradient id="sky" r=".77">
+    <stop offset="0.0" stop-color="#57250e"/>
+    <stop offset="0.72" stop-color="#1f1310"/>
+    <stop offset="1.0" stop-color="#0b0d14"/>
+  </radialGradient>
+  <radialGradient id="fade" r=".68">
+    <stop offset="0.0" stop-color="#0a0b11" stop-opacity="0"/>
+    <stop offset="0.48" stop-color="#0a0b11" stop-opacity="0"/>
+    <stop offset="1.0" stop-color="#0a0b11" stop-opacity=".75"/>
+  </radialGradient>
+  <radialGradient id="radiance">
+    <stop offset="0.0" stop-color="#ff6408"/>
+    <stop offset="0.18" stop-color="#ff6408" stop-opacity=".55"/>
+    <stop offset="0.49" stop-color="#ff6408" stop-opacity=".18"/>
+    <stop offset="0.75" stop-color="#ff6408" stop-opacity=".035"/>
+    <stop offset="1.0" stop-color="#ff6408" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="light">
+    <stop offset="0.0" stop-color="#ffc56a"/>
+    <stop offset="0.18" stop-color="#ffc56a" stop-opacity=".55"/>
+    <stop offset="0.49" stop-color="#ffc56a" stop-opacity=".18"/>
+    <stop offset="0.75" stop-color="#ffc56a" stop-opacity=".035"/>
+    <stop offset="1.0" stop-color="#ffc56a" stop-opacity="0"/>
+  </radialGradient>
+  <g id="pulse">
+    <ellipse cx="0" cy="0" rx="27" ry="27" fill="url(#radiance)" opacity="0.62"/>
+    <ellipse cx="0" cy="0" rx="9" ry="9" fill="url(#light)" opacity="0.7"/>
+    <ellipse cx="0" cy="0" rx="3.7" ry="3.7" fill="#fff5d8"/>
+  </g>
+  <pattern id="floor" width="112" height="56" patternUnits="userSpaceOnUse">
+    <path d="M0 0L112 56M0 56L112 0" stroke="#ff9c4d" stroke-opacity=".13" fill="none"/>
+    <circle cx="56" cy="28" r="1.5" fill="#ff9c4d" fill-opacity=".48"/>
+  </pattern>
+  <pattern id="pores" width="6" height="6" patternUnits="userSpaceOnUse">
+    <circle cx="3" cy="3" r=".86" fill="#ffc56a"/>
+  </pattern>
+  <path id="star" d="M-11 0Q-1.3 -1 0 -12Q1.2 -1.3 11 0Q1.1 1 0 12Q-1.1 1 -11 0" fill="#fffde7"/>
+  <linearGradient id="barrel">
+    <stop offset="0.0" stop-color="#aa4014"/>
+    <stop offset="0.06" stop-color="#ea6a16"/>
+    <stop offset="0.18" stop-color="#a33d10"/>
+    <stop offset="0.4" stop-color="#67280b"/>
+    <stop offset="0.59" stop-color="#31120d"/>
+    <stop offset="0.87" stop-color="#762309"/>
+    <stop offset="0.97" stop-color="#e0640d"/>
+    <stop offset="1.0" stop-color="#ffbc4b"/>
+  </linearGradient>
+  <linearGradient id="brass">
+    <stop offset="0.0" stop-color="#ffdf7c"/>
+    <stop offset="0.2" stop-color="#ff9516"/>
+    <stop offset="0.4" stop-color="#fff6c5"/>
+    <stop offset="0.6" stop-color="#ffb23d"/>
+    <stop offset="0.8" stop-color="#ff7316"/>
+    <stop offset="1.0" stop-color="#ffed9c"/>
+  </linearGradient>
+  <radialGradient id="lid" cx=".45" cy=".4" r=".64">
+    <stop offset="0.0" stop-color="#fa7b22"/>
+    <stop offset="0.25" stop-color="#963114"/>
+    <stop offset="0.5" stop-color="#551e0d"/>
+    <stop offset="0.75" stop-color="#c75209"/>
+    <stop offset="1.0" stop-color="#ff9f1e"/>
+  </radialGradient>
+  <linearGradient id="strip" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0.0" stop-color="#ff9e1b" stop-opacity=".68"/>
+    <stop offset="0.333" stop-color="#ff681b" stop-opacity="0"/>
+    <stop offset="0.667" stop-color="#ff9e1b" stop-opacity="0"/>
+    <stop offset="1.0" stop-color="#ffb437" stop-opacity=".4"/>
+  </linearGradient>
+  <linearGradient id="glass" x2=".9" y2=".6">
+    <stop offset="0.0" stop-color="#ffd649" stop-opacity="1"/>
+    <stop offset="0.5" stop-color="#fb7503" stop-opacity=".32"/>
+    <stop offset="1.0" stop-color="#ae4a05" stop-opacity=".86"/>
+  </linearGradient>
+  <linearGradient id="shadow" x2=".9" y2=".6">
+    <stop offset="0.0" stop-color="#761804"/>
+    <stop offset="0.5" stop-color="#471309"/>
+    <stop offset="1.0" stop-color="#ad410a"/>
+  </linearGradient>
+  <linearGradient id="current">
+    <stop offset="0.0" stop-color="#ff7226" stop-opacity="0"/>
+    <stop offset="0.2" stop-color="#f97c16"/>
+    <stop offset="0.4" stop-color="#fff491"/>
+    <stop offset="0.6" stop-color="#ff850d"/>
+    <stop offset="0.8" stop-color="#ffc05b"/>
+    <stop offset="1.0" stop-color="#ffce80"/>
+  </linearGradient>
+  <g id="disk">
+    <ellipse cx="0" cy="50" rx="145" ry="65" fill="url(#radiance)" opacity="0.72"/>
+    <ellipse cx="0" cy="46" rx="101" ry="40" fill="#ff901a" stroke="#ffce50" stroke-width="3"/>
+    <path d="M-109 0V40a109 41 0 0 0 218 0V0a109 41 0 0 1-218 0Z" fill="url(#barrel)" stroke="#f69e3e" opacity="0.97"/>
+    <path d="M-109 0V40a109 41 0 0 0 218 0V0a109 41 0 0 1-218 0Z" fill="url(#strip)"/>
+    <path d="M-109 0V40a109 41 0 0 0 218 0V0a109 41 0 0 1-218 0Z" fill="url(#pores)" opacity="0.24"/>
+    <path d="M-108 31a108 41 0 0 0 216 0" stroke="#ff580b" stroke-width="5" opacity="0.42"/>
+    <path d="M-109 39a109 41 0 0 0 218 0" stroke="#f85800" stroke-width="8" opacity="0.37"/>
+    <path d="M-109 39a109 41 0 0 0 218 0" stroke="url(#brass)" stroke-width="2.4"/>
+    <path d="M-108 5a108 41 0 0 0 216 0" stroke="#ffb239" stroke-width="1.4" opacity="0.57"/>
+    <path d="M-6 52v18M-10 52v18M-14 52v18M-18 52v18M-22 52v17M-26 52v16M-30 51v16M-34 51v16" stroke="#ffb34f" stroke-width="1.4" opacity="0.7"/>
+    <path d="M45 55l.1 .2m11 -2.6l.1 .2m10 -3l.1 .2" stroke="#ffde71" stroke-width="4.1" stroke-linecap="round"/>
+    <path d="M-109 0a109 41 0 0 1 218 0a109 41 0 0 1-218 0" fill="url(#lid)" stroke="url(#brass)" stroke-width="2"/>
+    <path d="M-109 0a109 41 0 0 1 218 0a109 41 0 0 1-218 0" fill="url(#pores)" opacity="0.34"/>
+    <ellipse cx="0" cy="0" rx="98" ry="36" stroke="#ffbe54" stroke-width="1.2"/>
+  </g>
+  <g id="dock">
+    <ellipse cx="0" cy="20" rx="85" ry="48" fill="url(#radiance)" opacity="0.35"/>
+    <path d="M-50 -1L0 -26L50 -1V13L0 38L-50 13Z" fill="url(#shadow)" stroke="#ff901b" stroke-width="1.4" opacity="0.9"/>
+    <path d="M-50 -1L0 24L50 -1M0 24V38" stroke="#ffbc3c" stroke-width="1.6"/>
+    <path d="M-42 0L0 -21L42 0L0 21Z" fill="#ea5a12" stroke="#ffb633" stroke-width="1.2"/>
+  </g>
+  <g id="packet">
+    <ellipse cx="0" cy="1" rx="79" ry="78" fill="url(#radiance)" opacity="0.74"/>
+    <path d="M-34 -17L0 -34L34 -17V17L0 34L-34 17Z" fill="url(#glass)" stroke="#fff4bc" stroke-width="1.45"/>
+    <path d="M-34 -17L0 0V34L-34 17Z" fill="#fb7a0a" opacity="0.7"/>
+    <path d="M0 0V34L34 17V-17Z" fill="#8c2002" opacity="0.45"/>
+    <path d="M-34 -17L0 0L34 -17M0 0V34" stroke="#ffe786" stroke-width="2"/>
+    <path d="M-34 -17L0 -34L34 -17L0 0Z" fill="#ffce52" stroke="#fff59f" stroke-width="1.2"/>
+    <path d="M-17 -8.5L17 -25.5M-17 -25.5L17 -8.5M0 0L17 -8.5V25M-17 -8.5V25M-34 0L0 17L34 0" stroke="#fff8ce" stroke-width="0.8" opacity="0.68"/>
+  </g>
+  <path d="M-100 268C65 268 59 220 184 220H312C455 220 404 100 544 100H830" id="lane0"/>
+  <path d="M-100 233C21 235 78 223 184 223H830" id="lane1"/>
+  <path d="M-100 190C33 190 95 226 184 226H322C435 226 415 345 540 345H830" id="lane2"/>
+</defs>
+<path d="M0 0H800V450H0Z" fill="url(#sky)"/>
+<path d="M0 0H800V450H0Z" fill="url(#floor)"/>
+<path d="M740 351h.1M784 450h.1M154 133h.1M690 325h.1M103 446h.1M335 293h.1M173 13h.1M421 208h.1M76 52h.1M128 163h.1M485 297h.1M460 210h.1M213 102h.1M324 320h.1M697 171h.1M336 218h.1M94 321h.1M530 412h.1M503 207h.1M83 105h.1M586 124h.1M35 103h.1M96 42h.1M194 129h.1M710 391h.1M290 156h.1M706 131h.1M167 319h.1M120 11h.1M273 361h.1M239 439h.1M224 293h.1M243 28h.1M13 409h.1M660 316h.1M307 143h.1M140 355h.1M662 171h.1M614 369h.1M458 78h.1M653 140h.1" stroke="#ff9c4d" stroke-width="2" opacity="0.37" stroke-linecap="round"/>
+<path d="M569 426h.1M443 80h.1M168 207h.1M723 441h.1M123 353h.1M128 399h.1M594 219h.1M353 114h.1M119 311h.1M53 265h.1M198 223h.1M176 88h.1M82 58h.1M300 1h.1M667 408h.1M322 344h.1M747 205h.1M468 271h.1M774 390h.1M742 27h.1M683 84h.1M120 233h.1M570 170h.1M12 37h.1M587 382h.1" stroke="#ff970c" stroke-width="2.5" opacity="0.82" stroke-linecap="round"/>
+<path d="M111 47h.1M340 131h.1M658 43h.1M678 399h.1M308 339h.1M45 403h.1M27 99h.1M224 262h.1M518 358h.1M12 80h.1M24 341h.1M762 269h.1M138 159h.1M129 214h.1M281 55h.1M397 50h.1M223 122h.1M202 439h.1M231 49h.1M308 64h.1M568 199h.1M142 331h.1M84 229h.1M499 1h.1M183 96h.1M649 159h.1M414 433h.1M97 424h.1M303 105h.1M373 318h.1M305 73h.1M692 371h.1M101 2h.1M282 31h.1" stroke="#ffc56a" stroke-width="1.5" opacity="0.8" stroke-linecap="round"/>
+<ellipse cx="248" cy="302" rx="245" ry="116" fill="url(#radiance)" opacity="0.35"/>
+<ellipse cx="241" cy="287" rx="173" ry="76" opacity="0.58" stroke="#fcb964" stroke-dasharray="1 7" stroke-width="2.5"/>
+<ellipse cx="241" cy="287" rx="151" ry="66" opacity="0.63" stroke="#e69734" stroke-width="1.2"/>
+<ellipse cx="241" cy="297" rx="136" ry="49" fill="#10080a" opacity="0.91"/>
+<ellipse cx="242" cy="221" rx="239" ry="228" fill="url(#radiance)" opacity="0.33"/>
+<g stroke-linecap="round">
+  <use href="#lane0" stroke="#ff4e01" stroke-width="24" opacity="0.19"/>
+  <use href="#lane0" stroke="#ff8905" stroke-width="11" opacity="0.45"/>
+  <use href="#lane0" y="-13" stroke="url(#current)" stroke-width="1.5" opacity="0.7"/>
+  <use href="#lane0" y="-7" stroke="url(#current)" stroke-width="1.5" opacity="0.7"/>
+  <use href="#lane0" stroke="url(#current)" stroke-width="3"/>
+  <use href="#lane0" y="7" stroke="url(#current)" stroke-width="1.5" opacity="0.7"/>
+  <use href="#lane0" y="13" stroke="url(#current)" stroke-width="1.5" opacity="0.7"/>
+  <use href="#lane0" stroke="#fffcd3" stroke-width="3.4" stroke-dasharray="2 19 31 24 9 109" stroke-dashoffset="0"/>
+  <use href="#lane0" y="-13" stroke="#ffeb7e" stroke-width="4" stroke-dasharray="3 127 20 113" stroke-dashoffset="0"/>
+</g>
+<g stroke-linecap="round">
+  <use href="#lane1" stroke="#ff4e01" stroke-width="24" opacity="0.19"/>
+  <use href="#lane1" stroke="#ff8905" stroke-width="11" opacity="0.45"/>
+  <use href="#lane1" y="-13" stroke="url(#current)" stroke-width="1.5" opacity="0.7"/>
+  <use href="#lane1" y="-7" stroke="url(#current)" stroke-width="1.5" opacity="0.7"/>
+  <use href="#lane1" stroke="url(#current)" stroke-width="3"/>
+  <use href="#lane1" y="7" stroke="url(#current)" stroke-width="1.5" opacity="0.7"/>
+  <use href="#lane1" y="13" stroke="url(#current)" stroke-width="1.5" opacity="0.7"/>
+  <use href="#lane1" stroke="#fffcd3" stroke-width="3.4" stroke-dasharray="2 19 31 24 9 109" stroke-dashoffset="65"/>
+  <use href="#lane1" y="-13" stroke="#ffeb7e" stroke-width="4" stroke-dasharray="3 127 20 113" stroke-dashoffset="28"/>
+</g>
+<g stroke-linecap="round">
+  <use href="#lane2" stroke="#ff4e01" stroke-width="24" opacity="0.19"/>
+  <use href="#lane2" stroke="#ff8905" stroke-width="11" opacity="0.45"/>
+  <use href="#lane2" y="-13" stroke="url(#current)" stroke-width="1.5" opacity="0.7"/>
+  <use href="#lane2" y="-7" stroke="url(#current)" stroke-width="1.5" opacity="0.7"/>
+  <use href="#lane2" stroke="url(#current)" stroke-width="3"/>
+  <use href="#lane2" y="7" stroke="url(#current)" stroke-width="1.5" opacity="0.7"/>
+  <use href="#lane2" y="13" stroke="url(#current)" stroke-width="1.5" opacity="0.7"/>
+  <use href="#lane2" stroke="#fffcd3" stroke-width="3.4" stroke-dasharray="2 19 31 24 9 109" stroke-dashoffset="130"/>
+  <use href="#lane2" y="-13" stroke="#ffeb7e" stroke-width="4" stroke-dasharray="3 127 20 113" stroke-dashoffset="56"/>
+</g>
+<g transform="translate(241 128)">
+  <use href="#disk" y="121"/>
+  <use href="#disk" y="60"/>
+  <use href="#disk"/>
+  <ellipse cx="0" cy="0" rx="83" ry="30" opacity="0.78" stroke="#ffca62" stroke-dasharray="1 5" stroke-width="5"/>
+  <ellipse cx="0" cy="0" rx="67" ry="24" opacity="0.85" stroke="#ffe488" stroke-width="1.3"/>
+  <ellipse cx="0" cy="0" rx="104" ry="38" fill="url(#radiance)" opacity="0.89"/>
+  <ellipse cx="0" cy="0" rx="46" ry="17.5" opacity="0.95" stroke="#ffdb64" stroke-width="2.4"/>
+  <ellipse cx="0" cy="0" rx="28" ry="10" fill="#ffd964" opacity="0.95"/>
+  <ellipse cx="0" cy="0" rx="57" ry="21" fill="url(#light)" opacity="0.8"/>
+  <ellipse cx="0" cy="0" rx="14" ry="5" fill="#fffed2"/>
+  <use href="#pulse" transform="translate(106 49) scale(0.9)"/>
+  <use href="#pulse" transform="translate(-98 20) scale(0.9)"/>
+  <use href="#pulse" transform="translate(-69 92)"/>
+  <use href="#star" x="-69" y="92"/>
+  <use href="#pulse" transform="translate(46 198) scale(0.77)"/>
+</g>
+<use href="#dock" x="556" y="109"/>
+<use href="#packet" x="556" y="77"/>
+<use href="#pulse" transform="translate(523 60) scale(0.86)"/>
+<use href="#star" x="523" y="60"/>
+<use href="#dock" x="657" y="232"/>
+<use href="#packet" x="657" y="200"/>
+<use href="#pulse" transform="translate(624 183) scale(0.86)"/>
+<use href="#star" x="624" y="183"/>
+<use href="#dock" x="556" y="354"/>
+<use href="#packet" x="556" y="322"/>
+<use href="#pulse" transform="translate(523 305) scale(0.86)"/>
+<use href="#star" x="523" y="305"/>
+<use href="#pulse" transform="translate(436 180)"/>
+<use href="#pulse" transform="translate(59 273)"/>
+<use href="#pulse" transform="translate(415 223)"/>
+<use href="#pulse" transform="translate(486 333)"/>
+<use href="#pulse" transform="translate(731 210)"/>
+<use href="#pulse" transform="translate(142 117)"/>
+<use href="#pulse" transform="translate(650 113)"/>
+<use href="#pulse" transform="translate(610 345)"/>
+<path d="M0 0H800V450H0Z" fill="url(#fade)"/>
+</svg>

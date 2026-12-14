@@ -1,6 +1,5 @@
 <!doctype html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bringing CockroachDB into Debezium — Virag Tripathi</title>
@@ -13,142 +12,76 @@
 <meta property="og:image" content="https://viragtripathi.github.io/assets/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Virag Tripathi — From customer challenge to production. Sales engineering, applied AI, and customer delivery.">
+<meta property="og:image:alt" content="Virag Tripathi — From customer challenge to production.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#29251f">
+<meta name="theme-color" content="#0a0b0e">
+<script src="../assets/theme.js"></script>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/site.css">
-<script src="../assets/site.js" defer>
-</script>
-</head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
+<link rel="stylesheet" href="../assets/theme.css">
+<script src="../assets/site.js" defer></script>
+</head><body id="top"><a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
-<nav class="nav wrap" aria-label="Main navigation">
-<a class="brand" href="../index.html">
-<span class="monogram" aria-hidden="true">vt</span>Virag Tripathi</a>
-<div class="nav-links">
-<a href="../index.html#work">Work</a>
-<a href="../index.html#about">About</a>
-<a href="../index.html#writing">Writing</a>
-<a href="../resume.html">Resume</a>
-<a class="engineer" href="../terminal.html">
-<span aria-hidden="true">&gt;_</span> Engineer mode</a>
-</div>
-</nav>
+  <nav class="nav wrap" aria-label="Main navigation">
+    <a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="44" height="38">Virag Tripathi</a>
+    <div class="nav-links" id="nav-links">
+      <a href="../index.html#work" data-section="work">Work</a>
+      <a href="../index.html#about" data-section="about">About</a>
+      <a href="../index.html#writing" data-section="writing">Writing</a>
+      <a href="../ai/index.html">AI Fieldbook</a>
+      <a href="../resume.html">Resume <svg class="icon i-more" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      <a class="engineer" href="../terminal.html" aria-label="Engineer mode" title="Engineer mode"><svg class="icon i-terminal" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l7 7-7 7m9 0h7"/></svg><span>Engineer mode</span></a>
+    </div>
+    <a class="play-link" href="../lab/index.html" aria-label="Play AI Lab"><svg class="icon i-game" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h8c3 0 4 2 5 7l1 5c0 2-2 3-4 1l-3-3H9l-3 3c-2 2-4 1-4-1l1-5c1-5 2-7 5-7ZM6 11h4m-2-2v4m7-1h.3M18 10h.3"/></svg><span><span class="play-verb">Play </span>AI Lab</span></a>
+    <button type="button" data-theme-toggle aria-label="Switch to light mode"></button>
+    <button class="menu" type="button" hidden aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><span></span><span></span></button>
+  </nav>
+  <div class="reading" aria-hidden="true"></div>
 </header>
-<main id="main" class="wrap">
-<div class="case-hero">
-<a class="back" href="../index.html#work">← Selected work</a>
-<p class="eyebrow">01 / Data integration</p>
-<h1>Bringing CockroachDB into Debezium</h1>
-<p class="lead">I built the CockroachDB source connector and JDBC sink support, giving data teams a familiar way to move changes into and out of CockroachDB.</p>
-</div>
-<div class="case-meta">
-<div>
-<b>My role</b>Connector author · upstream contributor</div>
-<div>
-<b>Technologies</b>Java · Kafka Connect · changefeeds</div>
-<div>
-<b>Outcome</b>Official Debezium connector</div>
-</div>
-<div class="story">
-<aside aria-label="On this page">
-<span class="tag">In this story</span>
-<a href="#problem">The missing connection</a>
-<a href="#built">What I built</a>
-<a href="#engineering">The engineering behind the integration</a>
-<a href="#explore">Follow the data</a>
-<a href="#try-it">Try it yourself</a>
-<a href="#result">What changed</a>
-</aside>
-<div class="prose">
-<div class="case-visual">
-<div class="case-art">
-<div class="art-label">Change data capture / two directions</div>
-<div class="flow">
-<b>CockroachDB</b>
-<span aria-hidden="true">→</span>
-<b>Debezium<br>source</b>
-<span aria-hidden="true">→</span>
-<b>Kafka</b>
-</div>
-<div class="flow" style="margin-top:14px">
-<b>Kafka</b>
-<span aria-hidden="true">→</span>
-<b>JDBC<br>sink</b>
-<span aria-hidden="true">→</span>
-<b>CockroachDB</b>
-</div>
-<small>Source connector + sink support<br>Published on Confluent Hub</small>
-</div>
-</div>
-<section id="problem">
-<h2>The missing connection</h2>
-<p>CockroachDB had changefeeds. Data teams also had an existing ecosystem of Kafka Connect and Debezium tooling. Connecting those two worlds meant making CockroachDB changes work within the interfaces teams already operated.</p>
-</section>
-<section id="built">
-<h2>What I built</h2>
-<p>I wrote the CockroachDB connector from the first line of code and added CockroachDB support to the Debezium JDBC sink. The source streams changes out; the sink brings data in. Both were published on Confluent Hub.</p>
-<p>The connector builds on an enriched changefeed envelope. I filed the original request in 2024 and worked with the product team; CockroachDB's CDC team delivered it in v25.2.</p>
-</section>
-<section id="engineering">
-<h2>The engineering behind the integration</h2>
-<p>The work crossed two codebases and their contracts: CockroachDB's changefeed representation and Debezium's connector ecosystem. Getting the envelope supported in the database was a prerequisite to building the connector on top of it.</p>
-<p>I also published examples so developers could move from reading the documentation to running the integration.</p>
-</section>
-<section id="explore">
-<h2>Follow the data</h2>
-<p>See how a row change moves through CockroachDB, Debezium, and Kafka. My interactive walkthrough lets you inspect the pipeline, compare deployment modes, and step through a demo before running it yourself.</p>
-<p>
-<a class="button" href="debezium-explainer.html">Explore the integration</a>
-</p>
-</section>
-<section id="try-it">
-<h2>Try it yourself</h2>
-<p>Start with a working CDC pipeline. My Debezium examples include Docker Compose setups for replication between CockroachDB clusters, migrations from PostgreSQL and Oracle, and streaming changes to Iceberg or Neo4j.</p>
-<p>Each demo includes a script that starts the services, drives sample changes, and checks the results. Start with the CockroachDB-to-CockroachDB demo, then adapt it to your own evaluation.</p>
-<p>
-<a class="button" href="https://github.com/viragtripathi/debezium-cockroachdb-examples">Run the CDC demos <span aria-hidden="true">↗</span>
-</a>
-</p>
-</section>
-<section id="result">
-<h2>What changed</h2>
-<div class="outcome">
-<p>The Debezium project adopted the connector as an official integration, and it graduated out of incubating.</p>
-</div>
-<p>Teams can use CockroachDB through the Debezium ecosystem, with source code, documentation, examples, and packaged source and sink integrations available publicly.</p>
-</section>
-<h2>Explore the work</h2>
-<div class="resources">
-<a href="https://github.com/debezium/debezium-connector-cockroachdb">source ↗</a>
-<a href="https://debezium.io/documentation/reference/stable/connectors/cockroachdb.html">docs ↗</a>
-<a href="https://www.confluent.io/hub/cockroachdb/debezium-connector-cockroachdb">confluent hub, source ↗</a>
-<a href="https://www.confluent.io/hub/cockroachdb/debezium-connector-jdbc">confluent hub, jdbc sink ↗</a>
-<a href="https://github.com/viragtripathi/debezium-cockroachdb-examples">Run the CDC demos ↗</a>
-</div>
-</div>
-</div>
+<main id="main" class="wrap story-page">
+  <a class="back text-link" href="../index.html#work">← Selected work</a>
+  <div class="case-hero">
+    <div><p class="kicker">01 / Data integration</p>
+      <h1>Bringing CockroachDB into Debezium</h1><p class="lead">I built the CockroachDB source connector and JDBC sink support, giving data teams a familiar way to move changes into and out of CockroachDB.</p>
+    </div>
+    <div class="art debezium"><img src="../assets/cover-debezium.svg" width="800" height="450" alt=""></div>
+  </div>
+  <div class="case-meta"><div><b>My role</b>Connector author · upstream contributor</div>
+    <div><b>Technologies</b>Java · Kafka Connect · changefeeds</div><div><b>Outcome</b>Official Debezium connector</div>
+  </div>
+  <div class="story">
+    <aside aria-label="On this page"><span class="tag">In this story</span>
+      <a href="#problem">The missing connection</a>
+      <a href="#built">What I built</a>
+      <a href="#engineering">The engineering behind the integration</a>
+      <a href="#explore">Follow the data</a>
+      <a href="#try-it">Try it yourself</a>
+      <a href="#result">What changed</a>
+    </aside><div class="prose">
+      <section id="problem"><h2>The missing connection</h2><p>CockroachDB had changefeeds. Data teams also had an existing ecosystem of Kafka Connect and Debezium tooling. Connecting those two worlds meant making CockroachDB changes work within the interfaces teams already operated.</p></section>
+      <section id="built"><h2>What I built</h2><p>I wrote the CockroachDB connector from the first line of code and added CockroachDB support to the Debezium JDBC sink. The source streams changes out; the sink brings data in. Both were published on Confluent Hub.</p><p>The connector builds on an enriched changefeed envelope. I filed the original request in 2024 and worked with the product team; CockroachDB's CDC team delivered it in v25.2.</p></section>
+      <section id="engineering"><h2>The engineering behind the integration</h2><p>The work crossed two codebases and their contracts: CockroachDB's changefeed representation and Debezium's connector ecosystem. Getting the envelope supported in the database was a prerequisite to building the connector on top of it.</p><p>I also published examples so developers could move from reading the documentation to running the integration.</p></section>
+      <section id="explore"><h2>Follow the data</h2><p>See how a row change moves through CockroachDB, Debezium, and Kafka. My interactive walkthrough lets you inspect the pipeline, compare deployment modes, and step through a demo before running it yourself.</p><p><a class="button" href="debezium-explainer.html">Explore the integration</a></p></section>
+      <section id="try-it"><h2>Try it yourself</h2><p>Start with a working CDC pipeline. My Debezium examples include Docker Compose setups for replication between CockroachDB clusters, migrations from PostgreSQL and Oracle, and streaming changes to Iceberg or Neo4j.</p><p>Each demo includes a script that starts the services, drives sample changes, and checks the results. Start with the CockroachDB-to-CockroachDB demo, then adapt it to your own evaluation.</p><p><a class="button" href="https://github.com/viragtripathi/debezium-cockroachdb-examples">Run the CDC demos <span aria-hidden="true">↗</span></a></p></section>
+      <section id="result"><h2>What changed</h2><div class="outcome"><p>The Debezium project adopted the connector as an official integration, and it graduated out of incubating.</p></div><p>Teams can use CockroachDB through the Debezium ecosystem, with source code, documentation, examples, and packaged source and sink integrations available publicly.</p></section>
+      <h2>Explore the work</h2><div class="resources"><a href="https://github.com/debezium/debezium-connector-cockroachdb">source <svg class="icon i-more" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a href="https://debezium.io/documentation/reference/stable/connectors/cockroachdb.html">docs <svg class="icon i-more" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a href="https://www.confluent.io/hub/cockroachdb/debezium-connector-cockroachdb">confluent hub, source <svg class="icon i-more" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a href="https://www.confluent.io/hub/cockroachdb/debezium-connector-jdbc">confluent hub, jdbc sink <svg class="icon i-more" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a href="https://github.com/viragtripathi/debezium-cockroachdb-examples">Run the CDC demos <svg class="icon i-more" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+      <a href="ai.html" class="next-story">
+        <div><span class="tag">Next case study</span><h3>A database in your AI assistant</h3></div><svg class="icon i-next" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
 </main>
-<div class="wrap">
-<section class="contact" id="contact">
-<div>
-<p class="eyebrow">Let's build something useful</p>
-<h2>The best conversations<br>start with a real problem.</h2>
-</div>
-<a class="button" href="mailto:virag.tripathi@gmail.com">Get in touch <span aria-hidden="true">↗</span>
-</a>
-</section>
 <footer class="footer">
-<span>Virag Tripathi · Tampa, Florida</span>
-<div>
-<a href="https://github.com/viragtripathi">GitHub</a>
-<a href="https://www.linkedin.com/in/virag">LinkedIn</a>
-<a href="../resume.html">Resume</a>
-<a href="../terminal.html">&gt;_ Terminal</a>
-</div>
-</footer>
-</div>
-</body>
-</html>
+  <div class="wrap">
+    <section class="contact" id="contact">
+      <div><p class="kicker">Get in touch</p><h2>What are you <em>building?</em></h2></div>
+      <a class="button" href="mailto:virag.tripathi@gmail.com">Email me <svg class="icon i-more" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </section>
+    <div class="fineprint">
+      <span><svg class="icon i-pin" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0ZM14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z"/></svg> Tampa, FL <i></i> <span data-local-clock>Eastern Time</span></span>
+      <div><a href="https://github.com/viragtripathi">GitHub</a><a href="https://www.linkedin.com/in/virag">LinkedIn</a>
+      <a href="../resume.html">Resume</a><a href="../terminal.html">Engineer mode</a></div>
+      <a class="to-top" href="#top" aria-label="Back to top"><svg class="icon i-up" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V3m-7 7 7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer></body></html>

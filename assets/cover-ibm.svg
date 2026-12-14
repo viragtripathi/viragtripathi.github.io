@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none" stroke-linejoin="round">
+<defs>
+  <radialGradient id="sky" r=".77">
+    <stop offset="0.0" stop-color="#044952"/>
+    <stop offset="0.72" stop-color="#071b23"/>
+    <stop offset="1.0" stop-color="#0b0d14"/>
+  </radialGradient>
+  <radialGradient id="fade" r=".68">
+    <stop offset="0.0" stop-color="#0a0b11" stop-opacity="0"/>
+    <stop offset="0.48" stop-color="#0a0b11" stop-opacity="0"/>
+    <stop offset="1.0" stop-color="#0a0b11" stop-opacity=".75"/>
+  </radialGradient>
+  <radialGradient id="radiance">
+    <stop offset="0.0" stop-color="#00dadd"/>
+    <stop offset="0.18" stop-color="#00dadd" stop-opacity=".55"/>
+    <stop offset="0.49" stop-color="#00dadd" stop-opacity=".18"/>
+    <stop offset="0.75" stop-color="#00dadd" stop-opacity=".035"/>
+    <stop offset="1.0" stop-color="#00dadd" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="light">
+    <stop offset="0.0" stop-color="#ffaf22"/>
+    <stop offset="0.18" stop-color="#ffaf22" stop-opacity=".55"/>
+    <stop offset="0.49" stop-color="#ffaf22" stop-opacity=".18"/>
+    <stop offset="0.75" stop-color="#ffaf22" stop-opacity=".035"/>
+    <stop offset="1.0" stop-color="#ffaf22" stop-opacity="0"/>
+  </radialGradient>
+  <g id="pulse">
+    <ellipse cx="0" cy="0" rx="27" ry="27" fill="url(#radiance)" opacity="0.62"/>
+    <ellipse cx="0" cy="0" rx="9" ry="9" fill="url(#light)" opacity="0.7"/>
+    <ellipse cx="0" cy="0" rx="3.7" ry="3.7" fill="#fff5d8"/>
+  </g>
+  <pattern id="floor" width="112" height="56" patternUnits="userSpaceOnUse">
+    <path d="M0 0L112 56M0 56L112 0" stroke="#4eadbf" stroke-opacity=".13" fill="none"/>
+    <circle cx="56" cy="28" r="1.5" fill="#4eadbf" fill-opacity=".48"/>
+  </pattern>
+  <pattern id="pores" width="6" height="6" patternUnits="userSpaceOnUse">
+    <circle cx="3" cy="3" r=".86" fill="#ffaf22"/>
+  </pattern>
+  <path id="star" d="M-11 0Q-1.3 -1 0 -12Q1.2 -1.3 11 0Q1.1 1 0 12Q-1.1 1 -11 0" fill="#fffde7"/>
+  <radialGradient id="amber">
+    <stop offset="0.0" stop-color="#ff9000"/>
+    <stop offset="0.18" stop-color="#ff9000" stop-opacity=".55"/>
+    <stop offset="0.49" stop-color="#ff9000" stop-opacity=".18"/>
+    <stop offset="0.75" stop-color="#ff9000" stop-opacity=".035"/>
+    <stop offset="1.0" stop-color="#ff9000" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="cyan">
+    <stop offset="0.0" stop-color="#82fff5"/>
+    <stop offset="0.18" stop-color="#82fff5" stop-opacity=".55"/>
+    <stop offset="0.49" stop-color="#82fff5" stop-opacity=".18"/>
+    <stop offset="0.75" stop-color="#82fff5" stop-opacity=".035"/>
+    <stop offset="1.0" stop-color="#82fff5" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="blueglass" x2=".27" y2=".79">
+    <stop offset="0.0" stop-color="#b1fff8"/>
+    <stop offset="0.25" stop-color="#0d797e"/>
+    <stop offset="0.5" stop-color="#004560"/>
+    <stop offset="0.75" stop-color="#17889b"/>
+    <stop offset="1.0" stop-color="#55e9ee"/>
+  </linearGradient>
+  <linearGradient id="teal">
+    <stop offset="0.0" stop-color="#5de8ed"/>
+    <stop offset="0.167" stop-color="#165364"/>
+    <stop offset="0.333" stop-color="#023945"/>
+    <stop offset="0.5" stop-color="#1fdad0"/>
+    <stop offset="0.667" stop-color="#00606e"/>
+    <stop offset="0.833" stop-color="#091f31"/>
+    <stop offset="1.0" stop-color="#1c9692"/>
+  </linearGradient>
+  <linearGradient id="trace">
+    <stop offset="0.0" stop-color="#1b7574"/>
+    <stop offset="0.25" stop-color="#47f4d5"/>
+    <stop offset="0.5" stop-color="#8dffff"/>
+    <stop offset="0.75" stop-color="#35febc"/>
+    <stop offset="1.0" stop-color="#239ba7"/>
+  </linearGradient>
+  <linearGradient id="foil" x2=".83" y2=".36">
+    <stop offset="0.0" stop-color="#ffc849"/>
+    <stop offset="0.25" stop-color="#fff6ba"/>
+    <stop offset="0.5" stop-color="#ff8827"/>
+    <stop offset="0.75" stop-color="#ffbd4c"/>
+    <stop offset="1.0" stop-color="#fa6713"/>
+  </linearGradient>
+  <linearGradient id="engrave" x2="1" y2=".68">
+    <stop offset="0.0" stop-color="#0a2939"/>
+    <stop offset="0.5" stop-color="#114754"/>
+    <stop offset="1.0" stop-color="#0d7f7b"/>
+  </linearGradient>
+  <linearGradient id="etch">
+    <stop offset="0.0" stop-color="#c85d0b"/>
+    <stop offset="0.333" stop-color="#ffe986"/>
+    <stop offset="0.667" stop-color="#ffcd56"/>
+    <stop offset="1.0" stop-color="#f48004"/>
+  </linearGradient>
+  <g id="amberNode">
+    <ellipse cx="0" cy="0" rx="31" ry="31" fill="url(#amber)" opacity="0.8"/>
+    <ellipse cx="0" cy="0" rx="12" ry="12" fill="url(#light)" opacity="0.93"/>
+    <ellipse cx="0" cy="0" rx="4.2" ry="4.2" fill="#fff2c9"/>
+  </g>
+  <path d="M-180 0L-8 -86Q0 -90 8 -86L180 0Q188 4 180 8L8 94Q0 98 -8 94L-180 8Q-188 4 -180 0Z" id="glass"/>
+  <path d="M-24 65L-93 31L-38 3M-36 67L-104 33V15L-107 13M-54 65L-118 33V11L-101 2M-66 65L-126 35V10L-114 4M-83 65L-122 45M-33 51L-64 36V26L-40 14M-21 52L-51 37V29L-42 25M-33 38L-40 34V32M-128 30L-143 22V11L-133 6M-135 20V13L-120 6M-152 17V10" id="circuit"/>
+  <clipPath id="boundary"><path d="M-180 0L-8 -86Q0 -90 8 -86L180 0Q188 4 180 8L8 94Q0 98 -8 94L-180 8Q-188 4 -180 0Z" fill="#fff" transform="scale(.9)"/>
+  </clipPath>
+  <g id="plate">
+    <ellipse cx="0" cy="46" rx="231" ry="102" fill="url(#radiance)" opacity="0.31"/>
+    <path d="M-170 22L-8 103Q0 107 8 103L170 22" stroke="#18bfb5" stroke-width="18" opacity="0.28"/>
+    <path d="M-170 22L-8 103Q0 107 8 103L170 22" stroke="#13e7e0" stroke-width="8" opacity="0.48"/>
+    <path d="M-170 22L-8 103Q0 107 8 103L170 22" stroke="#99fffb" stroke-width="3" opacity="0.86"/>
+    <path d="M-184 4V20Q-184 22 -180 24L-8 110Q0 114 8 110L180 24Q184 22 184 20V4L0 96Z" fill="url(#teal)" stroke="#3adfe4" stroke-width="1.4"/>
+    <path d="M-165 21l55 27M-84 61l67 33M17 94l76 -38M134 36l31 -15" stroke="#8affff" stroke-width="7" opacity="0.93" stroke-dasharray="2.2 3.8"/>
+    <path d="M-104 52l.1 .1m8 4l.1 .1m107 -8l.1 .1" stroke="#ffa311" stroke-width="4" stroke-linecap="round"/>
+    <path d="M110 48l.1 0m8 -4l.1 0m8 -4l.1 0" stroke="#ffe594" stroke-width="3" stroke-linecap="round"/>
+    <use href="#glass" fill="url(#blueglass)" stroke="#b2ffff" stroke-width="2"/>
+    <use href="#glass" fill="url(#engrave)" stroke="#70ffff" stroke-width="1.3" transform="scale(.94)"/>
+    <use href="#glass" fill="url(#pores)" opacity="0.25" transform="scale(.9)"/>
+    <use href="#glass" stroke="#2ae5ee" stroke-width="2.4" stroke-dasharray="2 6" transform="scale(.87)"/>
+    <g clip-path="url(#boundary)" stroke="#91ffff" opacity="0.72" stroke-width="1.25">
+      <use href="#circuit" transform="scale(1 1)"/>
+      <use href="#circuit" transform="scale(-1 1)"/>
+      <use href="#circuit" transform="scale(1 -1)"/>
+      <use href="#circuit" transform="scale(-1 -1)"/>
+    </g>
+    <ellipse cx="0" cy="0" rx="140" ry="75" fill="url(#cyan)" opacity="0.55"/>
+    <use href="#pulse" transform="translate(-173 9) scale(0.68)"/>
+    <use href="#pulse" transform="translate(16 90) scale(0.76)"/>
+    <use href="#pulse" transform="translate(182 5) scale(0.69)"/>
+  </g>
+  <g id="chip">
+    <path d="M-180 0L-8 -86Q0 -90 8 -86L180 0Q188 4 180 8L8 94Q0 98 -8 94L-180 8Q-188 4 -180 0Z" fill="url(#foil)" stroke="#ffefbc" stroke-width="2.8" opacity="0.97"/>
+    <use href="#glass" fill="#8c3100" stroke="#fff0a0" stroke-width="2.3" transform="scale(.88)"/>
+    <use href="#glass" fill="url(#etch)" transform="scale(.83)"/>
+    <path d="M-133 0L0 -66L133 0L0 66Z" fill="#5d3108" stroke="#ffd371" stroke-width="4.6"/>
+    <path d="M-112 0L0 -56L112 0L0 56Z" fill="url(#foil)" stroke="#ffe9ae" stroke-width="2.7"/>
+    <path d="M-112 0L0 -56L112 0L0 56Z" fill="none" stroke="#fcef9b" stroke-width="8.5" stroke-dasharray="3 7"/>
+    <path d="M-80 0L0 -40L80 0L0 40Z" fill="#fc8f1c" stroke="#ffed9c" stroke-width="2.3" opacity="0.96"/>
+    <path d="M-60 -10L20 30M-40 -20L40 20M-20 -30L60 10M-60 10L20 -30M-40 20L40 -20M-20 30L60 -10" stroke="#ffdf74" stroke-width="2.8"/>
+  </g>
+  <g id="traces">
+    <path d="M-141 -2L-267 -65H-302L-508 -168M-146 4L-266 -56H-322L-507 -148M-162 6L-264 -45H-355L-467 -101M-163 13L-264 -37H-359L-382 -48M-133 35L-262 -29H-403M-160 32L-265 -20H-315M-155 46L-214 16H-293L-349 -12H-424M-140 62L-210 27H-292L-348 0H-405M-125 81L-209 39H-333L-366 22H-461M-113 92L-206 46H-333L-359 34H-466" stroke="url(#trace)" stroke-width="1.7" opacity="0.62"/>
+    <path d="M-146 4L-266 -56H-322L-507 -148M-140 62L-210 27H-292L-348 0H-405" stroke="#ffa319" stroke-width="2.2" opacity="0.82"/>
+    <path d="M-162 6L-264 -45H-355L-467 -101M-113 92L-206 46H-333L-359 34H-466" stroke="#94fff8" stroke-width="3" opacity="0.95" stroke-dasharray="8 63 24 110"/>
+    <use href="#pulse" transform="translate(-264 -45) scale(0.96)"/>
+    <use href="#pulse" transform="translate(-315 -20) scale(0.76)"/>
+    <use href="#amberNode" x="-292" y="27"/>
+    <use href="#amberNode" x="-322" y="-56"/>
+  </g>
+</defs>
+<path d="M0 0H800V450H0Z" fill="url(#sky)"/>
+<path d="M0 0H800V450H0Z" fill="url(#floor)"/>
+<path d="M331 260h.1M634 408h.1M8 135h.1M158 420h.1M774 102h.1M269 44h.1M204 262h.1M56 304h.1M198 258h.1M24 416h.1M708 269h.1M374 417h.1M468 389h.1M133 178h.1M662 85h.1M37 178h.1M621 15h.1M397 331h.1M597 97h.1M152 164h.1M447 228h.1M99 339h.1M21 127h.1M618 75h.1M159 126h.1M754 446h.1M524 181h.1M305 296h.1M17 128h.1M359 106h.1M402 14h.1M70 49h.1M255 50h.1M302 71h.1M425 244h.1M505 394h.1M579 304h.1M366 151h.1M97 104h.1M310 318h.1M221 82h.1" stroke="#4eadbf" stroke-width="2" opacity="0.37" stroke-linecap="round"/>
+<path d="M589 225h.1M487 279h.1M328 133h.1M97 344h.1M769 383h.1M638 391h.1M638 132h.1M719 382h.1M25 17h.1M193 113h.1M483 166h.1M717 430h.1M516 418h.1M517 443h.1M314 124h.1M276 447h.1M145 27h.1M511 275h.1M478 122h.1M131 307h.1M93 108h.1M640 225h.1M285 420h.1M478 217h.1M264 159h.1" stroke="#ffa83c" stroke-width="2.5" opacity="0.82" stroke-linecap="round"/>
+<path d="M384 273h.1M737 163h.1M638 248h.1M563 444h.1M504 3h.1M417 110h.1M464 155h.1M660 290h.1M513 344h.1M297 350h.1M13 25h.1M432 217h.1M65 165h.1M254 174h.1M612 428h.1M706 77h.1M457 347h.1M588 284h.1M352 303h.1M488 25h.1M295 195h.1M104 290h.1M547 375h.1M646 145h.1M314 446h.1M757 281h.1M542 392h.1M316 368h.1M661 11h.1M275 193h.1M328 209h.1M688 444h.1M258 186h.1M589 53h.1" stroke="#ffaf22" stroke-width="1.5" opacity="0.8" stroke-linecap="round"/>
+<g transform="translate(400 224)">
+  <ellipse cx="0" cy="0" rx="320" ry="220" fill="url(#radiance)" opacity="0.3"/>
+  <use href="#traces" transform="translate(0 -82) scale(1 1)"/>
+  <use href="#traces" transform="translate(0 -82) scale(-1 1)"/>
+  <use href="#traces" transform="translate(0 102) scale(1 -1)"/>
+  <use href="#traces" transform="translate(0 102) scale(-1 -1)"/>
+  <use href="#glass" y="84" stroke="#3fedd9" transform="scale(1.18)" stroke-width="1" opacity="0.57"/>
+  <use href="#glass" y="78" stroke="#8dffec" transform="scale(1.28)" stroke-width="1.6" stroke-dasharray="1 7" opacity="0.52"/>
+  <use href="#plate" y="75"/>
+  <ellipse cx="0" cy="75" rx="182" ry="91" fill="url(#radiance)" opacity="0.88"/>
+  <use href="#glass" fill="#082a39" opacity="0.6" transform="translate(0 58) scale(.93)"/>
+  <use href="#glass" stroke="#8ffffd" opacity="0.98" stroke-width="2.1" transform="translate(0 56) scale(.92)"/>
+  <g transform="translate(0 75)">
+    <path d="M-153 8v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M-140 14v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M-71 48v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M-62 53v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M-39 64v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M0 84v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M4 82v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M93 38v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M97 36v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M101 34v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M154 7v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+  </g>
+  <use href="#plate" y="19"/>
+  <ellipse cx="0" cy="19" rx="182" ry="91" fill="url(#radiance)" opacity="0.88"/>
+  <use href="#glass" fill="#082a39" opacity="0.6" transform="translate(0 2) scale(.93)"/>
+  <use href="#glass" stroke="#8ffffd" opacity="0.98" stroke-width="2.1" transform="translate(0 0) scale(.92)"/>
+  <g transform="translate(0 19)">
+    <path d="M-153 8v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M-140 14v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M-71 48v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M-62 53v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M-39 64v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M0 84v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M4 82v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M93 38v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M97 36v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M101 34v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M154 7v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+  </g>
+  <use href="#plate" y="-37"/>
+  <ellipse cx="0" cy="-37" rx="182" ry="91" fill="url(#radiance)" opacity="0.88"/>
+  <use href="#glass" fill="#082a39" opacity="0.6" transform="translate(0 -54) scale(.93)"/>
+  <use href="#glass" stroke="#8ffffd" opacity="0.98" stroke-width="2.1" transform="translate(0 -56) scale(.92)"/>
+  <g transform="translate(0 -37)">
+    <path d="M-153 8v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M-140 14v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M-71 48v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M-62 53v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M-39 64v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M0 84v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M4 82v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M93 38v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M97 36v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M101 34v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+    <path d="M154 7v-17" stroke="#afeffc" stroke-width="1.6" opacity="0.92"/>
+  </g>
+  <use href="#plate" y="-93"/>
+  <g transform="translate(0 -96)">
+    <ellipse cx="0" cy="0" rx="171" ry="80" fill="url(#amber)" opacity="0.55"/>
+    <path d="M-89 -5V8L0 52L89 8V-5Z" fill="#b24609" stroke="#ffe269" opacity="0.9"/>
+    <use href="#chip" transform="translate(0 -5) scale(.49)"/>
+    <use href="#amberNode" x="47" y="17"/>
+    <use href="#amberNode" x="-68" y="-15"/>
+    <use href="#star" x="47" y="17"/>
+    <use href="#star" x="-68" y="-15"/>
+    <use href="#pulse" transform="translate(-129 25) scale(0.7)"/>
+    <use href="#pulse" transform="translate(117 -24) scale(0.6)"/>
+  </g>
+  <use href="#star" x="-173" y="-84"/>
+  <use href="#star" x="182" y="24"/>
+  <use href="#star" x="16" y="165"/>
+</g>
+<path d="M0 0H800V450H0Z" fill="url(#fade)"/>
+</svg>

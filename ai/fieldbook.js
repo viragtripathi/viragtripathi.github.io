@@ -1,0 +1,578 @@
+(() => {
+'use strict';
+const $ = (s,root=document)=>root.querySelector(s);
+const $$ = (s,root=document)=>Array.from(root.querySelectorAll(s));
+const main=$('#main'),finder=$('#finder'),tour=$('#tour');
+const pad=n=>String(n).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const paths={
+  arrow:'M4 12h16m-7-7 7 7-7 7', back:'M20 12H4m7-7-7 7 7 7', up:'M5 19 19 5M6 5h13v13',
+  check:'M4 12l5 5L20 6', pause:'M8 5v14m8-14v14', play:'M6 4l13 8-13 8z',
+  mute:'M11 4 5 9H2v6h3l6 5z M16 9l6 6m0-6-6 6', sound:'M11 4 5 9H2v6h3l6 5z M15 8a6 6 0 010 8m3-11a10 10 0 010 14',
+  x:'M6 6l12 12M6 18 18 6',search:'M17 10a7 7 0 11-14 0 7 7 0 0114 0zm-2 5 6 6',
+  download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5', book:'M12 6Q6 3 2 5v14q5-2 10 1 5-3 10-1V5q-4-2-10 1v14',
+  code:'M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18',bookmark:'M6 3h12v18l-6-5-6 5z'
+};
+const icon=(name,size=18,filled=false)=>`<svg aria-hidden="true" width="${size}" height="${size}" fill="${filled?'currentColor':'none'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${name==='pause'?2.8:1.65}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+$$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+const tracks=[
+  ['foundations','AI & Machine Learning','#ffad6c','Predict a pickup time. Find the mistakes a high accuracy score can hide.','Set a decision threshold','probability-and-metrics'],
+  ['models','Generative AI & LLMs','#bea3ff','Step inside a transformer. See how a model chooses what to say next.','Sample the next word','decoding'],
+  ['retrieval','Embeddings & RAG','#76d7ee','Help a shopper find the right policy, even when the wording changes.','Rank supermarket answers','hybrid-search'],
+  ['agents','Agents & Tools','#ffa18c','Give an assistant the tools to act, then decide when it should stop.','Guard a tool call','agent-safety'],
+  ['inference','Inference & Hardware','#8edabd','Follow a prompt onto a GPU and see what limits speed and capacity.','Size a GPU cache','kv-cache'],
+  ['production','Production AI','#f1c279','Take a bike rental pilot from a customer conversation to a measured release.','Ship a safe update','llmops']
+].map(([id,title,color,desc,game,target],n)=>({id,title,color,desc,game,target,n,list:lessons.filter(l=>l.track===id)}));
+const lesson=id=>lessons.find(l=>l.id===id),track=id=>tracks.find(t=>t.id===id);
+const terms=lessons.flatMap(l=>l.terms.map(([name,meaning],i)=>({name,meaning,l,id:l.id+'-'+i}))).sort((a,b)=>a.name.localeCompare(b.name));
+const definitions=createTermIndex(terms,esc);
+const termPath=t=>'lesson/'+t.l.id+'/'+t.id;
+const panel=$('#definition'),termTitle=$('#term-title'),termQuery=$('#term-query');
+const lookup=`<button type="button" class="wordlink" data-lookup aria-haspopup="dialog">${icon('book',16)} Look up a term</button>`;
+const termHelp=`<div class="term-help">${lookup} <span>or select a word with a dotted underline.</span></div>`;
+let pageTerms=[], historyOfTerms=[], currentTerm;
+function explainOn(scope,text,related=[]){
+  pageTerms=definitions.relevant(text.flat(Infinity).join(' '),scope,terms.filter(t=>related.includes(t.l)));
+  return s=>definitions.render(s,scope);
+}
+function termOptions(){
+  const query=termQuery.value.trim(), exact=definitions.resolve(query);
+  const list=query?terms.filter(t=>t===exact||matches(t.name+' '+t.meaning,query)):pageTerms;
+  if(query)list.sort((a,b)=>Number(b===exact||matches(b.name,query))-Number(a===exact||matches(a.name,query)));
+  $('#term-count').textContent=query?list.length+' matches across the Fieldbook':'Terms for this topic';
+  const options=$('#term-options');
+  options.innerHTML=list.map(t=>`<button type="button" data-term="${t.id}">${esc(t.name)}${icon('arrow',15)}</button>`).join('')||
+    '<p class="muted">Try a shorter name or an abbreviation.</p>';
+  options.scrollTop=0;
+}
+function showDefinition(term){
+  currentTerm=term;
+  const entry=$('#term-entry'),backButton=$('#term-back');
+  backButton.hidden=!historyOfTerms.length;
+  $('#term-label').hidden=!backButton.hidden;
+  termTitle.textContent=term?term.name:'Look up a term';
+  entry.hidden=!term;
+  $('#term-search').hidden=!!term;
+  if(term){
+    entry.innerHTML=`<p>${definitions.render(term.meaning,term.l,term.id)}</p>
+      <button class="wordlink" data-lookup>${icon('search',16)} Find another term</button>`;
+  }else termOptions();
+  if(!panel.open)panel.showModal();
+  panel.scrollTop=0;
+  (term?termTitle:termQuery).focus({preventScroll:true});
+}
+function openDefinition(event){
+  const button=event.target.closest('[data-term],[data-lookup]');
+  if(!button)return;
+  if(!panel.open){
+    termQuery.value='';
+    historyOfTerms=[];
+  }else{
+    historyOfTerms.push({term:currentTerm,query:termQuery.value});
+  }
+  showDefinition(definitions.byId.get(button.dataset.term));
+}
+main.addEventListener('click',openDefinition);
+panel.addEventListener('click',e=>{if(e.target===panel)panel.close();else openDefinition(e)});
+$('#term-back').onclick=()=>{
+  const last=historyOfTerms.pop();
+  termQuery.value=last.query;
+  showDefinition(last.term);
+};
+$('#term-close').onclick=()=>panel.close();
+termQuery.oninput=termOptions;
+const roles={fde:'Forward Deployed Engineer',applied:'Applied AI Engineer',infra:'Inference & Hardware Engineer'};
+const key='vt:fieldbook:1';
+const empty=()=>({passed:[],missed:[],bookmarks:[],pythonRuns:[],runs:[],games:[],reviews:{},last:null,sprint:[],cards:[]});
+let state=empty(),persistent=true;
+try{Object.assign(state,JSON.parse(localStorage.getItem(key)||'{}'))}catch{persistent=false}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{persistent=false}}
+const add=(k,id)=>{if(!state[k].includes(id))state[k].push(id);save()};
+const remove=(k,id)=>{state[k]=state[k].filter(x=>x!==id);save()};
+const done=id=>state.passed.includes(id);
+let cleanup=()=>{},talking=null,ctx=null,audible=false,master;
+function chime(f=392,length=.45,volume=.05,delay=0) {
+  if(!audible||!ctx)return;
+  const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+delay;
+  o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume,t+.025);g.gain.exponentialRampToValueAtTime(.00001,t+length);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+length+.02);
+}
+const chord=(base=293.66,len=1.1)=>[1,1.5,2,2.5].forEach((v,i)=>chime(base*v,len,.04,i*.085));
+function audio(on){
+  if(on&&!ctx){
+    try{ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination)}
+    catch{$('#sound').title='Audio unavailable';return}
+  }
+  if(ctx){ctx.resume().catch(()=>{});master.gain.value=on?1:0}
+  audible=on;
+  const b=$('#sound');b.innerHTML=icon(on?'sound':'mute');
+  b.title=on?'Mute sound':'Turn on sound';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(on));
+  if(on)chord(220,2);else stopSpeech();
+}
+$('#sound').onclick=()=>audio(!audible);
+function stopSpeech(){if(talking){window.speechSynthesis.cancel();talking.textContent='Listen';talking=null}}
+function voice(btn,words){
+  if(!('speechSynthesis' in window)){btn.hidden=true;return}
+  btn.onclick=()=>{
+    if(talking){stopSpeech();return}
+    const u=new SpeechSynthesisUtterance(words);u.lang='en-US';u.rate=.97;
+    talking=btn;btn.textContent='Stop reading';
+    u.onend=u.onerror=()=>{if(talking===btn){btn.textContent='Listen';talking=null}};
+    speechSynthesis.speak(u);
+  };
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function motion(still){
+  document.body.classList.toggle('still',still);
+  $('#motion').textContent=still?'Resume motion':'Pause motion';
+  if($('#orbit')){$('#orbit').innerHTML=icon(still?'play':'pause',15);$('#orbit').setAttribute('aria-label',$('#motion').textContent);$('#orbitText').textContent=still?'Motion paused':'Drag to orbit'}
+  document.dispatchEvent(new Event('motion'));
+}
+const still=()=>document.body.classList.contains('still');
+$('#motion').onclick=()=>motion(!still());
+motion(reduced.matches);reduced.addEventListener?.('change',()=>motion(reduced.matches));
+const btn=(url,text,primary=false,ic='arrow')=>`<a class="btn${primary?' primary':''}" href="#${url}">${text} ${ic?icon(ic):''}</a>`;
+const back=(url,text)=>`<a class="eyebrowlink" href="#${url}">${icon('back',16)} ${text}</a>`;
+const row=(url,n,title,desc='',checked=false)=>`<a class="row" href="#${url}"><span class="indexnum${checked?' good':''}">${checked?icon('check'):n}</span><div><strong>${esc(title)}</strong>${desc?'<span class="small">'+esc(desc)+'</span>':''}</div>${icon('arrow')}</a>`;
+const meter=(n,total)=>`<span class="track"><i style="width:${100*n/total}%"></i></span>`;
+const page=(label,title,desc,content,small=false)=>`<div class="${small?'focuspage':'wrap'} page"><div class="pagehead"><div class="eyebrow">${label}</div><h1>${title}</h1><p class="lead">${desc}</p></div>${content}</div>`;
+const lessonRow=l=>row('lesson/'+l.id,pad(lessons.indexOf(l)+1),l.title,l.lead,done(l.id));
+const trackChips=(base,id)=>`<div class="pills">${[{id:'',title:'All chapters'},...tracks].map(t=>`<a class="chip ${t.id===id?'active':''}" href="#${base}${t.id?'/'+t.id:''}">${t.title}</a>`).join('')}</div>`;
+const downloads=`<div class="inline"><a class="btn" href="ai-labs.ipynb" download>${icon('download')} Jupyter notebook</a><a class="btn" href="ai-labs.py" download>${icon('download')} Python script</a></div>`;
+function cards(){
+  return `<div class="trackcards">${tracks.map(t=>`<a href="#chapter/${t.id}" class="chapter" style="--color:${t.color}"><canvas data-figure="${t.n}" aria-hidden="true"></canvas><span class="eyebrow">Chapter ${pad(t.n+1)}</span><h3>${t.title.replace(' & ',' &amp;<br>')}</h3><small>${t.list.filter(l=>done(l.id)).length||''}${t.list.some(l=>done(l.id))?' of ':''}${t.list.length} lessons &nbsp;·&nbsp; ${labs.filter(b=>lesson(b.lesson).track===t.id).length} labs ${icon('arrow',21)}</small></a>`).join('')}</div>`;
+}
+function home(){
+  const next=lesson(state.last) && !done(state.last)?lesson(state.last):lessons.find(l=>!done(l.id))||lessons[0];
+  main.innerHTML=`<section class="hero"><div class="wrap"><div class="herocopy">
+    <div class="eyebrow line">An interactive guide by Virag Tripathi</div>
+    <h1>AI Engineering<br><em>Fieldbook</em></h1>
+    <p>Learn how AI works, from first principles to production. Explore live simulations, run Python labs, and practice real-world interviews.</p>
+    <div class="inline">${btn('lesson/'+next.id,state.last?'Resume learning':'Start learning',true)}<button id="intro" class="btn">${icon('play',16,true)} Play intro</button></div>
+  </div></div>
+  <div class="field-sky">
+    <canvas class="galaxy" aria-hidden="true"></canvas>
+    <div class="orbit-system" data-orbit="fieldbook"></div>
+    <div class="motion"><span id="orbitText"></span><button class="circle" id="orbit"></button></div>
+  </div></section>
+  <section class="wrap course"><div class="between sectionheading"><h2>Explore chapters</h2><a class="miniprogress" href="#progress">${meter(state.passed.length,lessons.length)} ${state.passed.length} / ${lessons.length} lessons</a></div>${cards()}</section>
+  <div class="wrap"><a class="python-strip" href="#python">${icon('code',26)}<span><strong>Python essentials</strong><small>Practice 16 everyday Python techniques, from f-strings to generators.</small></span>${icon('arrow')}</a></div>
+  <section class="wrap section"><div class="between sectionheading"><h2>Practice your way</h2></div><div class="grid3">
+   ${[['workshop','01','Play the experiments','Solve six interactive challenges, from a grocery search to a live release decision.','Open playground'],['flash','02','Master the vocabulary','Test yourself on five random terms at a time. Flip each card to see a plain-English example.','Deal five cards'],['sprint','03','Prepare for an interview','Follow a three-day inference study plan, then present a recommendation under pressure.','Start the sprint']].map(([u,n,h,p,b])=>`<div class="panel"><span class="eyebrow">${n}</span><h3>${h}</h3><p>${p}</p>${btn(u,b)}</div>`).join('')}
+  </div></section>`;
+  $('#intro').onclick=playIntro;$('#orbit').onclick=$('#motion').onclick;motion(still());
+  const orbit=AIOrbit.mount($('.orbit-system'));
+  const stopSky=Sky.galaxy($('.galaxy'),orbit.rotate);
+  cleanup=()=>{stopSky();orbit.destroy()};
+}
+function chapters(){
+  main.innerHTML=page('Course library','Chapters','Six chapters, 36 short lessons. Follow the sequence or jump straight into an experiment.',cards()+
+    `<div class="block inline">${btn('workshop','Playground',false,'play')}${btn('sprint','Three-day sprint')}${btn('progress','My progress')}</div>`);
+}
+const chapterIntros={
+  foundations:'Artificial intelligence lets software do tasks such as recognizing speech. Machine learning is one way to build it. A program learns from examples, like past orders and their actual wait times.',
+  models:'Generative AI creates text, pictures or sound from patterns learned in examples. A large language model (LLM) can write a reply by predicting one small piece of text at a time.',
+  retrieval:'An embedding is a list of numbers that helps a computer compare meanings. Retrieval-augmented generation (RAG) lets an app look up useful information and give it to a model before it answers.',
+  agents:'An AI agent can choose its next step as it works toward a goal. A tool lets it ask another program to do a specific job, like checking where a missing bag went.',
+  inference:'Inference means using a trained model to get an answer. Hardware is the physical equipment doing the work, including chips like the GPU that can run many calculations at once.',
+  production:'An AI app is in production when people rely on it for real tasks. The team running it checks whether it gives correct answers, protects private information and responds quickly enough.'
+};
+function chapter(t){
+  const intro=chapterIntros[t.id], explain=explainOn(t,[intro],t.list);
+  main.innerHTML=page(back('chapters','All chapters')+' / '+pad(t.n+1),t.title,explain(intro),`${termHelp}
+    <div class="inline block">${btn('lesson/'+(t.list.find(x=>!done(x.id))||t.list[0]).id,'Start chapter',true)}${btn('play/'+t.id,t.game,false,'play')}${btn('labs/'+t.id,'Python labs',false,'code')}</div>
+    <div class="rows">${t.list.map(lessonRow).join('')}</div>`,true);
+}
+function playIntro(){
+  let n=0,timer,paused=still();
+  const show=()=>{
+    clearTimeout(timer);
+    const t=tracks[n];
+    tour.innerHTML=`<div class="tourbar"><span class="eyebrow">${pad(n+1)} / 06</span>${meter(n+1,6)}<button class="iconbtn" aria-label="Close intro" data-close>${icon('x')}</button></div>
+    <div class="stage"><canvas aria-hidden="true"></canvas><h2>${t.title}</h2><p>${t.desc}</p>
+    <div class="between"><div class="inline"><button id="tourSound" class="circle" aria-label="Toggle soundtrack" aria-pressed="${audible}">${icon(audible?'sound':'mute')}</button>
+    <button id="tourPlay" class="circle" aria-label="${paused?'Play':'Pause'}">${icon(paused?'play':'pause')}</button>
+    <button id="prevScene" class="btn" ${n?'':'disabled'}>Back</button></div>
+    ${n===5?btn('lesson/ai-ml-genai','Start learning',true):'<button id="nextScene" class="btn primary">Next '+icon('arrow')+'</button>'}</div></div>`;
+    Sky.figure($('canvas',tour),n);
+    if(!still())$('canvas',tour).animate([{opacity:.25,transform:'scale(.8) rotate(-6deg)'},{opacity:1,transform:'scale(1)'}],{duration:760,easing:'ease-out'});
+    if(!paused){chord([146.83,174.61,220,196,164.81,146.83][n],4.9);if(n<5)timer=setTimeout(()=>{n++;show()},5700)}
+    $('#tourPlay').onclick=()=>{paused=!paused;show()};
+    $('#tourSound').onclick=()=>{audio(!audible);show()};
+    $('#prevScene').onclick=()=>{if(n){n--;show()}};
+    if($('#nextScene'))$('#nextScene').onclick=()=>{n++;show()};
+  };
+  show();tour.showModal();tour.onclose=()=>clearTimeout(timer);
+}
+const lenses={
+  'quantization':['Aryabhata and useful precision','In the Āryabhaṭīya, the circumference for a diameter of 20,000 is approximately 62,832. Divide and you get 3.1416. For a circle one meter across that misses the true circumference by about 0.0073 mm. For a 1,000 km diameter it misses by about 7.35 m. Which error could you tolerate? In the same spirit, compare a smaller number format on tasks where a tiny change could flip a decision. This is a modern analogy about approximation.','MacTutor · Aryabhata','https://mathshistory.st-andrews.ac.uk/Biographies/Aryabhata_I/'],
+  'supermarket-rag':['Nyāya and the source of a claim','The Nyāya tradition distinguishes ways of knowing, including perception, inference, comparison and testimony. Seeing an empty shelf is an observation. Concluding the store is out of rice is an inference. A manager saying there is stock in the back is testimony. Which claim should your assistant make? Look for current inventory data and say what remains uncertain. This philosophical distinction is a useful question to ask of evidence.','Stanford Encyclopedia of Philosophy · Nyāya','https://plato.stanford.edu/entries/early-modern-india/']
+};
+const external=([label,url])=>`<a target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(label)} ↗</a>`;
+function reader(l,termId) {
+  const term=definitions.byId.get(termId);
+  const selected=term?.l===l?term:null;
+  const t=track(l.track),ix=lessons.indexOf(l),following=lessons[ix+1],lab=labs.find(b=>b.lesson===l.id),lens=lenses[l.id];
+  state.last=l.id;save();
+  const explain=explainOn(l,[l.title,l.question,l.lead,l.example,l.steps,l.bridge,l.pitfall,l.quiz[0],l.quiz[1]],[l]);
+  main.innerHTML=`<div class="wrap page reader"><div class="backline">${back('chapter/'+t.id,t.title)}
+   <div class="inline"><button class="chip" id="listen">Listen</button><button class="chip" id="save"></button></div></div>
+   <div class="columns"><article><p class="eyebrow">Lesson ${pad(ix+1)} / 36</p><h1>${esc(l.title)}</h1>
+   ${selected?`<div class="selected-term"><span class="eyebrow">From the glossary</span>
+     <h2>${esc(selected.name)}</h2><p>${definitions.render(selected.meaning,l,selected.id)}</p></div>`:''}
+   <h2 class="lesson-question">${esc(l.question)}</h2><p class="lead">${explain(l.lead)}</p>${termHelp}
+   <div class="callout"><span class="eyebrow">Picture this</span>
+     ${l.wordSwap?`<div class="inline between word-swap"><strong id="sentence" aria-live="polite" aria-atomic="true">${esc(l.wordSwap[0])}</strong>
+       <button class="chip" id="swap" aria-controls="sentence"><span aria-hidden="true">⇄</span> Swap two words</button></div>`:''}
+     ${explain(l.example)}</div>
+   <details><summary>Terms in this lesson (${l.terms.length})</summary><dl>${l.terms.map(([a,b],i)=>`<dt>${esc(a)}</dt><dd>${definitions.render(b,l,l.id+'-'+i)}</dd>`).join('')}</dl></details>
+   ${l.steps.map(([h,p],j)=>`<h2>${esc(h)}</h2><p>${explain(p)}</p>${l.id===t.target&&j===1?'<div id="experiment"></div>':''}`).join('')}
+   <div class="box"><span class="eyebrow">From enterprise engineering</span>${explain(l.bridge)}</div>
+   <h2>What can go wrong?</h2><p>${explain(l.pitfall)}</p>
+   ${lens?`<div class="callout"><span class="eyebrow">Another lens · Indian thought</span><h3>${lens[0]}</h3><p>${lens[1]}</p>${external(lens.slice(2))}</div>`:''}
+   <div class="inline block">${lab?btn('lab/'+lab.id,'Try the Python lab',true,'code'):''}${l.id!==t.target?btn('play/'+t.id,t.game,false,'play'):''}</div>
+   <div class="box" id="quiz"><div class="inline between"><span class="eyebrow">Quick check</span>${lookup}</div><h3>${explain(l.quiz[0])}</h3>
+    ${l.quiz[1].map((a,i)=>`<button class="choice" data-idx="${i}">${String.fromCharCode(65+i)}. &nbsp; ${esc(a)}</button>`).join('')}
+    <div id="feedback" role="status">${done(l.id)?'<span class="good">✓ Completed. Try it again for practice.</span>':''}</div></div>
+   <details><summary>Sources and further reading</summary>${l.sources.map(external).join('')}</details>
+   <div class="inline between">${ix?btn('lesson/'+lessons[ix-1].id,'Previous',false,'back'):''}${following?btn('lesson/'+following.id,'Next lesson',true):btn('progress','Review progress',true)}</div>
+   </article><aside class="side"><div class="eyebrow">Chapter ${pad(t.n+1)} · Contents</div>
+   ${t.list.map((a,j)=>`<a href="#lesson/${a.id}" ${a===l?'aria-current="page"':''}><span class="indexnum" ${a===l?'id="here"':''}>${done(a.id)?'✓':pad(j+1)}</span>${esc(a.title)}</a>`).join('')}
+   <a href="#play/${t.id}">${icon('play',15)} Experiment</a><a href="#labs/${t.id}">${icon('code',15)} Chapter labs</a><a href="#progress">My progress →</a></aside></div></div>`;
+  if($('#experiment'))mountSim($('#experiment'),t.id,chime,explain);
+  if(l.wordSwap){
+    const sentence=$('#sentence');
+    let index=0;
+    $('#swap').onclick=()=>{
+      index=1-index;
+      sentence.textContent=l.wordSwap[index];
+      if(!still())sentence.animate?.([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:200});
+    };
+  }
+  const narration=[l.title,...(selected?[selected.name,selected.meaning]:[]),l.question,l.lead,...(l.wordSwap||[]),l.example,...l.steps.flat(),l.bridge,l.pitfall];
+  voice($('#listen'),narration.map(s=>/[.!?]$/.test(s)?s:s+'.').join(' '));
+  const star=$('#save');
+  function starState(){const on=state.bookmarks.includes(l.id);star.innerHTML=icon('bookmark',15,on)+(on?'Saved':'Save');star.setAttribute('aria-pressed',on)}
+  starState();star.onclick=()=>{(state.bookmarks.includes(l.id)?remove:add)('bookmarks',l.id);starState();chime()};
+  $$('.choice').forEach(b=>b.onclick=()=>{
+    const ok=Number(b.dataset.idx)===l.quiz[2];
+    $$('.choice').forEach(x=>x.classList.remove('correct','wrong'));
+    b.classList.add(ok?'correct':'wrong');
+    if(ok){chord();add('passed',l.id);remove('missed',l.id);$('#here').textContent='✓'}
+    else{chime(165);add('missed',l.id);remove('passed',l.id);$('#here').textContent=pad(t.list.indexOf(l)+1)}
+    $('#feedback').innerHTML=`<b class="${ok?'good':'bad'}">${ok?'Correct. Lesson complete.':'Try again.'}</b> ${explain(l.quiz[3])}`;
+  });
+}
+main.addEventListener('sim-complete',e=>{add('games',e.detail.track);chord()});
+function workshop(t){
+  if(!t){main.innerHTML=page('Experiment library','Playground','Try a challenge. Change one thing at a time and watch the result.',tracks.map(t=>row('play/'+t.id,pad(t.n+1),t.game,t.title,state.games.includes(t.id))).join(''),true);return}
+  const l=lesson(t.target);
+  const explain=explainOn(l,[t.title,t.desc,l.lead,l.steps],[l]);
+  main.innerHTML=page(back('workshop','Playground'),t.title,explain(t.desc),`${termHelp}<div id="experiment"></div><div class="between inline block">${btn('lesson/'+t.target,'Read the lesson',false,'book')}${btn('play/'+tracks[(t.n+1)%6].id,'Next experiment',true)}</div>`,true);
+  mountSim($('#experiment'),t.id,chime,explain);
+}
+const essentialsDownload=`<a class="btn" href="python-essentials.py" download>${icon('download')} Offline examples</a>`;
+function pythonIndex(){
+  const next=pythonTopics.find(x=>!state.pythonRuns.includes(x.id))||pythonTopics[0];
+  const groups=Array.from(new Set(pythonTopics.map(t=>t.section)));
+  main.innerHTML=page(back('labs','Python labs'),'Python essentials',
+    'Learn Python by changing short programs. Each example includes a practical shortcut, a common mistake and a small challenge.',`
+    <div class="inline between"><div class="inline">${btn('python/'+next.id,state.pythonRuns.length?'Continue practice':'Try the first example',true)}${essentialsDownload}</div>
+    <span class="small">${state.pythonRuns.length} / ${pythonTopics.length} examples run</span></div>
+    <div class="python-tip callout block">
+      <div class="between"><span class="eyebrow">Practical Python</span><button class="chip" id="another-tip">Next tip ${icon('arrow',15)}</button></div>
+      <div id="tip-copy" aria-live="polite"></div>
+    </div>
+    <label for="python-filter" class="eyebrow">Find a concept or tip</label>
+    <input id="python-filter" type="search" placeholder="Try zip, sort, lists or exceptions…">
+    <div id="python-list"></div>`,true);
+  let pick=pythonTopics.indexOf(next);
+  function showTip(){
+    const t=pythonTopics[pick];
+    $('#tip-copy').innerHTML=`<h3>${esc(t.title)}</h3><p>${esc(t.tip)}</p>
+      <a class="wordlink" href="#python/${t.id}">Try it in Python ${icon('arrow',16)}</a>`;
+  }
+  $('#another-tip').onclick=()=>{pick=(pick+1)%pythonTopics.length;showTip()};
+  const input=$('#python-filter');
+  function list(){
+    const found=pythonTopics.filter(t=>matches(Object.values(t).join(' '),input.value));
+    $('#python-list').innerHTML=groups.map(section=>{
+      const rows=found.filter(t=>t.section===section);
+      return rows.length?`<section class="block"><h2>${esc(section)}</h2><div class="rows">${rows.map(t=>row('python/'+t.id,pad(pythonTopics.indexOf(t)+1),t.title,t.lead,state.pythonRuns.includes(t.id))).join('')}</div></section>`:'';
+    }).join('')||'<p class="muted block">No matching examples. Try a shorter search.</p>';
+  }
+  input.oninput=list;list();showTip();
+}
+function pythonPage(t){
+  const i=pythonTopics.indexOf(t),next=pythonTopics[i+1];
+  main.innerHTML=page(back('python','Python essentials')+' / '+pad(i+1)+' · '+esc(t.section),esc(t.title),esc(t.lead),`
+    <div class="callout block"><span class="eyebrow">Practical tip</span>${esc(t.tip)}</div>
+    <div class="python-editor">${editor(t)}</div>
+    <div class="box block"><span class="eyebrow">Common mistake</span>${esc(t.pitfall)}</div>
+    <h2>Try a change</h2><p>${esc(t.challenge)}</p>
+    <details><summary>Why it works</summary><p>${esc(t.explain)}</p></details>
+    <div class="inline between block">${i?btn('python/'+pythonTopics[i-1].id,'Previous',false,'back'):btn('python','All examples',false,'book')}
+    ${next?btn('python/'+next.id,'Next example',true):btn('labs','Try an AI lab',true)}</div>
+    <div class="inline">${essentialsDownload}<a class="wordlink" href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener noreferrer">Official Python tutorial ↗</a></div>`,true);
+  wireEditor(t,'pythonRuns');
+}
+function labIndex(id){
+  const rows=labs.filter(x=>!id||lesson(x.lesson).track===id);
+  main.innerHTML=page('Hands-on practice','Python labs','Edit and run 20 small programs. No API key or GPU needed. Download everything to run offline with Python 3.10+ or Jupyter.',`<a class="python-strip" href="#python">${icon('code',24)}<span><strong>Python essentials</strong><small>16 short examples, shortcuts and common mistakes</small></span>${icon('arrow')}</a>`+downloads+trackChips('labs',id)+
+    '<div class="rows">'+rows.map(x=>row('lab/'+x.id,pad(labs.indexOf(x)+1),x.title,x.lead,state.runs.includes(x.id))).join('')+'</div>');
+}
+const labRow=b=>row('lab/'+b.id,'PY',b.title,b.lead,state.runs.includes(b.id));
+function editor(l){
+  return `<div class="inline between"><span class="eyebrow">Python 3 · editable</span><div class="inline"><button class="chip" id="resetCode">Reset</button><button class="chip" id="copyCode">Copy</button><button id="run" class="btn primary">${icon('play',15,true)} Run code</button></div></div>
+   <textarea id="source" class="code block" aria-label="Python editor" rows="${Math.min(21,l.code.split('\n').length)}" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off"></textarea>
+   <div class="between"><span class="eyebrow">Output</span><span class="small" id="runstate"></span></div>
+   <pre id="output" aria-live="polite">Press Run code or Ctrl/⌘ + Enter.</pre>
+   <p class="small">First run downloads Python from jsDelivr. Code runs in a browser worker and can access the network. Run only code you trust. Edits last until you leave this lab.</p>
+   <details><summary>See the original program’s expected output</summary><pre>${esc(l.output)}</pre></details>`;
+}
+function labPage(l){
+  const i=labs.indexOf(l);
+  const parent=lesson(l.lesson);
+  const explain=explainOn(parent,[l.title,l.lead,l.challenge,l.explain],[parent]);
+  main.innerHTML=page(back('labs','Python labs')+' / '+pad(i+1),l.title,explain(l.lead),`${termHelp}
+   ${editor(l)}
+   <div class="callout block"><span class="eyebrow">Now change it</span>${explain(l.challenge)}</div>
+   <p>${explain(l.explain)}</p><div class="inline block">${btn('lesson/'+l.lesson,'Read the lesson',false,'book')}${labs[i+1]?btn('lab/'+labs[i+1].id,'Next lab',true):btn('progress','My progress',true)}</div>${downloads}`,true);
+  wireEditor(l,'runs');
+}
+function wireEditor(l,bucket){
+  const source=$('#source'),output=$('#output'),run=$('#run'),label=$('#runstate');
+  source.value=l.code;
+  let runner,timer,busy=false;
+  function finish(result,msg,ok=false){
+    clearTimeout(timer);busy=false;run.textContent='Run code';
+    label.textContent=msg;output.textContent=result||'(No printed output)';
+    output.className=ok?'good':'';
+    if(ok){add(bucket,l.id);chord(261.6)}
+  }
+  function stop(){runner?.terminate();runner=null;clearTimeout(timer)}
+  cleanup=stop;
+  function fail(){stop();finish('Could not start the browser runtime. Use the hosted page with internet access, or download the Python script below.','Unavailable')}
+  run.onclick=()=>{
+    if(busy){stop();finish('Run stopped.','Stopped');return}
+    try{
+      let text=source.value;busy=true;run.textContent='Stop';label.textContent='Working';
+      output.textContent=runner?'Running Python…':'Loading Python… This can take a moment.';
+      runner ||=new Worker('python-worker.js');
+      runner.onmessage=({data})=>{
+        if(data.stage){output.textContent=data.stage;return}
+        finish(data.output,data.ok?(text===l.code&&data.output.trim()===l.output.trim()?'Matches expected output':'Run complete'):'Check your code',data.ok);
+      };
+      runner.onerror=fail;
+      runner.postMessage(text);
+      timer=setTimeout(()=>{stop();finish('Time limit reached. Check the code or run it locally.','Stopped')},90000);
+    }catch{fail()}
+  };
+  $('#resetCode').onclick=()=>{stop();source.value=l.code;finish('Ready to run.','Reset')};
+  $('#copyCode').onclick=async e=>{
+    const b=e.currentTarget;
+    try{await navigator.clipboard.writeText(source.value);b.textContent='Copied'}catch{source.select();b.textContent='Press Ctrl/⌘ + C'}
+    setTimeout(()=>b.textContent='Copy',2000)
+  };
+  source.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run.click()}};
+}
+const interviewRow=x=>row('mock/'+x.id,pad(interviews.filter(y=>y.role===x.role).indexOf(x)+1),x.title,x.kind+(state.reviews[x.id]?' · '+state.reviews[x.id].length+'/4 checks met':''),state.reviews[x.id]?.length===4);
+function interviewIndex(id='fde'){
+  const list=interviews.filter(x=>x.role===id);
+  main.innerHTML=page('Career practice','Mock interviews','Choose a role, answer aloud or in writing, then face a follow-up. These original scenarios reflect common engineering work. Use the rubric to score your own answer.',`
+    <div class="pills">${Object.entries(roles).map(([key,title])=>`<a class="chip ${key===id?'active':''}" href="#interviews/${key}">${title}</a>`).join('')}</div>
+    <div class="between inline block"><span class="muted">10 cases · optional 5-minute timer</span><div class="inline">${btn('sprint','Three-day sprint')}${btn('mock/'+list[Math.floor(Math.random()*list.length)].id,'Random case',true)}</div></div>
+    <div class="rows">${list.map(interviewRow).join('')}</div>`);
+}
+function mock(x){
+  const explain=explainOn({id:x.id,track:x.role},[x.title,x.prompt,x.followup,x.rubric,x.answer,x.bridge]);
+  const list=interviews.filter(y=>y.role===x.role),next=list[(list.indexOf(x)+1)%list.length];
+  main.innerHTML=page(back('interviews/'+x.role,roles[x.role]),x.title,x.kind+' · Practice case '+(list.indexOf(x)+1)+' of 10',`${termHelp}
+    <div class="box"><div class="inline between"><span class="eyebrow">Interviewer</span><div class="inline"><button class="chip" id="listen">Listen</button><span id="clock">05:00</span><button class="chip" id="time">Start timer</button></div></div>
+    <blockquote>${explain(x.prompt)}</blockquote><div id="second" hidden><span class="eyebrow">Follow-up</span><blockquote>${explain(x.followup)}</blockquote></div>
+    <label for="draft">Your answer or notes</label>
+    <textarea rows="7" class="${x.code?'code':''}" id="draft" placeholder="${x.code?'Sketch your Python solution here…':'State assumptions, explain a trade-off, and name a test…'}"></textarea>
+    <p class="small">Notes stay in this tab until you leave the case. Only your self-assessment is saved.</p>
+    <button id="reveal" class="btn primary">Ask the follow-up ${icon('arrow')}</button></div>
+    <div id="review" hidden class="block" tabindex="-1"><h2>How did you do?</h2><p class="muted">Check each point you covered before reading the sample answer.</p>
+    <div class="panel"><div class="between"><span class="eyebrow">Self-assessment</span><b id="rating" aria-live="polite"></b></div>
+    ${x.rubric.map((q,i)=>`<label class="check"><input type="checkbox" value="${i}" ${state.reviews[x.id]?.includes(i)?'checked':''}> ${esc(q)}</label>`).join('')}</div>
+    <details class="block"><summary>Compare with a strong answer</summary><p>${explain(x.answer)}</p>${x.code?'<pre>'+esc(x.code)+'</pre>':''}</details>
+    <div class="callout block"><span class="eyebrow">Connect your experience</span>${explain(x.bridge)}</div>
+    <div class="inline">${btn('interviews/'+x.role,'All cases')}${btn('mock/'+next.id,'Next case',true)}</div></div>`,true);
+  const second=$('#second'),time=$('#time'),clock=$('#clock'),reveal=$('#reveal');
+  voice($('#listen'),x.prompt);
+  let remaining=300,end,timer;
+  const pause=()=>{clearInterval(timer);timer=null;time.textContent='Resume'};
+  cleanup=pause;
+  function tick(){
+    remaining=Math.max(0,Math.ceil((end-Date.now())/1000));clock.textContent=pad(Math.floor(remaining/60))+':'+pad(remaining%60);
+    if(!remaining){pause();time.textContent='Restart';chord(196)}
+  }
+  time.onclick=()=>{
+    if(timer)return pause();
+    if(!remaining)remaining=300;
+    end=Date.now()+remaining*1000;timer=setInterval(tick,250);tick();time.textContent='Pause';
+  };
+  const score=()=>{
+    const a=$$('#review input:checked').map(n=>Number(n.value));state.reviews[x.id]=a;save();
+    $('#rating').textContent=a.length+' / 4';if(a.length===4)chord()
+  };
+  $$('#review input').forEach(b=>b.onchange=score);
+  reveal.onclick=()=>{
+    stopSpeech();
+    if(second.hidden){second.hidden=false;reveal.textContent='Review my answer';voice($('#listen'),x.followup);second.scrollIntoView({block:'center'});chime();return}
+    pause();time.hidden=true;reveal.hidden=true;$('#review').hidden=false;score();$('#review').focus();$('#review').scrollIntoView({block:'start'})
+  };
+}
+function glossary(id){
+  const selected=track(id);
+  const subset=terms.filter(x=>!selected||x.l.track===id);
+  main.innerHTML=page('Quick reference','Glossary',terms.length+' concepts in plain language. Open any term to see how it works in a lesson.',`
+    <div class="inline">${btn('flash'+(id?'/'+id:''),'Play five flashcards',true,'play')}</div>
+    ${trackChips('glossary',id)}<input id="filter" type="search" placeholder="Filter terms or definitions…" aria-label="Filter terms">
+    <p class="small block" role="status" id="count"></p><div id="dictionary" class="rows"></div>`);
+  function filter(){
+    const list=subset.filter(x=>x===definitions.resolve($('#filter').value)||matches(x.name+' '+x.meaning,$('#filter').value));
+    $('#count').textContent=list.length+' terms';
+    $('#dictionary').innerHTML=list.length?list.map(x=>row(termPath(x),pad(lessons.indexOf(x.l)+1),x.name,x.meaning)).join(''):'Try a shorter word or search the entire guide.';
+  }
+  $('#filter').oninput=filter;filter()
+}
+function flash(id){
+  const pool=terms.filter(x=>!id||x.l.track===id);
+  const pick=()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+  const hand=Array.from({length:5},pick);let i=0,known=0;const again=[];
+  main.innerHTML=page(back('glossary'+(id?'/'+id:''),'Glossary'),'Five quick cards','Say the definition in your own words before you flip the card.','<section id="hand" aria-live="polite"></section>',true);
+  function turn(){
+    const a=hand[i];
+    $('#hand').innerHTML=a?`<div class="panel flash"><p class="eyebrow">Card ${i+1} / ${hand.length}</p><h2>${esc(a.name)}</h2><button class="btn" id="flip">Show definition</button>
+      <div hidden id="meaning"><p>${esc(a.meaning)}</p><div class="inline"><button class="btn" id="again">Review later</button><button class="btn primary" id="knew">I knew it</button></div></div></div>`:
+      `<h2>${known} / ${hand.length} recalled</h2>${again.map(a=>row(termPath(a),'→',a.name,a.meaning)).join('')}<div class="block inline"><button class="btn primary" id="deal">Deal five more</button>${btn('glossary','Glossary')}</div>`;
+    if(!a){$('#deal').onclick=()=>flash(id);chord();return}
+    $('#flip').onclick=()=>{$('#flip').hidden=true;$('#meaning').hidden=false;$('#again').focus();chime()};
+    $('#again').onclick=()=>{again.push(a);add('cards',a.id);i++;turn()};
+    $('#knew').onclick=()=>{remove('cards',a.id);known++;i++;turn();chime(523)};
+  }turn()
+}
+function progress(){
+  const saved=state.bookmarks.map(lesson).filter(Boolean),missed=state.missed.map(lesson).filter(Boolean),review=terms.filter(x=>state.cards.includes(x.id));
+  main.innerHTML=page('Self-assessment','My progress',persistent?'Progress is saved in this browser. Pass a lesson’s quick check to mark it complete.':'Storage is unavailable. Progress lasts until this page closes.',`
+    <div class="grid3">${[['Quick checks',state.passed.length,36,'chapters'],['Python labs run',state.runs.length,20,'labs'],['Experiments solved',state.games.length,6,'workshop']].map(([h,n,total,url])=>`<a class="panel" style="text-decoration:none" href="#${url}"><span class="eyebrow">${h}</span><h3>${n} of ${total}</h3>${meter(n,total)}</a>`).join('')}</div>
+    <div class="inline block">${btn('lesson/'+(lessons.find(l=>!done(l.id))?.id||lessons[0].id),'Study next',true)}${btn('interviews','Interviews reviewed · '+Object.keys(state.reviews).length+'/30')}${btn('sprint','Study sprint')}</div>
+    <a class="python-strip" href="#python">${icon('code',24)}<span><strong>Python essentials</strong><small>${state.pythonRuns.length} of ${pythonTopics.length} examples run</small></span>${icon('arrow')}</a>
+    ${[['To revisit',missed],['Saved lessons',saved]].map(([h,list])=>`<section class="section"><h2>${h}</h2>${list.map(lessonRow).join('')||'<p class="muted">No lessons here yet.</p>'}</section>`).join('')}
+    ${review.length?'<h2>Flashcards to review</h2>'+review.map(a=>row(termPath(a),'→',a.name,a.meaning)).join(''):''}
+    <details><summary>Manage study data</summary><p>Clearing removes all progress, saved lessons and scores from this browser.</p><button id="clear" class="btn">Clear my progress</button></details>`);
+  $('#clear').onclick=()=>{if(confirm('Clear all fieldbook progress on this browser?')){state=empty();save();progress()}}
+}
+const sprintDays=[
+  ['Measure a response','A chat user waits for the first word. A batch job waits for the last one. Which system would you choose for each?',[
+    ['lesson/prefill-decode','Separate prefill, decode and queuing.'],
+    ['lab/'+labs.find(b=>b.lesson==='prefill-decode').id,'Race two streaming responses. Change the output length.'],
+    ['mock/first-token','Explain a spike in time to first token.']]],
+  ['Find the limit','You doubled the number of active chats and ran out of memory. Estimate the limit before requesting more chips.',[
+    ['lesson/hardware','Work out whether bandwidth or compute is limiting.'],
+    ['play/inference','Fit the workload into the available cache.'],
+    ['lab/'+labs.find(b=>b.lesson==='batching').id,'Test batching with mixed request lengths.'],
+    ['mock/kv-memory','Defend a memory estimate under pressure.']]],
+  ['Advise the customer','The customer wants a recommendation. Bring one number, one uncertainty and one experiment that could change your mind.',[
+    ['lesson/economics','Calculate cost per successful outcome.'],
+    ['mock/fleet-cost','Compare serving costs and headroom.'],
+    ['mock/pilot-scope','Pitch a small pilot with a measurable release gate.']]]
+];
+function sprint(){
+  main.innerHTML=page('Inference engineering','Three-day study sprint','A focused route from measurement to a customer conversation. Use the synthetic workloads here without renting a GPU. Check off each task after you can explain it aloud.',sprintDays.map(([name,desc,steps],i)=>`<section class="panel block"><p class="eyebrow">Day 0${i+1}</p><h2>${name}</h2><p>${desc}</p>${steps.map(([url,title])=>`<div class="inline" style="flex-wrap:nowrap;margin:.8em 0"><input type="checkbox" value="${url}" aria-label="Complete task: ${esc(title)}" ${state.sprint.includes(url)?'checked':''}><a href="#${url}">${esc(title)}</a></div>`).join('')}</section>`).join('')+'<p class="small">This route adapts the inference prep plan. Values from the exercises are teaching examples. Benchmark your actual traffic before quoting production performance.</p>',true);
+  $$('main input').forEach(b=>b.onchange=()=>{(b.checked?add:remove)('sprint',b.value);if(b.checked)chime()})
+}
+function sources(){
+  const links=[
+    ['Google · Machine Learning Glossary','https://developers.google.com/machine-learning/glossary'],
+    ['Anthropic · Claude developer articles','https://claude.dev/'],
+    ['Baseten · LLM inference and performance','https://www.baseten.co/blog/llm-transformer-inference-guide/'],
+    ['OpenAI · Forward deployed engineering','https://openai.com/business/forward-deployed-engineering/'],
+    ...Object.values(lenses).map(l=>l.slice(2)),
+    ['Pyodide · Python in the browser','https://pyodide.org/en/0.27.7/']
+  ];
+  main.innerHTML=page('Further reading','Sources & context','The lessons build on the AI Engineering Fieldbook, its Python labs and the three-day inference prep plan. Each lesson links to its own references.',`
+    <div class="stack">${links.map(x=>'<div>'+external(x)+'</div>').join('')}</div>
+    <div class="section block"><h2>Why enterprise engineering?</h2>
+    <p>Lessons draw on <a href="../resume.html">Virag Tripathi’s experience</a> with Redis, CockroachDB, integrations, developer tools and platform engineering. The examples use synthetic data, including the mock customer cases. They are here for practice and do not represent hiring questions or customer results.</p>
+    <p>Two optional perspectives connect <a href="#lesson/quantization">Aryabhata and numerical precision</a> and <a href="#lesson/supermarket-rag">Nyāya and evidence</a> to engineering decisions.</p>
+    <h3>How data is handled</h3><p>This static guide saves study progress on your device. It contains no account system or analytics. Voice playback uses your browser’s speech service, which may be online. The Python runtime loads on demand from jsDelivr. Never put credentials or customer data into examples.</p></div>`,true);
+}
+const normalize=s=>String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const matches=(s,q)=>normalize(q).split(' ').every(word=>normalize(s).includes(word));
+const searchIndex=[];
+function index(label,title,desc,url,body=''){
+  searchIndex.push({label,title,desc,url,head:normalize(title),text:normalize([label,title,desc,body].join(' '))})
+}
+for(const t of tracks){index('Chapter',t.title,t.desc,'chapter/'+t.id);index('Experiment',t.game,t.title,'play/'+t.id,t.target)}
+for(const l of lessons)index('Lesson',l.title,l.lead,'lesson/'+l.id,JSON.stringify([l,lenses[l.id]]));
+for(const t of terms)index('Glossary',t.name,t.meaning,termPath(t),t.l.title);
+index('Guide','Python essentials','16 everyday concepts, shortcuts and common mistakes','python');
+for(const t of pythonTopics)index('Python tip',t.title,t.tip,'python/'+t.id,Object.values(t).join(' '));
+for(const l of labs)index('Python lab',l.title,l.lead,'lab/'+l.id,JSON.stringify(l));
+for(const x of interviews)index('Interview · '+roles[x.role],x.title,x.prompt,'mock/'+x.id,JSON.stringify(x));
+index('Study plan','Three-day study sprint','Prepare for an inference interview','sprint',JSON.stringify(sprintDays));
+index('Practice','Flashcards','Review five AI terms','flash');
+index('Study','My progress','Saved lessons and missed answers','progress');
+index('Guide','Sources & context','Google ML Glossary, Claude, Baseten, Aryabhata and Nyāya','sources');
+const q=$('#q'),hits=$('#hits');
+function search(){
+  const term=normalize(q.value),words=term.split(' ');
+  const exact=definitions.resolve(q.value.trim());
+  const rank=x=>x.title===exact?.name?11:x.head===term?10:x.head.startsWith(term)?6:x.head.includes(term)?4:x.text.includes(term)?2:1;
+  const items=term?searchIndex.filter(x=>x.title===exact?.name||words.every(w=>x.text.includes(w))).sort((a,b)=>rank(b)-rank(a)):searchIndex.filter(x=>x.label==='Chapter');
+  hits.innerHTML=`<p class="eyebrow">${term?items.length+' results':'Explore chapters'}</p>`+items.map(x=>`<a class="result" href="#${x.url}"><span class="eyebrow">${esc(x.label)}</span><b>${esc(x.title)}</b><span class="small">${esc(x.desc)}</span></a>`).join('')+(items.length?'':'<p>Try “GPU”, “RAG”, “memory” or “customer”.</p>');
+  hits.scrollTop=0;
+}
+function openSearch(){
+  if(tour.open)tour.close();q.value='';search();finder.showModal();q.focus();
+}
+$('#searchbtn').onclick=openSearch;q.oninput=search;
+document.addEventListener('keydown',e=>{
+  if(panel.open||$('.world-dialog[open]'))return;
+  if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')||(e.key==='/'&&!e.target.matches('input,textarea,select,[contenteditable]'))){
+    e.preventDefault();openSearch();return
+  }
+  if(!finder.open)return;
+  const list=$$('.result'),i=list.indexOf(document.activeElement);
+  if(e.key==='Enter'&&e.target===q)list[0]?.click();
+  if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();(e.key==='ArrowDown'?list[i+1]||q:list[i-1]||q).focus()}
+});
+for(const d of [tour,finder])d.addEventListener('click',e=>{
+  if(e.target===d||e.target.closest('[data-close],a'))d.close();
+});
+function route(){
+  cleanup();cleanup=()=>{};stopSpeech();
+  if(panel.open)panel.close();
+  if(finder.open)finder.close();if(tour.open)tour.close();
+  const [name,id='',termId]=(location.hash.slice(1)||'home').split('/');
+  const group=({chapter:'chapters',lesson:'chapters',workshop:'chapters',play:'chapters',mock:'interviews',sprint:'interviews',flash:'glossary',lab:'labs',python:'labs'})[name]||name;
+  $$('nav a').forEach(a=>{if(a.hash==='#'+group)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(name==='home')home();
+  else if(name==='chapters')chapters();
+  else if(name==='chapter'&&track(id))chapter(track(id));
+  else if(name==='lesson'&&lesson(id))reader(lesson(id),termId);
+  else if(['play','workshop'].includes(name))workshop(track(id));
+  else if(name==='python'){const topic=pythonTopics.find(t=>t.id===id);if(topic)pythonPage(topic);else pythonIndex()}
+  else if(name==='labs')labIndex(track(id)?id:'');
+  else if(name==='lab'&&labs.some(b=>b.id===id))labPage(labs.find(b=>b.id===id));
+  else if(name==='interviews')interviewIndex(Object.hasOwn(roles,id)?id:'fde');
+  else if(name==='mock'&&interviews.some(x=>x.id===id))mock(interviews.find(x=>x.id===id));
+  else if(name==='glossary')glossary(track(id)?id:'');
+  else if(name==='flash')flash(track(id)?id:'');
+  else if(name==='progress')progress();
+  else if(name==='sources')sources();
+  else if(name==='sprint')sprint();
+  else home();
+  $$('[data-figure]').forEach(c=>Sky.figure(c,Number(c.dataset.figure)));
+  if(!still())main.animate?.([{opacity:.57,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'ease-out'});
+  document.title=(name==='home'?'AI Engineering Fieldbook':$('h1',main)?.textContent+' · AI Fieldbook')+' · Virag Tripathi';
+  main.focus({preventScroll:true});window.scrollTo(0,0)
+}
+$('.skip').onclick=e=>{e.preventDefault();main.focus();main.scrollIntoView()};
+window.addEventListener('hashchange',route);
+route();
+})();

@@ -1,26 +1,109 @@
-"""Build the static portfolio. Run from any directory: python3 scripts/build_site.py."""
-from pathlib import Path
+"""Generate the homepage and the three case studies from the portfolio sources."""
 import json
 from html import escape as e
+from pathlib import Path
+
 ROOT = Path(__file__).resolve().parents[1]
-DATA = json.loads((ROOT/'content/portfolio.json').read_text())
+DATA = json.loads((ROOT / 'content/portfolio.json').read_text())
 BASE = 'https://viragtripathi.github.io/'
 
+ICONS = {
+    'next': 'M4 12h16m-7-7 7 7-7 7',
+    'more': 'M5 19 19 5M6 5h13v13',
+    'down': 'M12 3v18m-7-7 7 7 7-7',
+    'up': 'M12 21V3m-7 7 7-7 7 7',
+    'play': 'M7 4.5 19 12 7 19.5Z',
+    'pause': 'M8 5v14m8-14v14',
+    'game': 'M8 6h8c3 0 4 2 5 7l1 5c0 2-2 3-4 1l-3-3H9l-3 3c-2 2-4 1-4-1l1-5c1-5 2-7 5-7ZM6 11h4m-2-2v4m7-1h.3M18 10h.3',
+    'terminal': 'M4 5l7 7-7 7m9 0h7',
+    'pin': 'M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0ZM14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
+    'book': 'M12 6C8 3 4 4 2 5v14c3-1 6-2 10 1 4-3 7-2 10-1V5c-2-1-6-2-10 1Zm0 0v14',
+}
+
+
+def icon(name):
+    return (f'<svg class="icon i-{name}" aria-hidden="true" viewBox="0 0 24 24" '
+            f'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+            f'stroke-linejoin="round"><path d="{ICONS[name]}"/></svg>')
+
+
 def head(title, desc, path='', prefix=''):
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{BASE}{path}"><meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{BASE}{path}"><meta property="og:image" content="{BASE}assets/social-preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Virag Tripathi — From customer challenge to production. Sales engineering, applied AI, and customer delivery."><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#29251f"><link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{prefix}assets/site.css"><script src="{prefix}assets/site.js" defer></script></head><body><a class="skip" href="#main">Skip to content</a>'''
+    extras = '' if path else '''
+<link rel="preload" as="image" href="assets/sun.webp">
+<link rel="stylesheet" href="assets/orbit.css">
+<script src="assets/worlds.js" defer></script>
+<script src="assets/orbit.js" defer></script>
+<script src="assets/solar.js" defer></script>
+<script src="assets/pip.js" defer></script>'''
+    return f'''<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{BASE}{path}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{BASE}{path}">
+<meta property="og:image" content="{BASE}assets/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Virag Tripathi — From customer challenge to production.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0b0e">
+<script src="{prefix}assets/theme.js"></script>
+<link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{prefix}assets/site.css">{extras}
+<link rel="stylesheet" href="{prefix}assets/theme.css">
+<script src="{prefix}assets/site.js" defer></script>
+</head><body id="top"><a class="skip" href="#main">Skip to content</a>'''
+
 
 def nav(prefix=''):
-    return f'''<header class="site-header"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="{prefix}index.html"><span class="monogram" aria-hidden="true">vt</span>Virag Tripathi</a><div class="nav-links"><a href="{prefix}index.html#work">Work</a><a href="{prefix}index.html#about">About</a><a href="{prefix}index.html#writing">Writing</a><a href="{prefix}resume.html">Resume</a><a class="engineer" href="{prefix}terminal.html"><span aria-hidden="true">&gt;_</span> Engineer mode</a></div></nav></header>'''
+    home = f'{prefix}index.html' if prefix else ''
+    return f'''
+<header class="site-header">
+  <nav class="nav wrap" aria-label="Main navigation">
+    <a class="brand" href="{home or '#top'}"><img src="{prefix}assets/favicon.svg" alt="" width="44" height="38">Virag Tripathi</a>
+    <div class="nav-links" id="nav-links">
+      <a href="{home}#work" data-section="work">Work</a>
+      <a href="{home}#about" data-section="about">About</a>
+      <a href="{home}#writing" data-section="writing">Writing</a>
+      <a href="{prefix}ai/index.html">AI Fieldbook</a>
+      <a href="{prefix}resume.html">Resume {icon('more')}</a>
+      <a class="engineer" href="{prefix}terminal.html" aria-label="Engineer mode" title="Engineer mode">{icon('terminal')}<span>Engineer mode</span></a>
+    </div>
+    <a class="play-link" href="{prefix}lab/index.html" aria-label="Play AI Lab">{icon('game')}<span><span class="play-verb">Play </span>AI Lab</span></a>
+    <button type="button" data-theme-toggle aria-label="Switch to light mode"></button>
+    <button class="menu" type="button" hidden aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><span></span><span></span></button>
+  </nav>
+  <div class="reading" aria-hidden="true"></div>
+</header>'''
+
 
 def footer(prefix=''):
-    return f'''<div class="wrap"><section class="contact" id="contact"><div><p class="eyebrow">Let's build something useful</p><h2>The best conversations<br>start with a real problem.</h2></div><a class="button" href="mailto:virag.tripathi@gmail.com">Get in touch <span aria-hidden="true">↗</span></a></section><footer class="footer"><span>Virag Tripathi · Tampa, Florida</span><div><a href="https://github.com/viragtripathi">GitHub</a><a href="https://www.linkedin.com/in/virag">LinkedIn</a><a href="{prefix}resume.html">Resume</a><a href="{prefix}terminal.html">&gt;_ Terminal</a></div></footer></div></body></html>'''
+    return f'''
+<footer class="footer">
+  <div class="wrap">
+    <section class="contact" id="contact">
+      <div><p class="kicker">Get in touch</p><h2>What are you <em>building?</em></h2></div>
+      <a class="button" href="mailto:virag.tripathi@gmail.com">Email me {icon('more')}</a>
+    </section>
+    <div class="fineprint">
+      <span>{icon('pin')} Tampa, FL <i></i> <span data-local-clock>Eastern Time</span></span>
+      <div><a href="https://github.com/viragtripathi">GitHub</a><a href="https://www.linkedin.com/in/virag">LinkedIn</a>
+      <a href="{prefix}resume.html">Resume</a><a href="{prefix}terminal.html">Engineer mode</a></div>
+      <a class="to-top" href="#top" aria-label="Back to top">{icon('up')}</a>
+    </div>
+  </div>
+</footer></body></html>'''
 
-def art(kind):
-    if kind == 'debezium':
-        return '''<div class="case-art"><div class="art-label">Change data capture / two directions</div><div class="flow"><b>CockroachDB</b><span aria-hidden="true">→</span><b>Debezium<br>source</b><span aria-hidden="true">→</span><b>Kafka</b></div><div class="flow" style="margin-top:14px"><b>Kafka</b><span aria-hidden="true">→</span><b>JDBC<br>sink</b><span aria-hidden="true">→</span><b>CockroachDB</b></div><small>Source connector + sink support<br>Published on Confluent Hub</small></div>'''
-    if kind == 'ai':
-        return '''<div class="case-art ai"><div class="art-label">Developer tools / meet your database</div><div class="code-prompt">Explore the schema.<br>Explain this query.<br>Build the next feature.</div><div class="tool-tags"><span>Codex</span><span>Claude Code</span><span>Cursor</span><span>Copilot</span></div></div>'''
-    return '''<div class="case-art ibm"><div class="art-label">Platform engineering / across architectures</div><div class="platforms"><div><b>Z</b><span>LinuxONE · s390x</span></div><div><b>Power</b><span>IBM · ppc64le</span></div></div><small>Validation → platform support → certification</small></div>'''
+
+def art(slug, prefix=''):
+    return (f'<div class="art {slug}"><img src="{prefix}assets/cover-{slug}.svg" '
+            f'width="800" height="450" alt=""></div>')
+
 
 CASES = [
  dict(slug='debezium',number='01',category='Data integration',title='A database connector.<br>An upstream contribution.',plain='Bringing CockroachDB into Debezium',intro='I built the CockroachDB source connector and JDBC sink support, giving data teams a familiar way to move changes into and out of CockroachDB.',result='Adopted upstream. Source and sink published on Confluent Hub.',role='Connector author · upstream contributor',stack='Java · Kafka Connect · changefeeds',outcome='Official Debezium connector',sections=[
@@ -42,13 +125,107 @@ CASES = [
  ('engineering','Where the interesting bugs live','''<p>Work across <code>s390x</code> and <code>ppc64le</code> exposed issues that a conventional deployment would not. I landed the ppc64le page-size fix in CockroachDB core, which shipped in v26.3.</p><p>Validating a cluster spanning IBM Z and x86 also surfaced a cross-architecture endianness problem in the vectorized engine. I filed it upstream with a workaround.</p><p>On the data side, I built an open-source pipeline connecting CockroachDB with IBM watsonx.data and Apache Iceberg, and presented that work at IBM's Tech Acceleration Workshop.</p>'''),
  ('result','Engineering that reached the field','''<div class="outcome"><p>The work progressed from platform validation to official support, certification, and customer business through IBM.</p></div><p>I presented CockroachDB on IBM platforms at IBM Think and IBM TechXchange and wrote about LinuxONE for the IBM Community. IBM also recognized me as an IBM Champion.</p>''')],source='ibm-platforms')]
 
-intro = 'I work with customers and partners to turn complex problems into working AI and data solutions—from discovery and proofs of concept to deployment and adoption.'
-home = head('Virag Tripathi — From customer challenge to production.',intro) + nav()
-home += '''<main id="main"><div class="wrap"><section class="hero"><div><div class="hero-identity"><img src="assets/virag-portrait.jpg" width="64" height="64" alt="Virag Tripathi"><div><p class="identity-name">Hi, I’m Virag.</p><p class="eyebrow">Sales engineering. Applied AI. Hands-on delivery.</p></div></div><h1>From customer<br>challenge to<br><em>production.</em></h1><p class="intro">'''+intro+'''</p><div class="actions"><a class="button" href="#work">Explore my work <span aria-hidden="true">↓</span></a><a class="button secondary" href="#demo">Watch a demo <span aria-hidden="true">↗</span></a></div><p class="hero-role">Principal, AI Ecosystems Engineer · Cockroach Labs</p><p class="local-time"><span>Tampa, FL</span><span aria-hidden="true">·</span><span data-local-clock>Eastern Time</span></p></div><div><div class="system-map" aria-label="Explore my work across developer tools, data integration, and IBM platforms"><p class="map-label">The connections I build</p><div class="map-row"><a class="map-node" href="work/ai.html" data-connection="ai" data-description="AI assistants and agents: database tools, skills, and memory in the developer workflow." aria-describedby="map-caption"><small>Developer workflow</small>AI assistants + agents</a></div><div class="map-lines map-line-ai" aria-hidden="true"></div><div class="map-row"><a class="map-node map-core" href="#work" data-connection="core" data-description="CockroachDB: the distributed SQL foundation connecting these projects." aria-describedby="map-caption"><small>Data foundation</small>CockroachDB</a></div><div class="map-lines map-line-platforms" aria-hidden="true"></div><div class="map-row"><a class="map-node" href="work/debezium.html" data-connection="data" data-description="Debezium and Kafka: move database changes between systems with runnable CDC examples." aria-describedby="map-caption"><small>Data movement</small>Debezium + Kafka</a><a class="map-node" href="work/ibm.html" data-connection="ibm" data-description="IBM Z and Power: platform validation, certification, and partner delivery." aria-describedby="map-caption"><small>Platforms</small>IBM Z + Power</a></div></div><p class="map-caption" id="map-caption" role="status" aria-live="polite">Explore a connection. See the work behind it.</p></div></section><div class="proof"><a href="#field-work"><span>Sales engineering</span>160% of ARR goal · Redis, 2020 ↗</a><a href="work/ai.html"><span>Applied AI</span>AI integrations that ship ↗</a><a href="work/ibm.html"><span>Partner delivery</span>IBM LinuxONE + Power ↗</a></div><section class="field-work" id="field-work"><div class="section-head"><div><p class="eyebrow">How I work</p><h2>Start with the customer.<br>Build the way forward.</h2></div><p>My work sits across sales engineering, solution architecture, and applied AI. I stay close to the problem and hands-on with the solution.</p></div><div class="field-grid"><article><span class="tag">01 / Discover</span><h3>Understand what matters.</h3><p>Work with customers and partners to understand the use case, the existing architecture, and what a successful evaluation needs to demonstrate.</p></article><article><span class="tag">02 / Prove</span><h3>Make it tangible.</h3><p>Build a proof of concept, integration, or technical demo. Test the difficult parts with the people who will use it.</p></article><article><span class="tag">03 / Deliver</span><h3>Carry it into production.</h3><p>Work through deployment blockers with engineering, turn field feedback into product improvements, and help teams adopt the solution.</p></article></div></section><section class="section" id="work"><div class="section-head"><div><p class="eyebrow">01 / Selected work</p><h2>Built to be used.</h2></div><p>Three stories about turning a missing connection into something people can build on.</p></div>'''
+INTRO = ('I build AI tools and data integrations with customers and partners, '
+         'from the first architecture sketch to the code that ships.')
+home = head('Virag Tripathi — From customer challenge to production.', INTRO) + nav()
+home += f'''
+<main id="main">
+<section class="hero wrap">
+  <div class="hero-copy">
+    <div class="hello">
+      <img src="assets/virag-portrait.jpg" width="52" height="52" alt="Virag Tripathi">
+      <div><strong>Hi, I’m Virag.</strong><span>Principal, AI Ecosystems Engineer <b>·</b> Cockroach Labs</span></div>
+    </div>
+    <h1>From customer<br>challenge to<br><em>production.</em></h1>
+    <p class="intro">{INTRO}</p>
+    <div class="actions">
+      <a class="button" href="#work">Explore my work {icon('down')}</a>
+      <a class="button secondary" href="#demo">{icon('play')} Watch demo</a>
+    </div>
+  </div>
+  <div class="sky" role="group" aria-label="Explore AI concepts and case studies">
+    <div class="orbits" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="sun" aria-hidden="true">
+      <img src="assets/sun.webp" width="1440" height="1440" fetchpriority="high" alt="">
+      <canvas width="1" height="1"></canvas>
+    </div>
+    <div class="orbit-system" data-orbit="portfolio"></div>
+    <a class="star ai" href="work/ai.html"><i></i>Applied AI {icon('more')}</a>
+    <a class="star data" href="work/debezium.html"><i></i>Data systems {icon('more')}</a>
+    <a class="star ibm" href="work/ibm.html"><i></i>IBM platforms {icon('more')}</a>
+    <button class="motion" type="button" aria-label="Pause animation" hidden>{icon('pause')}{icon('play')}</button>
+  </div>
+</section>
+<div class="wrap">
+  <a href="lab/index.html" class="portal">
+    <div class="pip" aria-hidden="true"></div>
+    <div><span class="kicker">Interactive AI lab</span><h2>Teach Pip to <em>learn.</em></h2>
+      <p>Train a tiny robot, spot its mistakes and explore how AI works in six playable missions.</p>
+    </div>
+    <span class="button">Play the game {icon('next')}</span>
+  </a>
+  <section class="section" id="work">
+    <div class="section-head"><div><p class="kicker">Case studies</p><h2>Selected work</h2></div>
+      <a href="#projects" class="text-link">All projects {icon('down')}</a>
+    </div>
+    <div class="cases">'''
+
+card_titles = {
+    'debezium': 'CockroachDB meets Debezium',
+    'ai': 'A database in your AI assistant',
+    'ibm': 'CockroachDB on IBM Z and Power',
+}
 for c in CASES:
-    demo_link = '<a href="work/debezium-explainer.html">Explore the integration</a><a href="https://github.com/viragtripathi/debezium-cockroachdb-examples">Run the CDC demos <span aria-hidden="true">↗</span></a>' if c['slug'] == 'debezium' else ''
-    home += f'''<article class="case-row">{art(c['slug'])}<div class="case-copy"><div class="case-number">{c['number']} / {c['category']}</div><h3>{c['title']}</h3><p>{c['intro']}</p><p class="result">{c['result']}</p><div class="actions"><a href="work/{c['slug']}.html">Read the story <span aria-hidden="true">↗</span></a>{demo_link}</div></div></article>'''
-home += '''</section></div><section class="demo-section" id="demo"><div class="wrap demo-grid"><div><p class="eyebrow">02 / See it work</p><h2>Plain English.<br>Real database work.</h2><p>A short walkthrough of the CockroachDB plugin in Codex, using synthetic demo data.</p><ol class="demo-steps"><li><span>01</span>Explore the schema</li><li><span>02</span>Query data and inspect the plan</li><li><span>03</span>Create, insert, and verify with UUID keys</li></ol><a class="text-link" href="https://www.cockroachlabs.com/blog/cockroachdb-plugin-for-chatgpt-and-codex/">Read the launch story ↗</a></div><div><video controls playsinline preload="none" poster="assets/codex-poster.jpg" aria-label="CockroachDB plugin in Codex: schema exploration, queries, and a scratch write"><source src="assets/codex-demo.mp4" type="video/mp4">Your browser does not support video. <a href="assets/codex-demo.mp4">Download the recording.</a></video><div class="video-caption">68 seconds · Silent walkthrough · Edited from my Codex session</div><details class="transcript"><summary>What happens in the walkthrough</summary><p>I ask Codex to explore the demo database and its table schema, read the five newest synthetic samples, and explain the query plan. I then ask it to create a scratch table with generated UUID primary keys, insert two synthetic notes, and read them back. The recording shows the tool responses and resulting data. Waiting time and a recovery detour are cut from this short edit.</p></details></div></div></section><div class="wrap"><section class="section" id="projects"><div class="section-head"><div><p class="eyebrow">03 / More from the workbench</p><h2>Keep exploring.</h2></div><p>Integrations, experiments, and tools I've built or contributed to.</p></div><div class="archive-controls" aria-label="Filter projects" hidden><button type="button" data-filter="all" aria-pressed="true">All work</button><button type="button" data-filter="AI" aria-pressed="false">AI & agents</button><button type="button" data-filter="Data" aria-pressed="false">Data & infrastructure</button><button type="button" data-filter="Tools" aria-pressed="false">Developer tools</button></div><p id="archive-status" class="screen-reader" role="status" aria-live="polite"></p><div class="archive-grid">'''
+    slug = c['slug']
+    home += f'''
+      <article class="case-card">
+        <a class="card-link" href="work/{slug}.html">
+          {art(slug)}
+          <div class="card-copy"><span class="tag">{c['number']} / {e(c['category'])}</span>
+            <h3>{card_titles[slug]}</h3><p>{c['intro']}</p>
+            <span class="text-link">Read the story {icon('more')}</span>
+          </div>
+        </a>
+      </article>'''
+home += f'''
+    </div>
+    <div class="case-extra">
+      <a href="work/debezium-explainer.html">Explore the CDC pipeline {icon('next')}</a>
+      <a href="https://github.com/viragtripathi/debezium-cockroachdb-examples">Run the CDC demos {icon('more')}</a>
+    </div>
+  </section>
+</div>
+<section class="demo-section band" id="demo"><div class="wrap demo-grid">
+  <div>
+    <p class="kicker">Live walkthrough</p>
+    <h2>Plain English.<br><em>Real queries.</em></h2>
+    <p>Watch me use the CockroachDB plugin in Codex with synthetic demo data.</p>
+    <ol class="demo-steps">
+      <li><span>01</span>Explore the schema</li>
+      <li><span>02</span>Query the data and inspect the plan</li>
+      <li><span>03</span>Create, insert and verify with UUID keys</li>
+    </ol>
+    <a class="text-link" href="https://www.cockroachlabs.com/blog/cockroachdb-plugin-for-chatgpt-and-codex/">Read the launch story {icon('more')}</a>
+  </div>
+  <div>
+    <video controls playsinline preload="none" poster="assets/codex-poster.jpg" aria-label="CockroachDB plugin in Codex">
+      <source src="assets/codex-demo.mp4" type="video/mp4">
+      <a href="assets/codex-demo.mp4">Download the recording.</a>
+    </video>
+    <details class="transcript"><summary>Video summary · 68 seconds · Silent</summary>
+    <p>I ask Codex to explore the demo database and its table schema, read the five newest synthetic samples, and explain the query plan. I then ask it to create a scratch table with generated UUID primary keys, insert two synthetic notes, and read them back. The recording shows the tool responses and resulting data. Waiting time and a recovery detour are cut from this short edit.</p></details>
+  </div>
+</div></section>
+<section class="section wrap" id="projects">
+  <div class="section-head"><div><p class="kicker">Open source &amp; experiments</p><h2>Project archive</h2></div></div>
+  <div class="archive-controls" role="group" aria-label="Filter projects" hidden>
+    <button type="button" data-filter="all" aria-pressed="true">All work</button>
+    <button type="button" data-filter="AI" aria-pressed="false">AI &amp; agents</button>
+    <button type="button" data-filter="Data" aria-pressed="false">Data &amp; infrastructure</button>
+    <button type="button" data-filter="Tools" aria-pressed="false">Developer tools</button>
+  </div>
+  <p id="archive-status" class="screen-reader" role="status"></p><div class="archive-grid">'''
+
 archive=[
 ('langchain-cockroachdb','AI','LangChain + LangGraph','Vector and hybrid search, chat history, checkpoints, and long-term agent memory. I designed, wrote, and maintain the integration, with a starter kit to help developers build their first app.'),
 ('mcp-toolbox','AI','Google MCP Toolbox','I wrote the CockroachDB integration and worked with Google to merge it upstream.'),
@@ -64,22 +241,94 @@ for key,cat,title,desc in archive:
     item=next(x for x in DATA['SHIP'] if x['k']==key)
     links=' · '.join(f'<a href="{e(u)}">{e(label)} ↗</a>' for u,label in item['links'][:3 if key == 'langchain-cockroachdb' else 2])
     home += f'<article class="archive-item" data-category="{cat}"><span class="tag">{cat}</span><h3>{e(title)}</h3><p>{e(desc)}</p><div>{links}</div></article>'
-home += '''</div></section></div><section class="about-section" id="about"><div class="wrap section about"><div><p class="eyebrow">04 / A little context</p><h2>Customer-facing.<br>Hands-on.</h2><p>I've been a Solutions Architect, a Principal Field Engineer, and now an AI Ecosystems Engineer. Sales engineering is a core part of that story: understanding a customer's problem, earning technical confidence, and helping a team get a solution into production.</p><p>At Redis, I paired that work with commercial results: 160% of ARR goal in 2020 and the most net-new logos in the Americas. At Cockroach Labs, I've led technical work across IBM, core banking, CDC, and AI partnerships.</p><p>I still write the code myself. It helps me test the idea, work through the blockers, and build something real with the customer.</p><a class="text-link" href="resume.html">Read my resume →</a></div><div><ol class="career"><li><span>2026–present</span><div><b>Cockroach Labs</b>Principal, AI Ecosystems Engineer</div></li><li><span>2024–2025</span><div><b>Cockroach Labs</b>Principal Solutions Architect</div></li><li><span>2018–2024</span><div><b>Redis</b>Solutions Architect → Principal Field Engineer</div></li><li><span>2000–2018</span><div><b>Before that</b>TIBCO · JetBlue · Delta · Cingular</div></li></ol><p class="recognition">IBM Champion · Cockroach Labs President's Club · Redis CEO Award and President's Club</p></div></div></section><div class="wrap"><section class="section" id="writing"><div class="section-head"><div><p class="eyebrow">05 / Ideas in the open</p><h2>Writing, speaking & judging.</h2></div><p>What I learned building it, and how you can use it.</p></div><div class="writing-list">'''
-for n in [0,1,2,6,9]:
-    url,title,pub=DATA['WRITING'][n]
-    titles={0:'CockroachDB inside ChatGPT and Codex',1:'Cross-cloud agents with Google MCP Toolbox',2:'Distributed SQL on IBM LinuxONE',6:'Resilient agents with intelligent memory',9:'CockroachDB × AWS Hackathon: Build with Agentic Memory'}
-    pubs={0:'Cockroach Labs · Co-authored with David Joy',1:'MCP Toolbox · Published with the Google team',2:'IBM Community · Platform engineering',6:'AWS re:Invent 2025 · Talk & recap',9:'Judge · 2026 · CockroachDB × AWS'}
-    home+=f'<a href="{e(url)}"><small>{e(pubs[n])}</small>{titles[n]} <span aria-hidden="true">↗</span></a>'
-home+='</div><div class="actions"><a class="text-link" href="https://medium.com/@virag.tripathi">More writing on Medium ↗</a></div></section></div></main>'+footer()
-(ROOT/'index.html').write_text(home.replace('><', '>\n<') + '\n')
-for c in CASES:
-    page=head(c['plain']+' — Virag Tripathi',c['intro'],'work/'+c['slug']+'.html','../')+nav('../')
-    page+=f'''<main id="main" class="wrap"><div class="case-hero"><a class="back" href="../index.html#work">← Selected work</a><p class="eyebrow">{c['number']} / {c['category']}</p><h1>{c['plain']}</h1><p class="lead">{c['intro']}</p></div><div class="case-meta"><div><b>My role</b>{c['role']}</div><div><b>Technologies</b>{c['stack']}</div><div><b>Outcome</b>{c['outcome']}</div></div><div class="story"><aside aria-label="On this page"><span class="tag">In this story</span>'''
-    page+=''.join(f'<a href="#{key}">{e(title)}</a>' for key,title,_ in c['sections'])
-    page+='</aside><div class="prose"><div class="case-visual">'+art(c['slug'])+'</div>'
-    for key,title,body in c['sections']:
-        page+=f'<section id="{key}"><h2>{e(title)}</h2>{body}</section>'
-    item=next(x for x in DATA['SHIP'] if x['k']==c['source'])
-    page+='<h2>Explore the work</h2><div class="resources">'+''.join(f'<a href="{e(u)}">{e(label)} ↗</a>' for u,label in item['links'])+'</div></div></div></main>'+footer('../')
-    (ROOT/'work'/f"{c['slug']}.html").write_text(page.replace('><', '>\n<') + '\n')
+home += f'''
+  </div>
+</section>
+<section class="band" id="about">
+  <div class="wrap about">
+    <div>
+      <p class="kicker">About me</p><h2>In the field.<br><em>In the code.</em></h2>
+      <p>My work spans sales engineering, solution architecture and applied AI. I like to sit with the customer, understand what’s getting in the way and write the code to test an idea together.</p>
+      <p>At Redis, I reached 160% of my ARR goal in 2020 and brought in the most new logos in the Americas. At Cockroach Labs, I’ve led technical work across IBM, core banking, change data capture and AI partnerships.</p>
+      <a class="text-link" href="resume.html">Read my resume {icon('more')}</a>
+    </div>
+    <div>
+      <ol class="career">
+        <li><span>2026–present</span><div><b>Cockroach Labs</b>Principal, AI Ecosystems Engineer</div></li>
+        <li><span>2024–2025</span><div><b>Cockroach Labs</b>Principal Solutions Architect</div></li>
+        <li><span>2018–2024</span><div><b>Redis</b>Solutions Architect → Principal Field Engineer</div></li>
+        <li><span>2000–2018</span><div><b>Early career</b>TIBCO · JetBlue · Delta · Cingular</div></li>
+      </ol>
+      <p class="recognition">IBM Champion · Cockroach Labs President’s Club · Redis CEO Award and President’s Club</p>
+    </div>
+  </div>
+  <section class="wrap" id="field-work" aria-label="How I work">
+    <div class="field-grid">
+      <article><span class="tag">01 / Discover</span><h3>Agree on a test.</h3><p>Map the existing architecture with the customer and decide what a successful evaluation needs to prove.</p></article>
+      <article><span class="tag">02 / Prove</span><h3>Build a working example.</h3><p>Put the difficult parts of a prototype in front of the people who will use it.</p></article>
+      <article><span class="tag">03 / Deliver</span><h3>Stay through deployment.</h3><p>Work through blockers with engineering and bring field feedback into the product.</p></article>
+    </div>
+  </section>
+</section>
+<section class="section wrap" id="writing">
+  <div class="section-head"><div><p class="kicker">Articles, talks &amp; judging</p><h2>Writing &amp; speaking</h2></div>
+    <a class="text-link" href="https://medium.com/@virag.tripathi">More on Medium {icon('more')}</a>
+  </div>
+  <a class="fieldbook" href="ai/index.html">
+    {icon('book')} <div><h3>AI Engineering Fieldbook</h3><p>Explore interactive lessons, coding labs and mock interviews.</p></div>
+    {icon('next')}
+  </a>
+  <div class="writing-list">'''
+
+features = [
+    (0, 'Article', 'CockroachDB inside ChatGPT and Codex', 'Cockroach Labs · With David Joy'),
+    (1, 'Article', 'Cross-cloud agents with Google MCP Toolbox', 'MCP Toolbox · With the Google team'),
+    (2, 'Article', 'Distributed SQL on IBM LinuxONE', 'IBM Community'),
+    (3, 'Article', 'From OLTP to the lakehouse with watsonx', 'Medium'),
+    (4, 'Article', 'From vector search to durable AI agents', 'Medium'),
+    (6, 'Talk', 'Resilient agents with intelligent memory', 'AWS re:Invent 2025'),
+    (9, 'Judging', 'Build with Agentic Memory', 'CockroachDB × AWS Hackathon 2026'),
+]
+for n, kind, title, source in features:
+    url = DATA['WRITING'][n][0]
+    home += f'''
+    <a href="{e(url)}"><span class="tag">{kind}</span><strong>{e(title)}</strong>
+      <small>{e(source)}</small>{icon('more')}</a>'''
+home += '</div></section></main>' + footer()
+(ROOT/'index.html').write_text(home + '\n')
+
+for i, c in enumerate(CASES):
+    slug = c['slug']
+    following = CASES[(i+1) % len(CASES)]
+    page = head(c['plain']+' — Virag Tripathi', c['intro'], 'work/'+slug+'.html', '../') + nav('../')
+    page += f'''
+<main id="main" class="wrap story-page">
+  <a class="back text-link" href="../index.html#work">← Selected work</a>
+  <div class="case-hero">
+    <div><p class="kicker">{c['number']} / {e(c['category'])}</p>
+      <h1>{e(c['plain'])}</h1><p class="lead">{c['intro']}</p>
+    </div>
+    {art(slug, '../')}
+  </div>
+  <div class="case-meta"><div><b>My role</b>{c['role']}</div>
+    <div><b>Technologies</b>{c['stack']}</div><div><b>Outcome</b>{c['outcome']}</div>
+  </div>
+  <div class="story">
+    <aside aria-label="On this page"><span class="tag">In this story</span>'''
+    for key, title, _ in c['sections']:
+        page += f'\n      <a href="#{key}">{e(title)}</a>'
+    page += '\n    </aside><div class="prose">'
+    for key, title, body in c['sections']:
+        page += f'\n      <section id="{key}"><h2>{e(title)}</h2>{body}</section>'
+    item = next(x for x in DATA['SHIP'] if x['k']==c['source'])
+    links = ''.join(f'<a href="{e(url)}">{e(label)} {icon("more")}</a>' for url, label in item['links'])
+    page += f'''
+      <h2>Explore the work</h2><div class="resources">{links}</div>
+      <a href="{following['slug']}.html" class="next-story">
+        <div><span class="tag">Next case study</span><h3>{card_titles[following['slug']]}</h3></div>{icon('next')}
+      </a>
+    </div>
+  </div>
+</main>''' + footer('../')
+    (ROOT/'work'/f'{slug}.html').write_text(page + '\n')
 print('Built homepage and three case studies.')

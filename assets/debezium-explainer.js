@@ -712,19 +712,14 @@
     else if((e.key==='t'||e.key==='T') && CH[cur].stage==='pipeline'){ const b=document.getElementById('trigBtn'); if(b) triggerDML(); }
   });
 
-  /* ─────────── theme ─────────── */
-  const themeBtn=document.getElementById('themeBtn');
-  function applyTheme(dark){ document.documentElement.classList.toggle('dark',dark); themeBtn.setAttribute('aria-pressed',String(dark));
-    themeBtn.querySelector('svg').innerHTML = dark
-      ? '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'
-      : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-  }
-  themeBtn.addEventListener('click',()=>applyTheme(!document.documentElement.classList.contains('dark')));
-  applyTheme(window.matchMedia('(prefers-color-scheme: dark)').matches);
-
   const motionBtn=document.getElementById('motionBtn');
   let motionPaused=reducedMotion.matches;
-  function setMotion(){document.documentElement.classList.toggle('motion-paused',motionPaused);motionBtn.setAttribute('aria-pressed',String(motionPaused));motionBtn.textContent=motionPaused?'Resume motion':'Pause motion';}
+  function setMotion(){
+    document.documentElement.classList.toggle('motion-paused',motionPaused);
+    document.documentElement.dataset.motion=motionPaused?'off':'on';
+    motionBtn.setAttribute('aria-pressed',String(motionPaused));
+    motionBtn.textContent=motionPaused?'Resume motion':'Pause motion';
+  }
   motionBtn.addEventListener('click',()=>{motionPaused=!motionPaused;setMotion();});
   reducedMotion.addEventListener('change',()=>{motionPaused=reducedMotion.matches;setMotion();});
   setMotion();

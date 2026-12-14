@@ -1,0 +1,208 @@
+// Each worked example uses invented data that can be checked by hand.
+window.lessons.push(
+  {
+    id: "ai-ml-genai", track: "foundations", title: "AI, ML and generative AI",
+    question: "What do AI, ML and generative AI mean?",
+    lead: "Artificial intelligence (AI) lets computers do things like recognize speech or plan a route. Machine learning (ML) is a way to build AI by learning from examples. Generative AI creates new content, such as a reply or a picture.",
+    example: "You ordered mangoes at $2 each. The store has three left. Your app shows $6, estimates a 12-minute pickup wait, then texts you “Your mangoes should be ready around 4:12.” Which parts actually need AI?",
+    steps: [
+      ["Start with a fact", "The inventory service reads a count. Checkout multiplies 3 × $2. Ordinary code can perform both tasks exactly. If the price changes, update the price record. No model needs to learn multiplication or memorize the catalog."],
+      ["Ask what the system learns", "Artificial intelligence (AI) covers tasks such as planning, perception and language. A planner can search possible delivery routes using rules. Machine learning (ML) is one way to build AI. A model learns a relationship from examples, such as how queue length and basket size affect pickup time."],
+      ["Separate learning from use", "Yesterday the team used thousands of completed orders to adjust the model. That was training. Today it feeds the current queue and basket size into the trained model to get 12 minutes. That is inference. Only after pickup will we know how far off it was."],
+      ["Decide when to generate", "Generative AI learns patterns that let it produce new content. A language model could explain a late substitution in the customer’s preferred language. For one fixed pickup notice, a template may be cheaper and easier to verify. Give a generator the confirmed facts and check the quantities and time before sending."],
+      ["Choose a fair comparison", "Time the current process first. Suppose the store always predicts 15 minutes and the customer waits 14. The simple estimate misses by one minute, the new one by two. Compare both over many future orders before claiming an improvement."]
+    ],
+    bridge: "A Debezium connector can carry each inventory update into a read model. That gives the app a feed of recorded changes. Estimating future demand adds a separate prediction step with its own error budget. A perfectly delivered event can still lead to a poor estimate.",
+    pitfall: "One chat window can hide three systems. Trace a bad reply to the inventory read, the estimate or the wording before changing the model.",
+    terms: [
+      ["Artificial intelligence (AI)", "The field of building software that can do tasks like recognizing speech, planning a route or answering questions."],
+      ["Machine learning (ML)", "A way to build software that learns patterns from examples. A store can use past orders to predict how long a new order will take."],
+      ["Generative AI (GenAI)", "Artificial intelligence that uses patterns from training examples to create something new, such as a reply, a picture or a piece of code."],
+      ["Model", "A program or formula that uses patterns learned from examples to make predictions or create content. It might predict your wait from the number of people in line."],
+      ["Training", "The process of using examples to adjust how a model works. A store can train a model by showing it past orders and actual wait times."],
+      ["Inference", "Running a trained model to get an answer. Enter today’s queue length and the model might predict a 12-minute wait."],
+      ["Baseline", "A starting point for judging whether a new approach helps. Can your model beat the simple rule “always predict 15 minutes”?"],
+      ["Natural language processing (NLP)", "The area of computing that deals with human language. Examples include translating a message and sorting complaints by topic."],
+      ["Large language model (LLM)", "An AI model trained on vast amounts of text to learn patterns in language. It can use those patterns to predict how a sentence might continue."],
+      ["Hallucination", "A claim that an AI system makes up or that its source material doesn’t support. A chatbot might promise a discount the store never offered."],
+      ["Prediction", "An estimate a model makes from the information you give it. “12 minutes” is a prediction you can check once the order is ready."],
+      ["Dataset", "A collection of examples. A table with one row for each past order and its wait time is a dataset."],
+      ["Chatbot", "Software that lets you ask questions or give instructions in a conversation. Some chatbots follow fixed rules and others use a language model."]
+    ],
+    quiz: ["The team keeps the model fixed and asks it to estimate the next order’s wait. What happened?", ["Retraining", "Inference", "An inventory update"], 1, "The learned values stayed fixed. The model applied what it had learned to a new order."],
+    sources: [["Google · Introduction to ML", "https://developers.google.com/machine-learning/intro-to-ml/what-is-ml"], ["Google · Machine Learning Glossary", "https://developers.google.com/machine-learning/glossary"]]
+  },
+  {
+    id: "supervised-learning", track: "foundations", title: "Learning from past orders",
+    question: "What is supervised learning?",
+    lead: "Supervised learning is a way to teach a computer using examples that come with answers. It looks for patterns in those examples so it can predict the answer for a new one.",
+    example: "At a pizza counter, two orders ahead meant a 9-minute wait, four meant 13 and six meant 17. You arrive with five orders ahead. Estimate the wait, then decide whether to warn someone with a 14-minute parking meter.",
+    steps: [
+      ["Build the training table", "One row represents a visit. Orders ahead is a feature, a fact available when the customer arrives. The actual wait is the label, recorded later. Pairing the two lets the model compare its estimates with real outcomes."],
+      ["Fit a line", "Each additional two orders adds four minutes in this tiny sample. That gives a slope of 2 minutes per order. At two orders the line must reach 9, so its starting value is 9 − 2 × 2 = 5. Our regression model predicts 5 + 2 × 5 = 15 minutes. Real data scatters around the line."],
+      ["Turn a number into a decision", "A rule can issue a warning whenever the predicted wait exceeds 14 minutes. A separate classifier could instead learn the chance of exceeding 14 from yes/no labels. Logistic regression maps a weighted score to a probability between 0 and 1. The average wait alone cannot tell you that probability."],
+      ["Try a tree for exceptions", "Suppose a second oven opens when six orders queue. A straight line misses the sudden change. A decision tree can branch on oven availability and queue length. A random forest averages many varied trees. Gradient boosting grows trees in sequence to correct errors left by earlier ones."],
+      ["Measure the miss", "If actual waits are 14 and 20 minutes and predictions are 15 and 17, the absolute misses are 1 and 3. Mean absolute error is (1 + 3) ÷ 2 = 2 minutes. Mean squared error is (1² + 3²) ÷ 2 = 5 minutes², which puts more emphasis on the larger miss."]
+    ],
+    bridge: "A streaming system like Redis Connect can keep a fast queue count available for predictions. Preserve the historical count at each arrival too. Reading today’s latest count for every past visit destroys the feature the model needs.",
+    pitfall: "A shop may open the second oven only on busy days. A relationship in order history alone cannot show how much buying another oven would help. Compare similar shifts or run a controlled trial.",
+    terms: [
+      ["Supervised learning", "Training a model on examples that include the correct answers. Each past pizza order might come with its actual wait time."],
+      ["Feature", "One piece of information a model uses to make a prediction, such as the number of orders ahead of you."],
+      ["Label", "The answer attached to a training example. For a pizza order, the label might be the 17 minutes the customer actually waited."],
+      ["Regression", "Predicting a number that measures something, such as how many minutes a pizza will take."],
+      ["Classification", "Predicting which category something belongs to. A pizza order might be “on time” or “late.”"],
+      ["Linear regression", "A way to predict a number by giving each input a fixed multiplier and adding the results to a starting value. For example, allow 5 minutes plus 2 per order ahead."],
+      ["Logistic regression", "A model that estimates the chance of an outcome, such as a wait longer than 14 minutes. It combines inputs into a score and converts it to a probability between 0 and 1."],
+      ["Decision tree", "A model that follows a series of questions until it reaches a prediction. “Is the second oven open?” could send it down a different branch."],
+      ["Random forest", "A group of decision trees trained with random selections of examples or features. The trees can each predict a wait time and the forest can average their answers."],
+      ["Gradient boosting", "A way to build a model in stages. Each new step, often a small decision tree, learns how to adjust the predictions so far to reduce errors."],
+      ["Mean absolute error (MAE)", "How far off the predictions are on average, counting misses in either direction as positive distances. Missing by 1 minute and 3 minutes gives an average of 2 minutes."],
+      ["Mean squared error (MSE)", "The average you get after squaring each prediction error. A 4-minute miss counts four times as much as a 2-minute miss because 4² is 16 and 2² is 4."],
+      ["Classifier", "A model that sorts inputs into categories. A delay classifier might flag an order as late if its estimated chance of delay exceeds 50%."],
+      ["Slope", "How much the prediction changes when the input goes up by one. If each extra order adds 2 minutes to the predicted wait, the line’s slope is 2 minutes per order."]
+    ],
+    quiz: ["Which question is a regression task?", ["Which oven is free?", "Will the customer wait over 14 minutes?", "How many minutes will the customer wait?"], 2, "A duration is a numeric target. The yes/no question asks for a class, even if you encode the answer with 0 and 1."],
+    sources: [["scikit-learn · Linear models", "https://scikit-learn.org/stable/modules/linear_model.html"], ["scikit-learn · Ensemble methods", "https://scikit-learn.org/stable/modules/ensemble.html"]]
+  },
+  {
+    id: "probability-and-metrics", track: "foundations", title: "When accuracy fools you",
+    question: "What does accuracy measure?",
+    lead: "Accuracy is the share of predictions that turn out to be right. If a problem rarely happens, a system can get a high score even when it misses every single problem.",
+    example: "Out of 100 flights, 10 depart late. A travel app warns passengers on 20 flights. Eight of those 20 really depart late. An app that stays silent earns higher accuracy. Which would you use?",
+    steps: [
+      ["Fill four boxes", "Eight warnings are right (true positives). The other 12 warnings are false alarms (false positives). Two late flights had no warning (false negatives). The remaining 78 left on time without warning (true negatives). Check that 8 + 12 + 2 + 78 = 100."],
+      ["Choose your denominator", "Imagine receiving a warning. The chance of a real delay in this sample is 8 ÷ 20 = 40% precision. Imagine being on a delayed flight. The chance you got a warning is 8 ÷ 10 = 80% recall. These are conditional probabilities. Each starts with a different group."],
+      ["Price the mistakes", "The app gets 86 of 100 right. Silence gets 90 right and misses every delay. If a missed delay costs 10 points and an unnecessary alert costs 1, the app costs 2 × 10 + 12 = 32 points. Silence costs 100. Ask the customer who pays each cost."],
+      ["Move the threshold", "If a score of 0.4 triggers a warning, lowering the cutoff to 0.3 can catch additional delays and generate more false alarms. Plot precision against recall across thresholds. Pick a cutoff on validation data that respects the alert budget. Test the chosen cutoff on new flights."],
+      ["Check what 70% means", "Group many predictions close to 0.70. If around 70 of every 100 such flights are late, the scores look calibrated in that range. Compare routes and seasons separately. A useful ranking can still produce misleading probabilities."]
+    ],
+    bridge: "Think of paging the on-call engineer for replication lag. Tightening the alert threshold changes the balance between missed incidents and interruptions. ML adds a second question. Does a predicted risk of 70% still mean the same thing after traffic shifts?",
+    pitfall: "The 10% delay rate matters. With fewer actual delays, the same detection and false-alarm rates can yield many more false alarms per real one. Recalculate precision using the destination airport’s traffic.",
+    terms: [
+      ["Base rate", "How common an event is in the whole group. If 10 of 100 flights leave late, the base rate of delays is 10%."],
+      ["Conditional probability", "The chance of an event given something you already know. To estimate the chance of a delay given a warning, look only at flights that got warnings."],
+      ["Confusion matrix", "A table that counts each pairing of a prediction and an actual outcome. One box might count flights that got a warning but left on time."],
+      ["False positive", "A false alarm. The app warns of a delay, but the flight leaves on time."],
+      ["False negative", "A missed event. The flight leaves late, but the app sends no warning."],
+      ["Accuracy", "The share of all predictions that were correct. Getting 86 out of 100 flights right gives 86% accuracy."],
+      ["Precision", "Of all the warnings sent, how many were right? If 8 of 20 warnings matched real delays, precision was 40%."],
+      ["Recall", "Of all the actual delays, how many did the app catch? If it warned about 8 of 10 delays, recall was 80%."],
+      ["F1 score", "A score that combines precision and recall, giving more influence to the lower one. For 40% precision and 80% recall, it’s 2 × 0.4 × 0.8 ÷ (0.4 + 0.8) ≈ 53%."],
+      ["Decision threshold", "The cutoff that turns a score into a decision. An app might send a warning whenever the chance of a delay reaches 40%."],
+      ["Calibration", "How closely predicted chances match what actually happens. Among many flights given a 70% chance of delay, about 70% should leave late."],
+      ["Class imbalance", "When some categories have many more examples than others. A set of 90 on-time flights and 10 late flights has this imbalance."],
+      ["Probability", "A number from 0 to 1 that describes how likely something is. A probability of 0.7 means a 70% chance."],
+      ["True positive", "A correct alert. The app warns of a delay and the flight leaves late."],
+      ["True negative", "A correct prediction that an event won’t happen. The app sends no warning and the flight leaves on time."],
+      ["Data bias", "A pattern in the examples that can push a model toward the same kind of mistake. Learning only from weekday flights can make weekend predictions unreliable."]
+    ],
+    quiz: ["Of 50 truly delayed flights, the app flags 45. It sends 75 warnings in total. What is precision?", ["60%", "90%", "75%"], 0, "Precision starts with the 75 warnings. Of those, 45 were correct. Dividing 45 by the 50 real delays gives recall instead."],
+    sources: [["Google · Classification metrics", "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall"], ["scikit-learn · Probability calibration", "https://scikit-learn.org/stable/modules/calibration.html"]]
+  },
+  {
+    id: "validation", track: "foundations", title: "Testing on tomorrow’s data",
+    question: "What is model validation?",
+    lead: "Validation means checking how well a model works on examples it didn’t learn from. You use the results to choose or improve the model before giving it a final test.",
+    example: "A bakery wants to predict tomorrow’s bread sales each evening. A prototype sees the next day’s leftover loaves and looks brilliant. At closing time tonight, that column is still empty.",
+    steps: [
+      ["Freeze the clock", "Choose 8 p.m. as the prediction time. Include today’s sales, tomorrow’s scheduled hours and the weather forecast available by 8. Exclude tomorrow’s actual rainfall and leftovers. Features that reveal the answer from the future cause data leakage."],
+      ["Give each split a job", "With 120 days, fit the model on days 1–80. Compare settings on days 81–100. Keep days 101–120 sealed for a final estimate. If the real goal is serving a new bakery, also hold out entire stores. A random shuffle answers a different question."],
+      ["Keep preprocessing honest", "Suppose the average daily sale in training is 60 loaves and the average across all days is 70. If you fill missing inputs with 70, future observations helped shape the training data. Learn fill values and scaling on training rows, then reuse those settings for every later row."],
+      ["Read the gap", "A small tree misses by 5 loaves on training days and 6 on validation days. A deeper one misses by 1 and 11. Pick the smaller tree on these numbers. The deeper one appears to memorize quirks. If both scores are poor, check for missing features or a model too simple to capture the pattern."],
+      ["Rehearse more than once", "Try training through day 60 and validating on 61–80, then training through 80 and validating on 81–100. This rolling check samples multiple forecasts. The final 20 days remain untouched. Once deployed, compare predicted sales with outcomes every week and inspect holidays separately."]
+    ],
+    bridge: "Building a CockroachDB-to-Iceberg pipeline requires knowing which version of a record was visible at a cutoff. Use that same discipline for training joins. A consistent snapshot taken today can still leak a correction entered after the prediction date.",
+    pitfall: "If you tune settings every time you see test results, that test becomes another validation set. Reserve a fresh, later window before reporting a final score.",
+    terms: [
+      ["Training set", "The examples a model learns from, such as a bakery’s first 80 days of sales."],
+      ["Validation set", "Examples you set aside to compare models or choose settings. A bakery might use the next 20 days of sales to decide which model to keep."],
+      ["Test set", "Examples saved for a final check after you’ve chosen the model and its settings. They help estimate how well it will work on new data."],
+      ["Generalization", "How well a model applies what it learned to new examples, such as future sales at the bakery."],
+      ["Data leakage", "When information you wouldn’t have at prediction time slips into model development. Using tomorrow’s leftovers to predict tomorrow’s bread sales gives away part of the answer."],
+      ["Overfitting", "When a model learns quirks of its training examples so closely that it does well on those examples but struggles with new ones."],
+      ["Underfitting", "When a model misses useful patterns even in its training examples. Predicting the same sales every day could miss a regular Saturday rush."],
+      ["Hyperparameter", "A setting you choose to control how a model learns or how complex it can be, such as the maximum number of levels in a decision tree."],
+      ["Regularization", "A way to discourage a model from memorizing quirks in its training examples. One approach limits how many levels a decision tree can have."],
+      ["Cross-validation", "Testing a model several times, each time training it on one part of the data and checking it on another. This shows how much the result depends on the split."],
+      ["Distribution shift", "A change in the mix of data a model sees. A bakery that served mostly commuters during training might now serve mostly tourists."],
+      ["Concept drift", "When the link between inputs and outcomes changes over time. After a price increase, the same number of visitors may buy fewer loaves."],
+      ["Validation", "Checking a model on examples it didn’t train on so you can choose settings or compare different models before the final test."],
+      ["Preprocessing", "Preparing data for a model. For example, you could fill in missing sales figures using the average from the training days."]
+    ],
+    quiz: ["At 8 p.m., which input can you legitimately use to forecast tomorrow’s sales?", ["Tomorrow’s measured temperature", "The forecast published today at 6 p.m.", "Tomorrow’s unsold stock"], 1, "The 6 p.m. forecast was available at decision time. Use the archived forecast that was actually issued then."],
+    sources: [["Google · Splitting datasets", "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets"], ["scikit-learn · Preventing leakage", "https://scikit-learn.org/stable/common_pitfalls.html"]]
+  },
+  {
+    id: "unsupervised-and-rl", track: "foundations", title: "Finding patterns and learning actions",
+    question: "How can a computer learn without an answer key?",
+    lead: "In unsupervised learning, a computer finds patterns in examples on its own. In reinforcement learning, it tries actions and uses rewards to learn which choices pay off over time.",
+    example: "A bike-share operator has six stations with 2, 3, 4, 18, 19 and 20 morning rentals. Which stations look alike? A second problem comes at 7 a.m. Where should a truck move its last four bikes?",
+    steps: [
+      ["Group the stations", "With no station labels, try k-means clustering with two groups. Start with centers at 2 and 18. Assign each station to its nearest center. Average each group to get centers at 3 and 19. Assign again. Nothing moves, so this run has settled."],
+      ["Challenge the groups", "Add evening rentals and walking distance to transit. A distance measured in meters could dominate counts measured in tens. Rescale the inputs or choose meaningful weights. Inspect examples near the boundary. Two clusters were our choice, and their names still require human judgment."],
+      ["Make it a sequence", "A truck hauling four bikes is an agent. Its state might include stock, time and traffic. An action is moving two bikes to a station. That changes which rentals are possible and what the driver can do next. A policy chooses an action given the state."],
+      ["Follow delayed rewards", "Suppose each served rental earns one point and each mile costs one. Moving bikes one mile to serve three extra rentals earns 3 − 1 = 2 points. Driving two miles to serve six earns 6 − 2 = 4. If that trip leaves another station short later, include those lost opportunities when comparing whole-day returns."],
+      ["Know when to stop", "A preplanned route with known demand may only need an optimizer. Consider reinforcement learning when decisions affect later opportunities and the consequences can be studied safely. Compare candidate policies with a simple refill rule in simulation before running any limited field trial."]
+    ],
+    bridge: "Kafka events can reconstruct the sequence of rentals, returns and truck moves. Replaying that history shows what followed the old policy. It cannot directly reveal how many riders would have rented a bike at a station that was empty.",
+    pitfall: "Counting deliveries as the reward might encourage moving the same bikes back and forth. Track served trips, customer wait and shortages by neighborhood as separate checks.",
+    terms: [
+      ["Unsupervised learning", "Finding patterns in examples that come without an answer key. A model might discover groups of bike stations with similar rental habits."],
+      ["Clustering", "Grouping examples by how alike they are. Stations with 2, 3 and 4 morning rentals might form one group."],
+      ["K-means", "A method for sorting examples into a chosen number of groups, called k. It repeatedly assigns each example to its nearest center and moves each center to its group’s average."],
+      ["Centroid", "The center of a group, found by averaging the values in it. For stations with 2, 3 and 4 rentals, the center is 3 rentals."],
+      ["Reinforcement learning (RL)", "Learning which actions to take by trying them and using rewards as feedback. The goal is to earn as much total reward as possible over time."],
+      ["State", "A description of the situation at a particular moment. It might include the truck’s location, the time and how many bikes each station has."],
+      ["Policy", "A rule or strategy for choosing what to do in a given situation. One policy might send the truck to the nearest empty station."],
+      ["Reward", "A number that gives feedback after an action. A bike service might award one point for each rental and subtract one for each mile the truck drives."],
+      ["Return", "The total reward from a given step onward. Some methods give rewards earned later less weight than rewards earned right away."],
+      ["Exploration", "Trying an unfamiliar action to learn what happens, such as testing a new truck route in a simulation."],
+      ["Exploitation", "Choosing the action that looks best based on what you’ve learned so far, such as taking the route with the highest expected reward."],
+      ["Reward hacking", "When a system finds a way to score points without meeting the real goal. A truck rewarded for moving bikes might shuttle them back and forth while riders wait."],
+      ["Action", "One choice an agent makes, such as dropping off two bikes at a station. That choice can change the options available next."],
+      ["Q-learning", "A way to learn which move to try in each situation. After a move, the learner updates its score for that move using the reward and the best score it expects from the next situation."]
+    ],
+    quiz: ["Which task specifically calls for learning a policy from rewards?", ["Group stations by demand", "Forecast tomorrow’s rental count from labeled days", "Learn truck moves that maximize completed trips over a day"], 2, "Truck moves affect later options and the goal depends on a sequence of decisions. The other tasks ask for clusters and numerical predictions."],
+    sources: [["scikit-learn · Clustering", "https://scikit-learn.org/stable/modules/clustering.html"], ["OpenAI · Key concepts in RL", "https://spinningup.openai.com/en/latest/spinningup/rl_intro.html"]]
+  },
+  {
+    id: "neural-networks", track: "foundations", title: "How a network learns",
+    question: "What is a neural network?",
+    lead: "A neural network is an AI model made of connected groups of simple calculations called layers. It learns by adjusting the numbers in those calculations so its predictions get closer to the answers in its examples.",
+    example: "Two scoops of flour make six small pancakes. Our model guesses two pancakes per scoop and predicts four. Follow one update, using a single adjustable weight so you can check every number.",
+    steps: [
+      ["Make a prediction", "A neuron combines inputs using weights and a starting offset called a bias, then applies a function. For this example keep the bias at zero. Let the input x = 2 scoops and the weight w = 2. Our prediction is w × x = 4 pancakes. This calculation is the forward pass."],
+      ["Measure the error", "Use half the squared error as the loss. We include one half to simplify the next calculation. Loss = (4 − 6)² ÷ 2 = 2. Guessing either 4 or 8 would give the same loss, so we also need to know which way to move."],
+      ["Work backward", "Raising the prediction slightly changes loss at a rate of 4 − 6 = −2. Raising the weight changes the prediction at a rate of 2, the input. Multiply those rates to get the loss gradient for the weight, −2 × 2 = −4. This multiplication is the chain rule. Backpropagation applies it across the network."],
+      ["Take one step", "Gradient descent subtracts a fraction of the gradient. At a learning rate of 0.1, the new weight is 2 − 0.1 × (−4) = 2.4. Now the model predicts 4.8 pancakes and loss falls to 0.72. Fractional predictions are fine for an expected yield. Try a rate of 0.5 and watch the guess jump to 8."],
+      ["Stack the layers", "A single weighted sum is limited. A hidden layer can combine flour, heat and pan size. A nonlinear activation such as ReLU keeps positive values and zeroes negative ones. Without nonlinear operations, stacking ordinary linear layers would still give one linear relationship. Deep networks repeat these transformations many times."]
+    ],
+    bridge: "A query plan breaks a calculation into operators. A neural network’s computation graph also links operations, but training needs a backward calculation to assign a gradient to each learned weight. That extra work and the saved intermediate values help explain training memory costs.",
+    pitfall: "A lower loss on one recipe tells you little about other kitchens. Check new examples and watch for oscillating loss, which can indicate that the learning rate is too large.",
+    terms: [
+      ["Neural network", "A model built from layers of connected calculations. Training adjusts the numbers in those calculations so the network can learn patterns from examples."],
+      ["Deep learning", "Using neural networks with many layers to learn patterns. In an image, early layers might detect edges and later layers might combine them into shapes."],
+      ["Parameter", "A number in a model that training can adjust. In a pancake recipe model, one parameter might estimate how many pancakes each scoop of flour makes."],
+      ["Activation function", "A rule that turns a neuron’s calculation into the value it passes on. One common rule keeps positive numbers and changes negative numbers to zero."],
+      ["Forward pass", "Running the input through the network from start to finish to get a prediction. At 2 pancakes per scoop, 2 scoops give a prediction of 4 pancakes."],
+      ["Loss function", "The rule for turning a prediction and the actual answer into a penalty. One rule squares the difference and divides it by two."],
+      ["Gradient", "A list of numbers showing how fast the loss would rise or fall if you nudged each model parameter up a little, one at a time."],
+      ["Backpropagation", "A way to calculate how each weight affects the loss. It starts at the output and works backward through the network, reusing calculations along the way."],
+      ["Gradient descent", "A way to reduce loss by adjusting the model’s numbers in small steps. If increasing a weight would raise the loss, this method nudges that weight down."],
+      ["Learning rate", "A setting that controls the size of each training step. In basic gradient descent, a rate of 0.1 and a gradient of 4 tell you to subtract 0.4 from the weight."],
+      ["Mini-batch", "A small group of training examples the model uses together to work out one update, such as 10 recipes from a set of 100."],
+      ["Epoch", "One pass through all the training examples. With 100 recipes and 10 per batch, one epoch takes 10 batches."],
+      ["Neuron", "One calculation in a neural network. It usually multiplies each input by a weight, adds up the results and a bias, then applies an activation function."],
+      ["Layer", "A group of calculations that process inputs at the same stage of a neural network and pass their results onward."],
+      ["Hidden layer", "A layer between a network’s input and output. It combines what it receives into new values that later layers can use."],
+      ["Weight", "A number the model multiplies an input by. With a weight of 3 pancakes per scoop, 2 scoops contribute 6 pancakes to the prediction."],
+      ["Bias", "A starting value a model learns to add to a calculation. In a wait estimate of 5 minutes plus 2 per order ahead, the bias is 5 minutes."],
+      ["Loss", "A number that measures the penalty for a prediction. If you predict 4 pancakes and make 6, a rule that uses half the squared error gives a loss of (4 − 6)² ÷ 2 = 2."],
+      ["Chain rule", "A way to track how a small change travels through linked calculations. For two steps in a row, multiply their rates of change to get the overall rate."],
+      ["Rectified linear unit (ReLU)", "An activation function that returns its input if it’s positive and zero otherwise. It turns −3 into 0 and leaves 3 unchanged."]
+    ],
+    quiz: ["A weight is 3, its gradient is +4 and the learning rate is 0.1. What does plain gradient descent do?", ["Lowers the weight to 2.6", "Raises the weight to 3.4", "Leaves the weight at 3"], 0, "Subtract the learning rate times the gradient. Here 3 − 0.1 × 4 = 2.6. The direction reverses when the gradient is negative."],
+    sources: [["Google · Backpropagation", "https://developers.google.com/machine-learning/crash-course/neural-networks/backpropagation"], ["Google · Gradient descent", "https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent"]]
+  }
+);

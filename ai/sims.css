@@ -1,0 +1,181 @@
+/* Layout responds to the article width, including narrow reader panes. */
+.sim {
+  --s-bg: #0a0b10;
+  --s-panel: #12141b;
+  --s-rule: #323541;
+  --s-ink: #f3f3f6;
+  --s-dim: #b2b5c2;
+  --s-sun: #ffac6b;
+  --s-lilac: #b5abff;
+  --s-green: #75dec8;
+  --s-track: #30323f;
+  --s-button: #1e202b;
+  --s-border: #494c5b;
+  --s-hover: #ffc99e;
+  --s-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  container-type: inline-size;
+  background: linear-gradient(126deg, #191923 0%, var(--s-panel) 46%);
+  color: var(--s-ink);
+  padding: clamp(16px, 3vw, 30px);
+  border: 1px solid var(--s-rule);
+  border-radius: 18px;
+  font-size: 16px;
+  line-height: 1.5;
+  color-scheme: dark;
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html[data-theme="light"] .sim {
+  color-scheme: light;
+  --s-bg: #f3ecdf;
+  --s-panel: var(--paper);
+  --s-rule: var(--edge);
+  --s-ink: var(--ink);
+  --s-dim: var(--muted);
+  --s-sun: var(--gold);
+  --s-lilac: #643994;
+  --s-green: var(--green);
+  --s-track: #e4d5c1;
+  --s-button: var(--paper);
+  --s-border: var(--control);
+  --s-hover: #703009;
+  background: linear-gradient(126deg, #fff1da, var(--s-panel) 46%);
+}
+.sim *, .sim *::before, .sim *::after { box-sizing: border-box }
+.sim [hidden] { display: none !important }
+.sim .sim-top, .sim .sim-row > div:first-child, .sim .sim-slider > span, .sim .sim-gates > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+}
+.sim .sim-top > span, .sim .sim-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 600 11px/1.5 var(--s-mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--s-sun);
+}
+.sim .sim-top > span i {
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  box-shadow: 0 0 12px #ffac6b87;
+  border-radius: 50%;
+}
+.sim h3 { color: var(--s-ink); font-size: clamp(22px,4cqi,27px); letter-spacing: -.035em; margin: 8px 0; line-height: 1.2 }
+.sim .sim-task { color: var(--s-dim); margin: 0 0 22px; font-size: 15px; line-height: 1.55 }
+.sim .sim-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 }
+.sim .sim-buttons:has(> [hidden]:only-child) { display: none }
+.sim button {
+  min-height: 40px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--s-ink);
+  background: var(--s-button);
+  border: 1px solid var(--s-border);
+  border-radius: 10px;
+  padding: 7px 14px;
+  cursor: pointer;
+  white-space: normal;
+  transition: border-color .18s, background .18s, color .18s;
+}
+.sim .sim-top button { color: var(--s-dim); font-size: 13px; font-weight: 400; background: transparent; border: 0; padding: 0 5px; min-height: 32px }
+.sim button:hover:enabled { border-color: var(--s-sun); color: var(--s-sun) }
+.sim button:disabled { cursor: default; color: var(--s-dim) }
+.sim button[aria-pressed="true"], .sim button[data-do="next"] { background: #ffac6b19; border-color: var(--s-sun); color: var(--s-sun) }
+.sim button[data-do="next"] { background: var(--s-sun); color: var(--s-bg) }
+.sim button[data-do="next"]:hover { color: var(--s-bg); background: var(--s-hover) }
+.sim :is(button, input, summary):focus-visible { outline: 2px solid var(--s-lilac); outline-offset: 4px }
+.sim .sim-slider { display: block; margin: 17px 0 8px; font-size: 14px }
+.sim .sim-slider strong, .sim .sim-row b, .sim .sim-stats dd, .sim .sim-gates strong {
+  font: 500 14px/1.4 var(--s-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--s-sun);
+}
+.sim .sim-slider input[type="range"] {
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  accent-color: var(--s-sun);
+}
+.sim .sim-feedback { margin: 18px 0 0; border-left: 2px solid var(--s-lilac); background: #b5abff0a; padding: 12px 16px; font-size: 14px; line-height: 1.55 }
+.sim .sim-win { color: var(--s-green); border-color: var(--s-green); background: #75dec80a }
+html[data-theme="light"] .sim .sim-feedback { background: #f2ecf7 }
+html[data-theme="light"] .sim .sim-win { background: #e1f3e8 }
+.sim .sim-awarded { animation: sim-glow .8s ease-out }
+@keyframes sim-glow {
+  0% { background-color: #75dec82f; box-shadow: 0 0 0 0 #75dec839 }
+  100% { box-shadow: 0 0 0 9px #75dec800 }
+}
+.sim .sim-math { color: var(--s-dim); font-size: 14px; border: 0; padding: 0; margin: 14px 0 0; background: none }
+.sim .sim-math summary { cursor: pointer; width: fit-content; padding: 4px 0; font-size: 14px; color: var(--s-ink) }
+.sim .sim-math p { margin: 8px 0 0; line-height: 1.6; font-size: 14px; color: var(--s-dim) }
+.sim .sim-keys { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0; color: var(--s-dim); font-size: 13px }
+.sim .sim-keys > span { display: inline-flex; align-items: center; gap: 7px }
+.sim .sim-keys i { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0 }
+.sim .sim-purple { background: var(--s-lilac) }
+.sim .sim-green { background: var(--s-green) }
+.sim .sim-orange { background: var(--s-sun) }
+.sim .sim-faint { background: #737889 }
+.sim .sim-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,100px), 1fr)); margin: 10px 0; padding: 0; gap: 8px }
+.sim .sim-stats > div { background: var(--s-bg); padding: 10px 12px; border-radius: 10px }
+.sim .sim-stats dt { color: var(--s-dim); font-size: 12px; margin: 0 0 4px }
+.sim .sim-stats dd { margin: 0; color: var(--s-ink); font-size: 16px }
+.sim .sim-tickets { margin: 0; padding-top: 6px }
+.sim .sim-columns { display: grid; position: relative; grid-template-columns: repeat(10,1fr); height: 106px; gap: clamp(4px,1.7cqi,12px); margin-bottom: 49px; border-bottom: 1px solid var(--s-rule) }
+.sim .sim-column { display: flex; flex-direction: column; justify-content: flex-end; position: relative; height: 100%; min-height: 0; text-align: center; font: 12px/1.3 var(--s-mono); color: var(--s-dim) }
+.sim .sim-column i { background: #737889; border-radius: 4px 4px 0 0; transition: background .15s }
+.sim .sim-paged i { background: var(--s-sun) }
+.sim .sim-column span, .sim .sim-column b { position: absolute; width: 100%; top: calc(100% + 6px); font-weight: 400 }
+.sim .sim-column b { top: calc(100% + 24px); color: var(--s-ink) }
+.sim .sim-cut { position: absolute; width: 100%; border-bottom: 2px dashed var(--s-ink); filter: drop-shadow(0 1px 2px #0009); pointer-events: none }
+html[data-theme="light"] .sim .sim-cut { filter: drop-shadow(0 1px 1px var(--paper)) drop-shadow(0 -1px 1px var(--paper)) }
+.sim .sim-prompt { font-size: 19px; letter-spacing: -.02em; line-height: 1.45; margin: 14px 0; color: var(--s-ink) }
+.sim .sim-prompt strong { color: var(--s-lilac); font-weight: 500 }
+.sim .sim-rows { display: grid; gap: 12px; margin: 16px 0 }
+.sim .sim-row { font-size: 14px }
+.sim .sim-row b { color: var(--s-dim); font-size: 13px }
+.sim .sim-track { display: flex; border-radius: 6px; height: 10px; width: 100%; background: var(--s-track); overflow: hidden; margin-top: 6px }
+.sim .sim-track i { display: block; height: 100%; transition: width .2s cubic-bezier(.22,.61,.36,1) }
+.sim .sim-steps { display: flex; gap: 5px; margin: 20px 0 14px }
+.sim .sim-steps i { flex: 1; border-radius: 4px; height: 5px; background-color: var(--s-track); transition: background .18s }
+.sim .sim-steps i.sim-purple { background-color: var(--s-lilac) }
+.sim .sim-steps i.sim-orange { background-color: var(--s-sun) }
+.sim .sim-steps i.sim-green { background-color: var(--s-green) }
+.sim .sim-steps i.sim-faint { background-color: #737889 }
+.sim .sim-fleet { gap: 3px }
+.sim .sim-fleet i { height: 25px; border-radius: 3px }
+.sim .sim-code { display: block; padding: 14px; background: var(--s-bg); border-radius: 10px; font: 14px/1.5 var(--s-mono); color: var(--s-lilac); white-space: pre-wrap; overflow-wrap: anywhere }
+.sim .sim-total { margin: 10px 0; color: var(--s-dim) }
+.sim .sim-total b { font-size: 28px; font-weight: 500; letter-spacing: -.05em; color: var(--s-ink) }
+.sim .sim-memory { position: relative; margin: 12px 2px 15px 0 }
+.sim .sim-memory .sim-track { height: 28px; border-radius: 6px }
+.sim .sim-memory > i { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--s-ink); transition: left .2s cubic-bezier(.22,.61,.36,1) }
+.sim .sim-gates > div { font-size: 14px; padding: 10px 0; border-top: 1px solid var(--s-rule) }
+.sim .sim-gates strong { font-size: 13px }
+.sim .sim-gates strong.sim-pass { color: var(--s-green) }
+@container (max-width: 375px) {
+  .sim button { flex: 1 1 auto; padding: 7px 10px; font-size: 13px }
+  .sim .sim-top button { flex: none }
+  .sim .sim-buttons { gap: 6px }
+  .sim .sim-stats > div { padding: 9px }
+  .sim .sim-stats dd { font-size: 14px }
+  .sim .sim-row { font-size: 13px }
+  .sim .sim-row b { font-size: 12px }
+  .sim .sim-feedback { padding: 10px 12px }
+  .sim .sim-gates > div { gap: 3px 8px }
+  .sim .sim-prompt { font-size: 17px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sim * { transition: none !important; animation: none !important }
+}
+body.still .sim * { transition: none !important; animation: none !important }
