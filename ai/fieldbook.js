@@ -15,14 +15,7 @@ const paths={
 };
 const icon=(name,size=18,filled=false)=>`<svg aria-hidden="true" width="${size}" height="${size}" fill="${filled?'currentColor':'none'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${name==='pause'?2.8:1.65}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
 $$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
-const tracks=[
-  ['foundations','AI & Machine Learning','#ffad6c','Predict a pickup time. Find the mistakes a high accuracy score can hide.','Set a decision threshold','probability-and-metrics'],
-  ['models','Generative AI & LLMs','#bea3ff','Step inside a transformer. See how a model chooses what to say next.','Sample the next word','decoding'],
-  ['retrieval','Embeddings & RAG','#76d7ee','Help a shopper find the right policy, even when the wording changes.','Rank supermarket answers','hybrid-search'],
-  ['agents','Agents & Tools','#ffa18c','Give an assistant the tools to act, then decide when it should stop.','Guard a tool call','agent-safety'],
-  ['inference','Inference & Hardware','#8edabd','Follow a prompt onto a GPU and see what limits speed and capacity.','Size a GPU cache','kv-cache'],
-  ['production','Production AI','#f1c279','Take a bike rental pilot from a customer conversation to a measured release.','Ship a safe update','llmops']
-].map(([id,title,color,desc,game,target],n)=>({id,title,color,desc,game,target,n,list:lessons.filter(l=>l.track===id)}));
+const tracks=window.fieldbookChapters.map(t=>({...t,list:lessons.filter(l=>l.track===t.id)}));
 const lesson=id=>lessons.find(l=>l.id===id),track=id=>tracks.find(t=>t.id===id);
 const terms=lessons.flatMap(l=>l.terms.map(([name,meaning],i)=>({name,meaning,l,id:l.id+'-'+i}))).sort((a,b)=>a.name.localeCompare(b.name));
 const definitions=createTermIndex(terms,esc);
@@ -85,10 +78,36 @@ const roles={fde:'Forward Deployed Engineer',applied:'Applied AI Engineer',infra
 const key='vt:fieldbook:1';
 const empty=()=>({passed:[],missed:[],bookmarks:[],pythonRuns:[],runs:[],games:[],reviews:{},last:null,sprint:[],cards:[]});
 let state=empty(),persistent=true;
-try{Object.assign(state,JSON.parse(localStorage.getItem(key)||'{}'))}catch{persistent=false}
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{persistent=false}}
-const add=(k,id)=>{if(!state[k].includes(id))state[k].push(id);save()};
-const remove=(k,id)=>{state[k]=state[k].filter(x=>x!==id);save()};
+const ids=items=>new Set(items.map(x=>x.id));
+const lessonIds=ids(lessons);
+const allowed={passed:lessonIds,missed:lessonIds,bookmarks:lessonIds,pythonRuns:ids(pythonTopics),
+  runs:ids(labs),games:ids(tracks),cards:ids(terms)};
+function readProgress(){
+  if(!persistent)return;
+  let raw;
+  try{raw=localStorage.getItem(key)}catch{persistent=false;return}
+  let saved;
+  try{saved=JSON.parse(raw)}catch{saved=null}
+  state=empty();
+  if(!saved || typeof saved!=='object')return;
+  for(const [bucket,valid] of Object.entries(allowed)){
+    if(Array.isArray(saved[bucket]))state[bucket]=[...new Set(saved[bucket].filter(id=>valid.has(id)))];
+  }
+  if(lessonIds.has(saved.last))state.last=saved.last;
+  for(const {id,rubric} of interviews){
+    const checks=saved.reviews?.[id];
+    if(Array.isArray(checks))state.reviews[id]=rubric.map((_,i)=>i).filter(i=>checks.includes(i));
+  }
+}
+// A lesson visit can arrive before a different tab's storage event. Apply only
+// the current edit to the latest record so stale tabs also respect a reset.
+function save(edit){
+  readProgress();
+  edit();
+  if(persistent)try{localStorage.setItem(key,JSON.stringify(state))}catch{persistent=false}
+}
+const withItem=(items,id,on)=>on?[...new Set([...items,id])]:items.filter(x=>x!==id);
+const mark=(bucket,id,on=true)=>save(()=>{state[bucket]=withItem(state[bucket],id,on)});
 const done=id=>state.passed.includes(id);
 let cleanup=()=>{},talking=null,ctx=null,audible=false,master;
 function chime(f=392,length=.45,volume=.05,delay=0) {
@@ -106,19 +125,20 @@ function audio(on){
   if(ctx){ctx.resume().catch(()=>{});master.gain.value=on?1:0}
   audible=on;
   const b=$('#sound');b.innerHTML=icon(on?'sound':'mute');
-  b.title=on?'Mute sound':'Turn on sound';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(on));
-  if(on)chord(220,2);else stopSpeech();
+  b.title=on?'Mute sound effects':'Turn on sound effects';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(on));
+  if(on)chord(220,2);
 }
 $('#sound').onclick=()=>audio(!audible);
-function stopSpeech(){if(talking){window.speechSynthesis.cancel();talking.textContent='Listen';talking=null}}
-function voice(btn,words){
-  if(!('speechSynthesis' in window)){btn.hidden=true;return}
+function stopSpeech(){window.fieldVoice.cancel()}
+function voice(btn,words,clip){
+  if(!window.Audio&&!window.speechSynthesis){btn.hidden=true;return}
   btn.onclick=()=>{
     if(talking){stopSpeech();return}
-    const u=new SpeechSynthesisUtterance(words);u.lang='en-US';u.rate=.97;
     talking=btn;btn.textContent='Stop reading';
-    u.onend=u.onerror=()=>{if(talking===btn){btn.textContent='Listen';talking=null}};
-    speechSynthesis.speak(u);
+    window.fieldVoice.play({clip,text:words,
+      onStop(){btn.textContent='Listen';talking=null},
+      onError(){btn.textContent='Retry audio'}
+    });
   };
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -139,23 +159,30 @@ const page=(label,title,desc,content,small=false)=>`<div class="${small?'focuspa
 const lessonRow=l=>row('lesson/'+l.id,pad(lessons.indexOf(l)+1),l.title,l.lead,done(l.id));
 const trackChips=(base,id)=>`<div class="pills">${[{id:'',title:'All chapters'},...tracks].map(t=>`<a class="chip ${t.id===id?'active':''}" href="#${base}${t.id?'/'+t.id:''}">${t.title}</a>`).join('')}</div>`;
 const downloads=`<div class="inline"><a class="btn" href="ai-labs.ipynb" download>${icon('download')} Jupyter notebook</a><a class="btn" href="ai-labs.py" download>${icon('download')} Python script</a></div>`;
-function cards(){
-  return `<div class="trackcards">${tracks.map(t=>`<a href="#chapter/${t.id}" class="chapter" style="--color:${t.color}"><canvas data-figure="${t.n}" aria-hidden="true"></canvas><span class="eyebrow">Chapter ${pad(t.n+1)}</span><h3>${t.title.replace(' & ',' &amp;<br>')}</h3><small>${t.list.filter(l=>done(l.id)).length||''}${t.list.some(l=>done(l.id))?' of ':''}${t.list.length} lessons &nbsp;·&nbsp; ${labs.filter(b=>lesson(b.lesson).track===t.id).length} labs ${icon('arrow',21)}</small></a>`).join('')}</div>`;
+function chapterProgress(t){
+  const count=t.list.filter(l=>done(l.id)).length;
+  return `${count?count+' of ':''}${t.list.length} lessons &nbsp;·&nbsp; ${labs.filter(b=>lesson(b.lesson).track===t.id).length} labs ${icon('arrow',21)}`;
 }
+function cards(){
+  return `<div class="trackcards">${tracks.map(t=>`<a href="#chapter/${t.id}" class="chapter" style="--color:${t.color}"><canvas data-figure="${t.n}" aria-hidden="true"></canvas><span class="eyebrow">Chapter ${pad(t.n+1)}</span><h3>${t.title.replace(' & ',' &amp;<br>')}</h3><small>${chapterProgress(t)}</small></a>`).join('')}</div>`;
+}
+const lessonProgress=()=>`${meter(state.passed.length,lessons.length)} ${state.passed.length} / ${lessons.length} lessons`;
+const nextLesson=()=>lesson(state.last) && !done(state.last)?lesson(state.last):lessons.find(l=>!done(l.id))||lessons[0];
 function home(){
-  const next=lesson(state.last) && !done(state.last)?lesson(state.last):lessons.find(l=>!done(l.id))||lessons[0];
+  const next=nextLesson();
   main.innerHTML=`<section class="hero"><div class="wrap"><div class="herocopy">
     <div class="eyebrow line">An interactive guide by Virag Tripathi</div>
     <h1>AI Engineering<br><em>Fieldbook</em></h1>
     <p>Learn how AI works, from first principles to production. Explore live simulations, run Python labs, and practice real-world interviews.</p>
     <div class="inline">${btn('lesson/'+next.id,state.last?'Resume learning':'Start learning',true)}<button id="intro" class="btn">${icon('play',16,true)} Play intro</button></div>
+    <a class="guide-link" href="#chatbot">${icon('play',15,true)} From numbers to ChatGPT · 80 sec</a>
   </div></div>
   <div class="field-sky">
     <canvas class="galaxy" aria-hidden="true"></canvas>
     <div class="orbit-system" data-orbit="fieldbook"></div>
     <div class="motion"><span id="orbitText"></span><button class="circle" id="orbit"></button></div>
   </div></section>
-  <section class="wrap course"><div class="between sectionheading"><h2>Explore chapters</h2><a class="miniprogress" href="#progress">${meter(state.passed.length,lessons.length)} ${state.passed.length} / ${lessons.length} lessons</a></div>${cards()}</section>
+  <section class="wrap course"><div class="between sectionheading"><h2>Explore chapters</h2><a class="miniprogress" href="#progress">${lessonProgress()}</a></div>${cards()}</section>
   <div class="wrap"><a class="python-strip" href="#python">${icon('code',26)}<span><strong>Python essentials</strong><small>Practice 16 everyday Python techniques, from f-strings to generators.</small></span>${icon('arrow')}</a></div>
   <section class="wrap section"><div class="between sectionheading"><h2>Practice your way</h2></div><div class="grid3">
    ${[['workshop','01','Play the experiments','Solve six interactive challenges, from a grocery search to a live release decision.','Open playground'],['flash','02','Master the vocabulary','Test yourself on five random terms at a time. Flip each card to see a plain-English example.','Deal five cards'],['sprint','03','Prepare for an interview','Follow a three-day inference study plan, then present a recommendation under pressure.','Start the sprint']].map(([u,n,h,p,b])=>`<div class="panel"><span class="eyebrow">${n}</span><h3>${h}</h3><p>${p}</p>${btn(u,b)}</div>`).join('')}
@@ -184,25 +211,66 @@ function chapter(t){
     <div class="rows">${t.list.map(lessonRow).join('')}</div>`,true);
 }
 function playIntro(){
-  let n=0,timer,paused=still();
-  const show=()=>{
-    clearTimeout(timer);
-    const t=tracks[n];
-    tour.innerHTML=`<div class="tourbar"><span class="eyebrow">${pad(n+1)} / 06</span>${meter(n+1,6)}<button class="iconbtn" aria-label="Close intro" data-close>${icon('x')}</button></div>
-    <div class="stage"><canvas aria-hidden="true"></canvas><h2>${t.title}</h2><p>${t.desc}</p>
-    <div class="between"><div class="inline"><button id="tourSound" class="circle" aria-label="Toggle soundtrack" aria-pressed="${audible}">${icon(audible?'sound':'mute')}</button>
-    <button id="tourPlay" class="circle" aria-label="${paused?'Play':'Pause'}">${icon(paused?'play':'pause')}</button>
-    <button id="prevScene" class="btn" ${n?'':'disabled'}>Back</button></div>
-    ${n===5?btn('lesson/ai-ml-genai','Start learning',true):'<button id="nextScene" class="btn primary">Next '+icon('arrow')+'</button>'}</div></div>`;
-    Sky.figure($('canvas',tour),n);
-    if(!still())$('canvas',tour).animate([{opacity:.25,transform:'scale(.8) rotate(-6deg)'},{opacity:1,transform:'scale(1)'}],{duration:760,easing:'ease-out'});
-    if(!paused){chord([146.83,174.61,220,196,164.81,146.83][n],4.9);if(n<5)timer=setTimeout(()=>{n++;show()},5700)}
-    $('#tourPlay').onclick=()=>{paused=!paused;show()};
-    $('#tourSound').onclick=()=>{audio(!audible);show()};
-    $('#prevScene').onclick=()=>{if(n){n--;show()}};
-    if($('#nextScene'))$('#nextScene').onclick=()=>{n++;show()};
+  let n=0,timer,paused=still(),voiced=false;
+  tour.innerHTML=`<div class="tourbar"><span class="eyebrow"></span><div id="tourMeter"></div>
+    <button class="iconbtn" aria-label="Close intro" data-close>${icon('x')}</button></div>
+    <div class="stage"><canvas aria-hidden="true"></canvas><div aria-live="polite"><h2></h2><p></p></div>
+    <div class="between">
+      <div class="inline">
+        <button id="tourVoice" class="chip" aria-pressed="false">Voice off</button>
+        <button class="chip" data-music>Music</button>
+        <button id="tourSound" class="circle" aria-label="Toggle sound effects"></button>
+      </div>
+      <div class="inline">
+        <button id="prevScene" class="btn">Back</button>
+        <button id="tourPlay" class="circle"></button>
+        <button id="nextScene" class="btn primary">Next ${icon('arrow')}</button>
+      </div>
+    </div>
+    <div id="tourEnd">${btn('lesson/ai-ml-genai','Start learning',true)}</div></div>`;
+  const voiceButton=$('#tourVoice'), soundButton=$('#tourSound'), play=$('#tourPlay');
+  const canvas=$('canvas',tour);
+  const controls=()=>{
+    soundButton.setAttribute('aria-pressed',String(audible));
+    soundButton.innerHTML=icon(audible?'sound':'mute');
+    voiceButton.setAttribute('aria-pressed',String(voiced));
+    voiceButton.textContent=voiced?'Voice on':'Voice off';
+    play.innerHTML=icon(paused?'play':'pause');
+    play.setAttribute('aria-label',paused?'Play':'Pause');
   };
-  show();tour.showModal();tour.onclose=()=>clearTimeout(timer);
+  const stop=()=>{clearTimeout(timer);stopSpeech()};
+  const advance=()=>{
+    if(n<5)timer=setTimeout(()=>show(n+1),voiced?500:5700);
+    else {paused=true;controls()}
+  };
+  function show(i){
+    stop();
+    n=i;
+    const t=tracks[n];
+    $('.tourbar .eyebrow',tour).textContent=pad(n+1)+' / 06';
+    $('#tourMeter').innerHTML=meter(n+1,6);
+    $('h2',tour).textContent=t.title;
+    $('p',tour).textContent=t.desc;
+    $('#prevScene').disabled=n===0;
+    $('#nextScene').disabled=n===5;
+    $('#tourEnd').hidden=n!==5;
+    Sky.figure(canvas,n);
+    if(!still())canvas.animate?.([{opacity:.25,transform:'scale(.8) rotate(-6deg)'},{opacity:1,transform:'none'}],{duration:760,easing:'ease-out'});
+    controls();
+    if(paused)return;
+    chord([146.83,174.61,220,196,164.81,146.83][n],4.9);
+    if(voiced)window.fieldVoice.play({clip:'intro-'+t.id,text:t.title+'. '+t.desc,
+      onEnd:advance,onError(){voiced=false;controls();advance()}});
+    else advance();
+  }
+  window.studyMusic.sync();
+  play.onclick=()=>{paused=!paused;if(paused){stop();controls()}else show(n)};
+  voiceButton.onclick=()=>{voiced=!voiced;if(voiced)paused=false;show(n)};
+  soundButton.onclick=()=>{audio(!audible);controls()};
+  $('#prevScene').onclick=()=>show(n-1);
+  $('#nextScene').onclick=()=>show(n+1);
+  tour.onclose=stop;
+  show(0);tour.showModal();
 }
 const lenses={
   'quantization':['Aryabhata and useful precision','In the Āryabhaṭīya, the circumference for a diameter of 20,000 is approximately 62,832. Divide and you get 3.1416. For a circle one meter across that misses the true circumference by about 0.0073 mm. For a 1,000 km diameter it misses by about 7.35 m. Which error could you tolerate? In the same spirit, compare a smaller number format on tasks where a tiny change could flip a decision. This is a modern analogy about approximation.','MacTutor · Aryabhata','https://mathshistory.st-andrews.ac.uk/Biographies/Aryabhata_I/'],
@@ -213,7 +281,7 @@ function reader(l,termId) {
   const term=definitions.byId.get(termId);
   const selected=term?.l===l?term:null;
   const t=track(l.track),ix=lessons.indexOf(l),following=lessons[ix+1],lab=labs.find(b=>b.lesson===l.id),lens=lenses[l.id];
-  state.last=l.id;save();
+  save(()=>{state.last=l.id});
   const explain=explainOn(l,[l.title,l.question,l.lead,l.example,l.steps,l.bridge,l.pitfall,l.quiz[0],l.quiz[1]],[l]);
   main.innerHTML=`<div class="wrap page reader"><div class="backline">${back('chapter/'+t.id,t.title)}
    <div class="inline"><button class="chip" id="listen">Listen</button><button class="chip" id="save"></button></div></div>
@@ -250,20 +318,30 @@ function reader(l,termId) {
     };
   }
   const narration=[l.title,...(selected?[selected.name,selected.meaning]:[]),l.question,l.lead,...(l.wordSwap||[]),l.example,...l.steps.flat(),l.bridge,l.pitfall];
-  voice($('#listen'),narration.map(s=>/[.!?]$/.test(s)?s:s+'.').join(' '));
+  voice($('#listen'),narration.map(s=>/[.!?]$/.test(s)?s:s+'.').join(' '),selected&&window.speechSynthesis?null:'lesson-'+l.id);
   const star=$('#save');
-  function starState(){const on=state.bookmarks.includes(l.id);star.innerHTML=icon('bookmark',15,on)+(on?'Saved':'Save');star.setAttribute('aria-pressed',on)}
-  starState();star.onclick=()=>{(state.bookmarks.includes(l.id)?remove:add)('bookmarks',l.id);starState();chime()};
+  showBookmark(l.id);
+  star.onclick=()=>{mark('bookmarks',l.id,star.getAttribute('aria-pressed')!=='true');showBookmark(l.id);chime()};
   $$('.choice').forEach(b=>b.onclick=()=>{
     const ok=Number(b.dataset.idx)===l.quiz[2];
     $$('.choice').forEach(x=>x.classList.remove('correct','wrong'));
     b.classList.add(ok?'correct':'wrong');
-    if(ok){chord();add('passed',l.id);remove('missed',l.id);$('#here').textContent='✓'}
-    else{chime(165);add('missed',l.id);remove('passed',l.id);$('#here').textContent=pad(t.list.indexOf(l)+1)}
-    $('#feedback').innerHTML=`<b class="${ok?'good':'bad'}">${ok?'Correct. Lesson complete.':'Try again.'}</b> ${explain(l.quiz[3])}`;
+    save(()=>{
+      if(ok)state.passed=withItem(state.passed,l.id,true);
+      state.missed=withItem(state.missed,l.id,!ok);
+    });
+    if(ok)chord();else chime(165);
+    $('#here').textContent=done(l.id)?'✓':pad(t.list.indexOf(l)+1);
+    const result=ok?'Correct. Lesson complete.':done(l.id)?'Try again. Your completion is saved.':'Try again.';
+    $('#feedback').innerHTML=`<b class="${ok?'good':'bad'}">${result}</b> ${explain(l.quiz[3])}`;
   });
 }
-main.addEventListener('sim-complete',e=>{add('games',e.detail.track);chord()});
+function showBookmark(id){
+  const star=$('#save'),on=state.bookmarks.includes(id);
+  star.innerHTML=icon('bookmark',15,on)+(on?'Saved':'Save');
+  star.setAttribute('aria-pressed',on);
+}
+main.addEventListener('sim-complete',e=>{mark('games',e.detail.track);chord()});
 function workshop(t){
   if(!t){main.innerHTML=page('Experiment library','Playground','Try a challenge. Change one thing at a time and watch the result.',tracks.map(t=>row('play/'+t.id,pad(t.n+1),t.game,t.title,state.games.includes(t.id))).join(''),true);return}
   const l=lesson(t.target);
@@ -348,7 +426,7 @@ function wireEditor(l,bucket){
     clearTimeout(timer);busy=false;run.textContent='Run code';
     label.textContent=msg;output.textContent=result||'(No printed output)';
     output.className=ok?'good':'';
-    if(ok){add(bucket,l.id);chord(261.6)}
+    if(ok){mark(bucket,l.id);chord(261.6)}
   }
   function stop(){runner?.terminate();runner=null;clearTimeout(timer)}
   cleanup=stop;
@@ -401,7 +479,7 @@ function mock(x){
     <div class="callout block"><span class="eyebrow">Connect your experience</span>${explain(x.bridge)}</div>
     <div class="inline">${btn('interviews/'+x.role,'All cases')}${btn('mock/'+next.id,'Next case',true)}</div></div>`,true);
   const second=$('#second'),time=$('#time'),clock=$('#clock'),reveal=$('#reveal');
-  voice($('#listen'),x.prompt);
+  voice($('#listen'),x.prompt,'prompt-'+x.id);
   let remaining=300,end,timer;
   const pause=()=>{clearInterval(timer);timer=null;time.textContent='Resume'};
   cleanup=pause;
@@ -414,16 +492,26 @@ function mock(x){
     if(!remaining)remaining=300;
     end=Date.now()+remaining*1000;timer=setInterval(tick,250);tick();time.textContent='Pause';
   };
-  const score=()=>{
-    const a=$$('#review input:checked').map(n=>Number(n.value));state.reviews[x.id]=a;save();
-    $('#rating').textContent=a.length+' / 4';if(a.length===4)chord()
+  const score=input=>{
+    save(()=>{
+      const checks=state.reviews[x.id]||[];
+      state.reviews[x.id]=input?withItem(checks,Number(input.value),input.checked):checks;
+    });
+    showReview(x.id);
+    if(state.reviews[x.id].length===x.rubric.length)chord()
   };
-  $$('#review input').forEach(b=>b.onchange=score);
+  $$('#review input').forEach(b=>b.onchange=()=>score(b));
   reveal.onclick=()=>{
     stopSpeech();
-    if(second.hidden){second.hidden=false;reveal.textContent='Review my answer';voice($('#listen'),x.followup);second.scrollIntoView({block:'center'});chime();return}
+    if(second.hidden){second.hidden=false;reveal.textContent='Review my answer';voice($('#listen'),x.followup,'followup-'+x.id);second.scrollIntoView({block:'center'});chime();return}
     pause();time.hidden=true;reveal.hidden=true;$('#review').hidden=false;score();$('#review').focus();$('#review').scrollIntoView({block:'start'})
   };
+}
+function showReview(id){
+  const checks=state.reviews[id]||[];
+  const inputs=$$('#review input');
+  inputs.forEach(b=>{b.checked=checks.includes(Number(b.value))});
+  $('#rating').textContent=checks.length+' / '+inputs.length;
 }
 function glossary(id){
   const selected=track(id);
@@ -439,21 +527,45 @@ function glossary(id){
   }
   $('#filter').oninput=filter;filter()
 }
-function flash(id){
-  const pool=terms.filter(x=>!id||x.l.track===id);
+function flash(id,focus=false){
+  const saved=id==='saved';
+  const pool=terms.filter(x=>saved?state.cards.includes(x.id):!id||x.l.track===id);
   const pick=()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0];
-  const hand=Array.from({length:5},pick);let i=0,known=0;const again=[];
-  main.innerHTML=page(back('glossary'+(id?'/'+id:''),'Glossary'),'Five quick cards','Say the definition in your own words before you flip the card.','<section id="hand" aria-live="polite"></section>',true);
-  function turn(){
+  const hand=saved?pool:Array.from({length:Math.min(5,pool.length)},pick);
+  const origin=saved?back('progress','My progress'):back('glossary'+(id?'/'+id:''),'Glossary');
+  if(!hand.length){
+    main.innerHTML=page(origin,'Saved flashcards','Choose “Review later” on a flashcard to add it here.',btn('flash','Play five random cards',true,'play'),true);
+    return;
+  }
+  let i=0,known=0;const again=[];
+  main.innerHTML=page(origin,saved?'Saved flashcards':'Five quick cards',
+    saved?'Choose “I knew it” to remove a card from this deck. “Review later” keeps it here.':'Say the definition in your own words before you flip the card.',
+    '<section id="hand"></section>',true);
+  function turn(moveFocus=true){
     const a=hand[i];
-    $('#hand').innerHTML=a?`<div class="panel flash"><p class="eyebrow">Card ${i+1} / ${hand.length}</p><h2>${esc(a.name)}</h2><button class="btn" id="flip">Show definition</button>
-      <div hidden id="meaning"><p>${esc(a.meaning)}</p><div class="inline"><button class="btn" id="again">Review later</button><button class="btn primary" id="knew">I knew it</button></div></div></div>`:
-      `<h2>${known} / ${hand.length} recalled</h2>${again.map(a=>row(termPath(a),'→',a.name,a.meaning)).join('')}<div class="block inline"><button class="btn primary" id="deal">Deal five more</button>${btn('glossary','Glossary')}</div>`;
-    if(!a){$('#deal').onclick=()=>flash(id);chord();return}
+    if(!a){
+      const deal=saved?'Review remaining cards':'Deal five more';
+      const next=saved&&!state.cards.length?btn('flash','Play five random cards',true,'play'):`<button class="btn primary" id="deal">${deal}</button>`;
+      $('#hand').innerHTML=`<h2 id="recalled">${known} / ${hand.length} recalled</h2>
+        <div class="inline block">${next}${!saved&&state.cards.length?btn('flash/saved','Review saved cards'):''}
+        ${saved?btn('progress','My progress'):btn('glossary','Glossary')}</div>
+        ${again.map(a=>row(termPath(a),'→',a.name,a.meaning)).join('')}`;
+      if($('#deal'))$('#deal').onclick=()=>flash(id,true);
+      const action=$('#hand .btn');
+      action.setAttribute('aria-describedby','recalled');
+      action.focus();chord();return;
+    }
+    $('#hand').innerHTML=`<div class="panel flash"><p class="eyebrow" id="card-number">Card ${i+1} / ${hand.length}</p>
+      <h2 id="card-name">${esc(a.name)}</h2>
+      <button class="btn" id="flip" aria-describedby="card-number card-name" aria-controls="meaning">Show definition</button>
+      <div hidden id="meaning"><p id="card-meaning">${esc(a.meaning)}</p><div class="inline">
+      <button class="btn" id="again" aria-describedby="card-meaning">Review later</button>
+      <button class="btn primary" id="knew">I knew it</button></div></div></div>`;
     $('#flip').onclick=()=>{$('#flip').hidden=true;$('#meaning').hidden=false;$('#again').focus();chime()};
-    $('#again').onclick=()=>{again.push(a);add('cards',a.id);i++;turn()};
-    $('#knew').onclick=()=>{remove('cards',a.id);known++;i++;turn();chime(523)};
-  }turn()
+    $('#again').onclick=()=>{again.push(a);mark('cards',a.id);i++;turn()};
+    $('#knew').onclick=()=>{mark('cards',a.id,false);known++;i++;turn();chime(523)};
+    if(moveFocus)$('#flip').focus();
+  }turn(focus)
 }
 function progress(){
   const saved=state.bookmarks.map(lesson).filter(Boolean),missed=state.missed.map(lesson).filter(Boolean),review=terms.filter(x=>state.cards.includes(x.id));
@@ -462,9 +574,11 @@ function progress(){
     <div class="inline block">${btn('lesson/'+(lessons.find(l=>!done(l.id))?.id||lessons[0].id),'Study next',true)}${btn('interviews','Interviews reviewed · '+Object.keys(state.reviews).length+'/30')}${btn('sprint','Study sprint')}</div>
     <a class="python-strip" href="#python">${icon('code',24)}<span><strong>Python essentials</strong><small>${state.pythonRuns.length} of ${pythonTopics.length} examples run</small></span>${icon('arrow')}</a>
     ${[['To revisit',missed],['Saved lessons',saved]].map(([h,list])=>`<section class="section"><h2>${h}</h2>${list.map(lessonRow).join('')||'<p class="muted">No lessons here yet.</p>'}</section>`).join('')}
-    ${review.length?'<h2>Flashcards to review</h2>'+review.map(a=>row(termPath(a),'→',a.name,a.meaning)).join(''):''}
+    ${review.length?`<section class="section"><h2>Flashcards to review</h2>
+      ${btn('flash/saved','Review '+review.length+' saved '+(review.length===1?'card':'cards'),true,'play')}
+      ${review.map(a=>row(termPath(a),'→',a.name,a.meaning)).join('')}</section>`:''}
     <details><summary>Manage study data</summary><p>Clearing removes all progress, saved lessons and scores from this browser.</p><button id="clear" class="btn">Clear my progress</button></details>`);
-  $('#clear').onclick=()=>{if(confirm('Clear all fieldbook progress on this browser?')){state=empty();save();progress()}}
+  $('#clear').onclick=()=>{if(confirm('Clear all fieldbook progress on this browser?')){save(()=>{state=empty()});progress()}}
 }
 const sprintDays=[
   ['Measure a response','A chat user waits for the first word. A batch job waits for the last one. Which system would you choose for each?',[
@@ -481,9 +595,49 @@ const sprintDays=[
     ['mock/fleet-cost','Compare serving costs and headroom.'],
     ['mock/pilot-scope','Pitch a small pilot with a measurable release gate.']]]
 ];
+allowed.sprint=new Set(sprintDays.flatMap(([,,steps])=>steps.map(([url])=>url)));
+readProgress();
+// Refresh progress indicators in place. Re-routing would discard an editor,
+// restart a timer or interrupt a simulation running in this tab.
+function syncProgress(){
+  const previous=state;
+  readProgress();
+  if(state===previous)return;
+  const [name,id]=location.hash.slice(1).split('/');
+  if(name==='progress' && $('#clear')){
+    const managing=$('main details').open;
+    const focused=main.contains(document.activeElement)?document.activeElement:null;
+    progress();
+    $('main details').open=managing;
+    if(focused && focused!==main){
+      const link=$$('main a').find(el=>el.getAttribute('href')===focused.getAttribute('href'));
+      (link || (focused.id==='clear'?$('#clear'):$('main summary'))).focus({preventScroll:true});
+    }
+  }
+  if(name==='sprint')$$('main input').forEach(b=>{b.checked=state.sprint.includes(b.value)});
+  if(name==='mock' && $('#review') && interviews.some(x=>x.id===id))showReview(id);
+  if(name==='lesson' && $('#save') && lesson(id)){
+    showBookmark(id);
+    const list=track(lesson(id).track).list;
+    $$('.side .indexnum').forEach((el,i)=>{el.textContent=done(list[i].id)?'✓':pad(i+1)});
+    if(previous.passed.includes(id)!==done(id)){
+      $('#feedback').textContent=done(id)?'✓ Completed. Try it again for practice.':'';
+      $$('.choice').forEach(b=>b.classList.remove('correct','wrong'));
+    }
+  }
+  $$('.trackcards .chapter small').forEach((el,i)=>{el.innerHTML=chapterProgress(tracks[i])});
+  const meterLink=$('.miniprogress'),resume=$('.herocopy a[href^="#lesson/"]');
+  if(meterLink)meterLink.innerHTML=lessonProgress();
+  if(resume){
+    resume.setAttribute('href','#lesson/'+nextLesson().id);
+    resume.firstChild.textContent=state.last?'Resume learning ':'Start learning ';
+  }
+}
+window.addEventListener('storage',e=>{if(e.key===key||e.key===null)syncProgress()});
+window.addEventListener('pageshow',e=>{if(e.persisted)syncProgress()});
 function sprint(){
   main.innerHTML=page('Inference engineering','Three-day study sprint','A focused route from measurement to a customer conversation. Use the synthetic workloads here without renting a GPU. Check off each task after you can explain it aloud.',sprintDays.map(([name,desc,steps],i)=>`<section class="panel block"><p class="eyebrow">Day 0${i+1}</p><h2>${name}</h2><p>${desc}</p>${steps.map(([url,title])=>`<div class="inline" style="flex-wrap:nowrap;margin:.8em 0"><input type="checkbox" value="${url}" aria-label="Complete task: ${esc(title)}" ${state.sprint.includes(url)?'checked':''}><a href="#${url}">${esc(title)}</a></div>`).join('')}</section>`).join('')+'<p class="small">This route adapts the inference prep plan. Values from the exercises are teaching examples. Benchmark your actual traffic before quoting production performance.</p>',true);
-  $$('main input').forEach(b=>b.onchange=()=>{(b.checked?add:remove)('sprint',b.value);if(b.checked)chime()})
+  $$('main input').forEach(b=>b.onchange=()=>{mark('sprint',b.value,b.checked);if(b.checked)chime()})
 }
 function sources(){
   const links=[
@@ -499,7 +653,7 @@ function sources(){
     <div class="section block"><h2>Why enterprise engineering?</h2>
     <p>Lessons draw on <a href="../resume.html">Virag Tripathi’s experience</a> with Redis, CockroachDB, integrations, developer tools and platform engineering. The examples use synthetic data, including the mock customer cases. They are here for practice and do not represent hiring questions or customer results.</p>
     <p>Two optional perspectives connect <a href="#lesson/quantization">Aryabhata and numerical precision</a> and <a href="#lesson/supermarket-rag">Nyāya and evidence</a> to engineering decisions.</p>
-    <h3>How data is handled</h3><p>This static guide saves study progress on your device. It contains no account system or analytics. Voice playback uses your browser’s speech service, which may be online. The Python runtime loads on demand from jsDelivr. Never put credentials or customer data into examples.</p></div>`,true);
+    <h3>How data is handled</h3><p>This static guide saves study progress on your device. It contains no account system or analytics. Narration uses synthetic voice recordings from this site. Selected definitions and unavailable recordings can use your browser’s speech service, which may be online. The optional background music is generated on your device. The Python runtime loads on demand from jsDelivr. Never put credentials or customer data into examples.</p></div>`,true);
 }
 const normalize=s=>String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const matches=(s,q)=>normalize(q).split(' ').every(word=>normalize(s).includes(word));
@@ -510,6 +664,7 @@ function index(label,title,desc,url,body=''){
 for(const t of tracks){index('Chapter',t.title,t.desc,'chapter/'+t.id);index('Experiment',t.game,t.title,'play/'+t.id,t.target)}
 for(const l of lessons)index('Lesson',l.title,l.lead,'lesson/'+l.id,JSON.stringify([l,lenses[l.id]]));
 for(const t of terms)index('Glossary',t.name,t.meaning,termPath(t),t.l.title);
+index('Visual guide','From numbers to ChatGPT','Watch how a neural network learns to answer a question.','chatbot',window.chatbotScenes.map(s=>s.text).join(' '));
 index('Guide','Python essentials','16 everyday concepts, shortcuts and common mistakes','python');
 for(const t of pythonTopics)index('Python tip',t.title,t.tip,'python/'+t.id,Object.values(t).join(' '));
 for(const l of labs)index('Python lab',l.title,l.lead,'lab/'+l.id,JSON.stringify(l));
@@ -562,7 +717,8 @@ function route(){
   else if(name==='interviews')interviewIndex(Object.hasOwn(roles,id)?id:'fde');
   else if(name==='mock'&&interviews.some(x=>x.id===id))mock(interviews.find(x=>x.id===id));
   else if(name==='glossary')glossary(track(id)?id:'');
-  else if(name==='flash')flash(track(id)?id:'');
+  else if(name==='flash')flash(id==='saved'||track(id)?id:'');
+  else if(name==='chatbot')cleanup=window.mountChatbot(main,icon);
   else if(name==='progress')progress();
   else if(name==='sources')sources();
   else if(name==='sprint')sprint();

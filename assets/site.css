@@ -192,7 +192,7 @@ video {display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:
 .field-grid p {margin-bottom:0}
 .fieldbook,.writing-list a {display:grid;gap:25px;align-items:center}
 .fieldbook {grid-template-columns:auto 1fr auto;padding:28px 32px;margin-bottom:32px;background:radial-gradient(ellipse at 2% 0%,#ffa42216,transparent 45%),var(--panel)}
-.fieldbook .i-book {width:40px;height:40px;color:var(--accent)}
+.fieldbook :is(.i-book,.i-play) {width:40px;height:40px;color:var(--accent)}
 .fieldbook p {font-size:15px;margin-top:6px}
 .writing-list a {grid-template-columns:90px 1.5fr minmax(0,.9fr) 24px;border-bottom:1px solid var(--line);padding:24px 0}
 .writing-list strong {font-size:clamp(18px,1.6vw,23px);font-weight:520;line-height:1.3;letter-spacing:-.025em;transition:transform .35s var(--ease)}
@@ -368,7 +368,7 @@ code {font:normal .88em var(--mono);color:#ffc581;padding:2px 4px;background:#ff
   .archive-controls button {padding:7px 13px;font-size:13px}
   .fieldbook {padding:20px;gap:18px}
   .fieldbook h3 {font-size:20px}
-  .fieldbook .i-book {width:30px;height:30px}
+  .fieldbook :is(.i-book,.i-play) {width:30px;height:30px}
   .writing-list a {grid-template-columns:1fr auto;gap:6px 18px}
   .writing-list .icon {grid-column:2;grid-row:1/4}
   .writing-list small {font-size:13px}

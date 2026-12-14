@@ -1,5 +1,6 @@
 """Make the AI Lab available as one portable, offline HTML download."""
 import base64
+import json
 import re
 from pathlib import Path
 
@@ -21,6 +22,15 @@ def build():
     )
     def inline_script(name):
         source = (ASSETS / name).read_text()
+        if name == 'lab.js':
+            clips = {
+                file.stem: 'data:audio/mpeg;base64,' + base64.b64encode(file.read_bytes()).decode('ascii')
+                for file in sorted((LAB / 'audio').glob('*.mp3'))
+            }
+            if len(clips) != 7 or 'const offlineBriefings = null;' not in source:
+                raise ValueError('Expected seven Lab briefings and a place to embed them')
+            source = source.replace('const offlineBriefings = null;',
+                                    'const offlineBriefings = ' + json.dumps(clips) + ';')
         if '</script' in source.lower():
             raise ValueError(f'Unexpected closing tag in {name}')
         return '<script>\n' + source + '\n</script>'

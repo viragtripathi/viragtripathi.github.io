@@ -1,0 +1,47 @@
+name: Validate portfolio
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Check whitespace and JavaScript syntax
+        run: |
+          # The first parent of a pull request merge is its base branch.
+          git diff --check HEAD^ HEAD
+          git ls-files -z -- '*.js' '*.cjs' '*.mjs' | xargs -0 -n1 node --check
+      - name: Validate pages, generated files and Python exercises
+        run: |
+          python3 scripts/check_site.py
+          python3 scripts/check_generated.py
+          node scripts/check_ai.cjs
+      - name: Install the test DOM outside the site
+        run: npm install --prefix "$RUNNER_TEMP/dom" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund domino@2.1.6
+      - name: Exercise interactive pages and both game editions
+        env:
+          NODE_PATH: ${{ runner.temp }}/dom/node_modules
+        run: |
+          node scripts/check_terminal.cjs
+          node scripts/check_orbits.cjs
+          node scripts/check_definitions.cjs
+          node scripts/check_ambience.cjs
+          node scripts/check_chatbot.cjs
+          node scripts/check_lab.cjs
+          node scripts/check_lab.cjs --offline

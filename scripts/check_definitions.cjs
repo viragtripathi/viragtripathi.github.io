@@ -7,44 +7,53 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const {createWindow} = require('domino');
 const read = name => fs.readFileSync(path.join(__dirname, '../ai', name), 'utf8');
-const dom = createWindow(read('index.html'));
-const document = dom.document;
-const one = (sel,root=document) => root.querySelector(sel);
-const all = sel => Array.from(document.querySelectorAll(sel));
+function launch(saved=new Map()){
+  const dom = createWindow(read('index.html'));
+  const document = dom.document;
+  const one = (sel,root=document) => root.querySelector(sel);
+  const all = sel => Array.from(document.querySelectorAll(sel));
 
-// Domino doesn't implement dataset or native modal behavior.
-const data = new WeakMap();
-if (!document.body.dataset) {
-  Object.defineProperty(dom.HTMLElement.prototype,'dataset',{get(){
-    if (!data.has(this)) {
-      const entries = Array.from(this.attributes)
-        .filter(a => a.name.startsWith('data-'))
-        .map(a => [a.name.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase()),a.value]);
-      data.set(this,Object.fromEntries(entries));
-    }
-    return data.get(this);
-  }});
+  // Domino doesn't implement dataset or native modal behavior.
+  const data = new WeakMap();
+  if (!document.body.dataset) {
+    Object.defineProperty(dom.HTMLElement.prototype,'dataset',{get(){
+      if (!data.has(this)) {
+        const entries = Array.from(this.attributes)
+          .filter(a => a.name.startsWith('data-'))
+          .map(a => [a.name.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase()),a.value]);
+        data.set(this,Object.fromEntries(entries));
+      }
+      return data.get(this);
+    }});
+  }
+  for (const el of all('dialog')) {
+    Object.defineProperty(el,'showModal',{value:()=>{el.open=true}});
+    Object.defineProperty(el,'close',{value:()=>{el.open=false}});
+  }
+  const events = {};
+  const ctx = vm.createContext({
+    document, lessons:[], location:{hash:'#lesson/transformers'}, scrollTo(){},
+    localStorage:{getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)}, clearTimeout, clearInterval,
+    confirm:()=>true,
+    addEventListener(name,handler){(events[name]??=[]).push(handler)}, matchMedia:()=>({matches:true}),
+    Event:dom.Event, CustomEvent:dom.CustomEvent, Sky:{figure(){},galaxy(){return ()=>{}}},
+    requestAnimationFrame(){}, cancelAnimationFrame(){}
+  });
+  ctx.window=ctx;
+  for (const tag of all('script[src]')) {
+    const file=tag.getAttribute('src');
+    if (file!=='art.js') vm.runInContext(read(file),ctx,{filename:file});
+  }
+  function fire(name,event={}){
+    for(const f of events[name]||[])f(event);
+  }
+  function go(hash) {
+    ctx.location.hash=hash;
+    fire('hashchange');
+  }
+  return {ctx,go,one,all,fire};
 }
-for (const el of all('dialog')) {
-  Object.defineProperty(el,'showModal',{value:()=>{el.open=true}});
-  Object.defineProperty(el,'close',{value:()=>{el.open=false}});
-}
-const events = {};
-const ctx = vm.createContext({
-  document, lessons:[], location:{hash:'#lesson/transformers'}, scrollTo(){},
-  localStorage:{getItem:()=>null,setItem(){}}, clearTimeout, clearInterval,
-  addEventListener:(name,handler)=>events[name]=handler, matchMedia:()=>({matches:true}),
-  Event:dom.Event, CustomEvent:dom.CustomEvent, Sky:{figure(){}}
-});
-ctx.window=ctx;
-for (const tag of all('script[src]')) {
-  const file=tag.getAttribute('src');
-  if (file!=='art.js') vm.runInContext(read(file),ctx,{filename:file});
-}
-function go(hash) {
-  ctx.location.hash=hash;
-  events.hashchange();
-}
+const {ctx,go,one,all}=launch();
 function openTerm(button,expected) {
   const before=ctx.location.hash;
   button.click();
@@ -143,3 +152,209 @@ for (const link of links) {
   assert.equal(one('.selected-term p').textContent,one('.small',link).textContent);
 }
 console.log(`PASS: ${links.length} term links, nested definitions, lesson lookups, editor state and experiment resets`);
+
+// Deliberately delay the storage events. A visit or answer in another tab
+// must not overwrite a change that has not been delivered here yet.
+const key='vt:fieldbook:1', saved=new Map();
+const record=()=>JSON.parse(saved.get(key));
+const a=launch(saved), b=launch(saved);
+const answer=a.ctx.lessons.find(l=>l.id==='transformers').quiz[2];
+a.one('#save').click();
+a.all('.choice')[answer].click();
+b.go('#lesson/attention');
+assert.deepEqual(record().bookmarks,['transformers']);
+assert.deepEqual(record().passed,['transformers']);
+a.all('.choice')[(answer+1)%3].click();
+assert.deepEqual(record().passed,['transformers']);
+assert.deepEqual(record().missed,['transformers']);
+assert.equal(record().last,'attention');
+assert.equal(a.one('#here').textContent,'✓');
+b.go('#progress');
+a.all('.choice')[answer].click();
+b.fire('storage',{key});
+assert.deepEqual(record().missed,[]);
+assert.match(b.one('a[href="#chapters"].panel').textContent,/1 of 36/);
+
+// Reset in one tab, then save in the stale tab without reviving old data.
+b.one('#clear').click();
+a.go('#lesson/tool-calling');
+assert.deepEqual(record().bookmarks,[]);
+assert.deepEqual(record().passed,[]);
+b.go('#lesson/tool-calling');
+b.one('#save').click();
+a.fire('pageshow',{persisted:true});
+assert.equal(a.one('#save').getAttribute('aria-pressed'),'true');
+a.go('#lab/'+a.ctx.labs[0].id);
+a.one('#source').value='draft in progress';
+b.one('#save').click();
+a.fire('storage',{key});
+assert.equal(a.one('#source').value,'draft in progress');
+
+const interview=a.ctx.interviews[0];
+for(const tab of [a,b])tab.go('#mock/'+interview.id);
+for(const [i,tab] of [a,b].entries()){
+  const check=tab.all('#review input')[i];
+  check.checked=true;
+  check.onchange();
+}
+assert.deepEqual(record().reviews[interview.id],[0,1]);
+a.fire('storage',{key});
+assert.equal(a.one('#rating').textContent,'2 / 4');
+
+// A progress event should update the overview without restarting the artwork.
+a.ctx.AIOrbit={mount:()=>({destroy(){}})};
+a.go('#home');
+const canvas=a.one('.galaxy');
+b.go('#lesson/transformers');
+b.all('.choice')[answer].click();
+a.fire('storage',{key});
+assert.match(a.one('.miniprogress').textContent,/1 \/ 36/);
+assert.equal(a.one('.galaxy'),canvas);
+a.go('#sprint');
+b.go('#sprint');
+const task=b.one('main input');
+task.checked=true;
+task.onchange();
+a.fire('pageshow',{persisted:true});
+assert.ok(a.one('main input').checked);
+console.log('PASS: cross-tab saves, reset, restored pages, preserved drafts and practice completion');
+
+saved.set(key,JSON.stringify({passed:null,missed:{},bookmarks:['transformers','old','transformers'],
+  runs:'oops',reviews:{[interview.id]:[2,2,14,'bad']},last:1,sprint:[false]}));
+const repaired=launch(saved);
+assert.deepEqual(record().passed,[]);
+assert.deepEqual(record().reviews,{[interview.id]:[2]});
+assert.deepEqual(record().bookmarks,['transformers']);
+assert.equal(repaired.one('#save').getAttribute('aria-pressed'),'true');
+saved.set(key,'{');
+repaired.go('#lesson/attention');
+assert.equal(record().last,'attention');
+for(const failure of ['get','set']){
+  const store=new Map();
+  store[failure]=()=>{throw Error('blocked')};
+  const tab=launch(store);
+  tab.one('#save').click();
+  tab.all('.choice')[answer].click();
+  tab.fire('pageshow',{persisted:true});
+  tab.go('#progress');
+  assert.match(tab.one('main').textContent,/Storage is unavailable/);
+  assert.match(tab.one('a[href="#chapters"].panel').textContent,/1 of 36/);
+  assert.ok(tab.one('a.row[href="#lesson/transformers"]'));
+}
+console.log('PASS: malformed progress recovery and in-session progress with blocked reads or writes');
+
+// Domino has no native focus tracking. Capture focus requests on each new
+// control, including when the previous card's buttons have been removed.
+{
+  const store=new Map(), deck=launch(store);
+  const cards=()=>JSON.parse(store.get(key)).cards;
+  const targets=['button','a'].map(tag=>Object.getPrototypeOf(deck.one(tag)));
+  let focused;
+  for(const proto of targets)Object.defineProperty(proto,'focus',{configurable:true,value(){focused=this}});
+  const grade=action=>{
+    deck.one('#flip').click();
+    assert.equal(focused,deck.one('#again'));
+    assert.ok(!deck.one('#meaning').hidden);
+    deck.one(action).click();
+    assert.equal(focused,deck.one('#flip')||deck.one('#hand .btn'));
+  };
+  deck.go('#flash/saved');
+  assert.ok(!deck.one('#flip'));
+  assert.ok(deck.one('main a[href="#flash"]'));
+  deck.go('#flash/models');
+  const modelTerms=new Map();
+  for(const l of deck.ctx.lessons.filter(l=>l.track==='models')){
+    l.terms.forEach(([name],i)=>modelTerms.set(name,l.id+'-'+i));
+  }
+  const drawn=[];
+  for(let n=0;n<5;n++){
+    const name=deck.one('#card-name').textContent;
+    assert.ok(modelTerms.has(name));
+    drawn.push(modelTerms.get(name));
+    grade(n<2?'#again':'#knew');
+  }
+  assert.equal(new Set(drawn).size,5);
+  assert.deepEqual(cards(),drawn.slice(0,2));
+  assert.ok(deck.one('#hand a[href="#flash/saved"]'));
+  deck.one('#deal').click();
+  assert.equal(focused,deck.one('#flip'));
+  deck.go('#progress');
+  const review=deck.one('main a[href="#flash/saved"]');
+  assert.match(review.textContent,/2 saved cards/);
+  deck.go(review.getAttribute('href'));
+  const first=modelTerms.get(deck.one('#card-name').textContent);
+  assert.ok(cards().includes(first));
+  grade('#again');
+  const second=modelTerms.get(deck.one('#card-name').textContent);
+  assert.ok(second!==first && cards().includes(second));
+  grade('#knew');
+  assert.deepEqual(cards(),[first]);
+  assert.match(deck.one('#recalled').textContent,/1 \/ 2/);
+  deck.one('#deal').click();
+  assert.equal(focused,deck.one('#flip'));
+  assert.equal(modelTerms.get(deck.one('#card-name').textContent),first);
+  grade('#knew');
+  assert.deepEqual(cards(),[]);
+  assert.ok(!deck.one('#deal'));
+  deck.go('#progress');
+  assert.ok(!deck.one('main a[href="#flash/saved"]'));
+  for(const proto of targets)delete proto.focus;
+  console.log('PASS: five distinct chapter cards, saved-only review, retries, cleanup and keyboard focus');
+}
+
+// Follow links through the actual router, including pages reached directly from the footer.
+{
+  const tab=launch();
+  const {ctx,go,one,all}=tab;
+  ctx.AIOrbit={mount:()=>({destroy(){}})};
+  ctx.removeEventListener=()=>{};
+  const clips=[];
+  ctx.Audio=class {
+    getAttribute(name){return this[name]}
+    play(){clips.push(this);return Promise.resolve()}
+    pause(){this.paused=true}
+  };
+  const titles={'#progress':'My progress','#sources':'Sources & context','#chatbot':'From numbers to ChatGPT'};
+  for(const a of all('footer [data-route]')){
+    const path=a.getAttribute('href');
+    assert.ok(!one(path),'A footer ID would scroll the page away from its heading');
+    go(path);
+    assert.equal(one('h1').textContent,titles[path]);
+  }
+  go('#home');
+  assert.equal(one('.guide-link').getAttribute('href'),'#chatbot');
+  one('#searchbtn').click();
+  one('#q').value='chatgpt';
+  one('#q').oninput();
+  assert.ok(one('#hits a[href="#chatbot"]'));
+  go('#chatbot');
+  one('#story-play').click();
+  assert.equal(clips.at(-1).src,'audio/story-numbers.mp3');
+  go('#home');
+  assert.ok(clips.at(-1).paused);
+  one('#intro').click();
+  assert.equal(clips.length,1,'opening the intro does not enable audio');
+  one('#tourVoice').click();
+  for(const t of ctx.fieldbookChapters){
+    assert.equal(one('#tour h2').textContent,t.title);
+    assert.equal(clips.at(-1).src,'audio/intro-'+t.id+'.mp3');
+    if(t.n<5)one('#nextScene').click();
+  }
+  one('#tour').onclose();
+  assert.ok(clips.every(c=>c.paused));
+  go('#lesson/attention');
+  one('#listen').click();
+  assert.equal(clips.at(-1).src,'audio/lesson-attention.mp3');
+  go('#mock/first-token');
+  assert.ok(clips.at(-1).paused);
+  one('#listen').click();
+  assert.equal(clips.at(-1).src,'audio/prompt-first-token.mp3');
+  one('#second').scrollIntoView=()=>{};
+  one('#reveal').click();
+  assert.ok(clips.at(-1).paused);
+  one('#listen').click();
+  assert.equal(clips.at(-1).src,'audio/followup-first-token.mp3');
+  one('#listen').click();
+  assert.ok(clips.every(c=>c.paused));
+  console.log('PASS: direct routes, search, story, intro, lesson and interview narration');
+}

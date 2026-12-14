@@ -51,7 +51,7 @@
       cfg:[['connector.class','JdbcSinkConnector'],['topics','crdb.public.orders'],['insert.mode','upsert'],['delete.enabled','true'],['primary.key.mode','record_key'],['schema.evolution','basic']]},
     target:{cls:'crdb',icon:'db',title:'Target CockroachDB',sub:'targetdb.orders_replica',chips:['26258','auto-created'],
       desc:'The replica destination. The target table is created automatically by the JDBC sink. Row counts match the source; deletes are applied by the configured sink. The examples check row counts; the bank workload also checks SUM(balance).',
-      cfg:[['SQL','postgresql://root@localhost:26258/targetdb'],['DB Console','http://localhost:8081'],['verify','row count + SUM parity']]},
+      cfg:[['SQL','postgresql://root@localhost:26258/targetdb'],['DB Console','http://localhost:8081'],['verify','row counts for orders, plus SUM(balance) for bank']]},
     srcconnSinkless:{cls:'conn',icon:'plug',title:'Source Connector (sinkless)',sub:'changefeed over SQL connection',chips:['no intermediate Kafka'],
       desc:'In sinkless mode the changefeed streams over the connector\u2019s own SQL connection — there is no intermediate Kafka cluster and no changefeed job on the database. The connector still republishes standard Debezium envelope records to the output topic.',
       cfg:[['cockroachdb.changefeed.sink.type','sinkless'],['transport','SQL connection (rangefeed)'],['job','none — stream lives on the session']]},
@@ -217,11 +217,11 @@
         'With Docker and the documented prerequisites installed, start the flagship demo with <em>./run-demo.sh</em>.',
         'It stands up source and target CockroachDB, Kafka, and Connect, then deploys both connectors.',
         'It drives inserts, updates, deletes, a schema change, and an incremental snapshot.',
-        'And it\u2019s <em>self-verifying</em> — it compares row counts and a conserved SUM, to check the sample workload.',
+        'This orders demo compares source and target row counts. The optional bank workload also compares the sum of balances.',
         'Let it play, or step through it beat by beat while you narrate.'
       ],
-      key_l:'The mic-drop', key_t:'It doesn\u2019t just replicate — it proves it, with an exact parity check.',
-      cue:'Playback, not a live shell (sandbox has no network). Hit Play; use Step to pause on the parity check.'
+      key_l:'What to check', key_t:'Both tables have four orders. To verify every value, compare the rows by key.',
+      cue:'Choose Play to watch the scripted run. Use Step to pause at the row counts.'
     },
     {
       key:'cta', tc:'13:30–15:00', tcMin:810,
@@ -609,7 +609,7 @@
     {t:'ok',x:'  \u2714 ROW COUNTS MATCH'},
     {t:'step',x:'STEP 22/22  Summary'},
     {t:'blank'},
-    {t:'hl',x:'  \u2714\u2714\u2714  REPLICATION VERIFIED  \u2014  source and target are consistent'},
+    {t:'hl',x:'  \u2714\u2714\u2714  ROW COUNTS VERIFIED  \u2014  four orders on each side'},
     {t:'blank'},
     {t:'info',x:'  Source UI  http://localhost:8080     Target UI  http://localhost:8081'},
     {t:'info',x:'  Connect    http://localhost:8083     Watch      kafka-console-consumer --topic crdb.public.orders'},

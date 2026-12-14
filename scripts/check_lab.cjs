@@ -104,7 +104,8 @@ function launch({
     Event: dom.Event,
     matchMedia: () => media,
     addEventListener(type, cb) {
-      events[type] = cb;
+      const prior = events[type];
+      events[type] = e => { prior?.(e); cb(e); };
     },
     setTimeout(fn, delay) {
       tasks.push({ fn, delay });
@@ -227,6 +228,7 @@ function launch({
     evidence,
     rover,
     context,
+    fire: (type,event) => events[type](event),
     tones: () => tones,
     setReduce(value) {
       media.matches = value;
@@ -451,6 +453,45 @@ function edgeCases() {
   );
 }
 
+function crossTab() {
+  const saved = new Map();
+  const a = launch({saved, hash:'#labels'}), b = launch({saved, hash:'#words'});
+  const map = launch({saved});
+  a.labels();
+  b.words(); // The second tab has not received a storage event yet.
+  assert.deepEqual(JSON.parse(saved.get(key)), ['labels','words']);
+  b.win(2);
+  a.fire('storage',{key});
+  a.win(2);
+  map.fire('pageshow',{persisted:true});
+  map.checkScore(2);
+  assert.equal(map.one('.start').getAttribute('href'),'#shortcuts');
+  b.route('#studio');
+  b.click('#step');
+  map.click('#reset');
+  map.click('#erase');
+  b.fire('storage',{key});
+  b.checkScore(0);
+  assert.equal(b.one('#rounds').textContent,'1');
+  a.route('#evidence');
+  a.evidence();
+  a.win(1);
+  assert.deepEqual(JSON.parse(saved.get(key)), ['evidence']);
+  map.fire('storage',{key});
+  map.checkScore(1);
+  saved.clear();
+  map.fire('storage',{key:null});
+  map.checkScore(0);
+
+  const failed=launch({hash:'#labels',writeFails:true});
+  failed.labels();
+  failed.route('#words');
+  failed.words();
+  failed.fire('pageshow',{persisted:true});
+  failed.win(2);
+  console.log('PASS: cross-tab stars, reset, restored pages, uninterrupted studio and session-only saves');
+}
+
 function cancellation() {
   const app = launch({ hash: '#rover', reduced: false });
   const start = () => {
@@ -535,9 +576,56 @@ function studio() {
   console.log('PASS: studio patterns, gradient updates, keyboard drawing, testing and undo');
 }
 
+function briefings() {
+  const { context, route, click, one, fire } = launch();
+  const clips = [];
+  let ducked = false;
+  context.studyMusic.duck = value => { ducked = value; };
+  context.Audio = class {
+    play() {
+      clips.push(this);
+      return { catch: fn => { this.reject = fn; } };
+    }
+    pause() { this.paused = true; }
+  };
+  for (const [i,id] of [...missionIds, 'studio'].entries()) {
+    route('#' + id);
+    assert.equal(clips.length, i, 'no autoplay');
+    assert.ok(!ducked);
+    assert.equal(one('#listen').textContent, 'Listen');
+    click('#listen');
+    assert.ok(ducked);
+    assert.equal(one('#listen').textContent, 'Stop');
+    const relative = 'audio/' + id + '.mp3';
+    const file = fs.readFileSync(path.join(folder, relative));
+    assert.equal(clips[i].src, offline ? 'data:audio/mpeg;base64,' + file.toString('base64') : relative);
+    if (i) assert.ok(clips[i-1].paused);
+  }
+  fire('pagehide');
+  assert.ok(!ducked && clips.at(-1).paused);
+  route('#labels');
+  for (const action of ['#restart', '[data-label]', '#listen']) {
+    click('#listen');
+    click(action);
+    assert.ok(!ducked && clips.at(-1).paused);
+  }
+  click('#listen');
+  clips.at(-2).reject();
+  assert.ok(ducked, 'stale errors should not cancel a new briefing');
+  clips.at(-1).onended();
+  assert.ok(!ducked);
+  click('#listen');
+  clips.at(-1).onerror();
+  assert.ok(!ducked);
+  assert.equal(one('#listen').textContent, 'Retry audio');
+  console.log('PASS: seven optional briefings, music ducking, interruptions and retry');
+}
+
+briefings();
 appearance();
 campaign();
 studio();
 edgeCases();
+crossTab();
 cancellation();
 lessons();

@@ -195,7 +195,10 @@ button.term:hover,.sim button.term:hover:enabled,button.term:focus-visible{color
 .stage p{font-size:18px;color:#cccedb;max-width:540px;margin:14px auto 30px}
 .stage .between{flex-wrap:wrap}
 .tourbar{display:flex;align-items:center;justify-content:space-between;margin:18px 20px 0}
-.tourbar .track{width:42%}
+#tourMeter{width:42%}
+#tourMeter .track{display:block;width:100%}
+#tourEnd .btn{margin:18px auto 0}
+@media(max-width:680px){#tour .stage .between{justify-content:center}#tour .inline{gap:7px}}
 .flash{min-height:270px;text-align:center;display:grid;align-content:center;justify-items:center;padding:35px}
 .flash h2{overflow-wrap:anywhere;max-width:100%}
 .flash p{max-width:490px}

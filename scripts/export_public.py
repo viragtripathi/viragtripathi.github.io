@@ -1,21 +1,41 @@
-"""Export the rendered website without build scripts or source content."""
+"""Export the rendered website. Requires Node to read the Fieldbook clip names."""
 import argparse
 from pathlib import Path
+import re
 import shutil
 
+if __name__ == '__main__' and not __package__:
+    from build_narration import course
+else:
+    from scripts.build_narration import course
+
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def narration_files():
+    # The renderer also accepts custom recordings. Publish only course clips.
+    for stem in course():
+        if not re.fullmatch(r'(lesson|prompt|followup|story|intro)-[a-z0-9-]+', stem):
+            raise ValueError(f'Unexpected narration name: {stem}')
+        yield f'ai/audio/{stem}.mp3'
+
+
 PUBLIC_FILES = (
     'index.html', 'resume.html', 'terminal.html',
     'assets/theme.js', 'assets/theme.css', 'assets/orbit.js', 'assets/orbit.css', 'assets/worlds.js',
+    'assets/ambience.js', 'assets/music.js',
     'lab/index.html', 'lab/Pips-AI-Lab.html', 'assets/pip.js', 'assets/lab.js', 'assets/lab.css',
     'assets/lab-aliens.js', 'assets/lab-studio.js', 'assets/lab-language.js', 'assets/lab-language.css',
+    *(f'lab/audio/{name}.mp3' for name in ('labels','shortcuts','signals','words','evidence','rover','studio')),
     'assets/lab-rover.js', 'assets/lab-rover.css',
     'assets/cover-ai.svg', 'assets/cover-debezium.svg', 'assets/cover-ibm.svg',
     'assets/solar.js', 'assets/sun.webp', 'assets/lab-social.png',
     'ai/ai-labs.ipynb',
     'ai/ai-labs.py', 'ai/python-essentials.py',
     'ai/art.js',
-    'ai/content/agents.js',
+    'ai/voice.js', 'ai/chatbot-scenes.js', 'ai/chatbot.js', 'ai/chatbot.css',
+    *narration_files(),
+    'ai/content/agents.js', 'ai/content/chapters.js',
     'ai/content/foundations.js',
     'ai/content/inference.js',
     'ai/content/interviews.js',

@@ -13,7 +13,7 @@
 <script src="assets/theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
 <style>
   :root, html[data-theme="dark"]{
     color-scheme:dark;
@@ -71,7 +71,8 @@
   .u{color:var(--green);font-weight:700}.h{color:var(--cyan);font-weight:700}.p{color:var(--violet)}.d{color:var(--dim)}
   .g{color:var(--green)}.c{color:var(--cyan)}.y{color:var(--amber)}.r{color:var(--red)}.v{color:var(--violet)}.b{font-weight:700}
   .line{display:flex;align-items:center;gap:8px;margin-top:4px}
-  .line input{flex:1;background:transparent;border:0;outline:0;color:var(--fg);font:inherit;caret-color:var(--green)}
+  .line input{flex:1;min-width:0;background:transparent;border:0;color:var(--fg);font:inherit;caret-color:var(--green)}
+  .line input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
   .cl{font:inherit;background:none;border:0;color:var(--cyan);cursor:pointer;padding:0;border-bottom:1px dotted currentColor;transition:color .15s}
   .cl:hover{color:var(--green)}
   .grid2{display:grid;grid-template-columns:200px 1fr;column-gap:16px;row-gap:3px}
@@ -94,20 +95,6 @@
     .chips{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
   }
 
-  /* GUI view, for people who do not live in a terminal */
-  #gui{position:fixed;inset:0;overflow-y:auto;background:var(--win);font-family:'DM Sans',system-ui,sans-serif;font-size:16px;line-height:1.65;z-index:20;-webkit-overflow-scrolling:touch}
-  #gui .wrap{max-width:820px;margin:0 auto;padding:56px 24px 80px;animation:rise .35s ease both}
-  #gui .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:40px}
-  #gui .top button{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
-  #gui .top button:hover{border-color:var(--green);color:var(--green)}
-  #gui h1{font-size:clamp(34px,6vw,52px);line-height:1.1;letter-spacing:-.02em}
-  #gui .role{font-size:19px;color:var(--green);font-weight:600;margin-top:8px;font-family:'JetBrains Mono',monospace}
-  #gui h2{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:48px 0 16px}
-  #gui p{margin-top:12px}
-  #gui .item{padding:16px 0;border-top:1px solid var(--line)}
-  #gui .item h3{font-size:17px}
-  #gui .item .meta{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--dim)}
-  #gui .item .links{margin-top:8px;font-size:14px;display:flex;flex-wrap:wrap;gap:14px}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 <link rel="stylesheet" href="assets/theme.css" />
@@ -119,7 +106,7 @@
     <a href="index.html" style="font-size:12px;white-space:nowrap">← Portfolio</a><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="title">virag@prod: ~</span>
     <span class="actions">
-      <button id="guiBtn" type="button" title="Plain page view">gui view</button>
+      <button id="guiBtn" type="button" title="Open the portfolio">gui view</button>
       <button type="button" data-theme-toggle aria-label="Switch to light mode"></button>
     </span>
   </div>
@@ -127,13 +114,11 @@
     <div id="out"></div>
     <div class="line" id="inputLine">
       <span class="ps1"><span class="u">virag</span><span class="d">@</span><span class="h">prod</span><span class="d">:</span><span class="p">~</span><span class="d">$</span></span>
-      <input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type a command, or type help" />
+      <input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type a command, or type help" aria-description="Tab completes a prefix. Press Escape then Tab to leave the prompt." />
     </div>
   </div>
   <div class="chips" id="chips"></div>
 </div>
-
-<div id="gui" hidden></div>
 
 <noscript>
   <div style="max-width:760px;margin:40px auto;font-family:sans-serif;line-height:1.6;padding:0 20px">
@@ -375,7 +360,7 @@ const HELP = [
   ["resume","printable resume"],
   ["contact","how to reach me"],
   ["chaos","kill a region and watch the agents keep going"],
-  ["gui","plain page view, no terminal skills needed"],
+  ["gui","open the portfolio in this tab (Back to return)"],
   ["theme","switch light and dark, or use theme light / theme dark"],
   ["clear","clear the screen"]
 ];
@@ -384,7 +369,7 @@ const CMD = {
   help(){
     print(`<span class="b">available commands</span>`);
     print(`<div class="grid2">${HELP.map(([c,d]) => `<span>${C(c.split(" ")[0], c)}</span><span class="d">${esc(d)}</span>`).join("")}</div>`);
-    print(`<span class="d">tab completes, arrow keys walk history. a few commands are not listed.</span>`);
+    print(`<span class="d">Tab completes a prefix. Press Tab again to move on, or Escape then Tab to skip completion. Arrow keys walk history. A few commands are hidden.</span>`);
   },
   whoami(){
     print(`<span class="g b">virag tripathi</span> <span class="d">·</span> principal, ai ecosystems engineer <span class="d">@</span> <span class="c">cockroach labs</span>`);
@@ -488,7 +473,7 @@ const CMD = {
     runMatrix(7000);
     print(`<span class="g">wake up, neo. the schema follows you.</span>`);
   },
-  gui(){ showGui(true); print(`<span class="d">opened gui view. type anything to come back.</span>`); },
+  gui(){ window.location.href = "index.html"; },
   theme(args){
     const root = document.documentElement;
     const next = args[0] === "light" || args[0] === "dark" ? args[0] : (root.dataset.theme === "dark" ? "light" : "dark");
@@ -539,8 +524,12 @@ async function run(raw, echo = true){
 
 /* ---------- input handling ---------- */
 
+// Offer suggestions once per edit, then let Tab follow the normal focus order.
+let tabMovesFocus = false;
+input.addEventListener("input", () => { tabMovesFocus = false; });
+input.addEventListener("blur", () => { tabMovesFocus = false; });
 input.addEventListener("keydown", async e => {
-  if(!$("#gui").hidden){ showGui(false); }
+  if(e.key !== "Tab") tabMovesFocus = e.key === "Escape";
   if(e.key === "Enter"){
     if(busy){ e.preventDefault(); return; }
     const v = input.value; input.value = "";
@@ -550,13 +539,17 @@ input.addEventListener("keydown", async e => {
   } else if(e.key === "ArrowDown"){
     if(hi < hist.length - 1){ hi++; input.value = hist[hi]; } else { hi = hist.length; input.value = ""; } e.preventDefault();
   } else if(e.key === "Tab"){
-    e.preventDefault();
+    if(busy || tabMovesFocus || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
     const parts = input.value.split(/\s+/);
-    const pool = parts.length > 1 ? SHIP.filter(s => !s.hidden).map(s => s.k) : Object.keys(CMD);
     const cur = parts[parts.length - 1];
+    if(!cur) return;
+    const pool = parts.length > 1 ? SHIP.filter(s => !s.hidden).map(s => s.k) : Object.keys(CMD);
     const hits = pool.filter(w => w.startsWith(cur));
+    if(!hits.length) return;
+    e.preventDefault();
+    tabMovesFocus = true;
     if(hits.length === 1){ parts[parts.length - 1] = hits[0]; input.value = parts.join(" ") + " "; }
-    else if(hits.length > 1){ print(`${PS1} ${esc(input.value)}`); print(`<span class="d">${hits.join("   ")}</span>`); }
+    else { print(`${PS1} ${esc(input.value)}`); print(`<span class="d">${hits.join("   ")}</span>`); }
   } else if(e.key === "l" && e.ctrlKey){
     e.preventDefault(); CMD.clear();
   }
@@ -564,41 +557,20 @@ input.addEventListener("keydown", async e => {
 
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-cmd]");
-  if(b){ if(busy) return; e.preventDefault(); await run(b.dataset.cmd); input.focus({preventScroll:true}); return; }
+  if(b){
+    if(busy) return;
+    e.preventDefault();
+    const focused = document.activeElement;
+    await run(b.dataset.cmd);
+    if(document.activeElement === focused) input.focus({preventScroll:true});
+    return;
+  }
   if(e.target.closest("#screen") && !window.getSelection().toString() && !e.target.closest("a")) input.focus({preventScroll:true});
 });
 
 const CHIPS = ["help","whoami","ls","gui","experience","writing","contact","chaos","resume"];
 $("#chips").innerHTML = CHIPS.map(c => `<button type="button" data-cmd="${c}">${c === "gui" ? "gui view" : c}</button>`).join("");
-$("#guiBtn").addEventListener("click", () => showGui(true));
-
-/* ---------- gui view ---------- */
-
-function showGui(on){
-  if(on){ window.location.href="index.html"; return; }
-  const g = $("#gui");
-  if(on && !g.innerHTML) g.innerHTML = buildGui();
-  g.hidden = !on;
-  if(on) g.scrollTop = 0; else input.focus({preventScroll:true});
-}
-function buildGui(){
-  const L = links => links.map(([u,l]) => A(u,l)).join("");
-  return `<div class="wrap">
-    <div class="top"><span class="d" style="font-family:'JetBrains Mono',monospace;font-size:13px">viragtripathi.github.io</span>
-      <button type="button" onclick="document.getElementById('gui').hidden=true;document.getElementById('cmd').focus()">back to terminal</button></div>
-    <h1>Virag Tripathi</h1>
-    <div class="role">Principal, AI Ecosystems Engineer · Cockroach Labs</div>
-    ${ABOUT.map(p => `<p>${esc(p)}</p>`).join("")}
-    <p>${CONTACT.map(([k,u,t]) => A(u, k)).join(" · ")} · ${A("resume.html","resume")}</p>
-    <h2>What I built</h2>
-    ${SHIP.map(s => `<div class="item"><h3>${esc(s.hidden ? "Internal AI tools" : s.title)}</h3><p>${esc(s.body.replace(/^Some of my favorite work is still internal\. I can say this much\. /,""))}</p>${s.links.length ? `<div class="links">${L(s.links)}</div>` : ""}</div>`).join("")}
-    <h2>Experience</h2>
-    ${JOBS.map(([f,t,r,o,n]) => `<div class="item"><h3>${esc(r)}, ${esc(o)}</h3><div class="meta">${f} to ${t}</div>${n ? `<p>${esc(n)}</p>` : ""}</div>`).join("")}
-    <div class="item"><h3>Education</h3><p>${esc(EDU)}</p></div>
-    <h2>Writing, talks and community</h2>
-    ${WRITING.map(([u,t,w]) => `<div class="item">${A(u,t)} <span class="meta">${esc(w)}</span></div>`).join("")}
-  </div>`;
-}
+$("#guiBtn").addEventListener("click", CMD.gui);
 
 /* ---------- boot ---------- */
 
@@ -625,7 +597,7 @@ async function boot(){
   gap();
   print(`type ${C("help")} or click a command below. not a terminal person? open the ${C("gui","gui view")}.`);
   busy = false;
-  input.focus({preventScroll:true});
+  if(document.activeElement === document.body && document.hasFocus()) input.focus({preventScroll:true});
 }
 boot();
 

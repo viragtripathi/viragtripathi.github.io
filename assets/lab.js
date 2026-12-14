@@ -49,14 +49,28 @@
     }
   ];
 
-  let progress = new Set();
+  const freePlay = {
+    id:'studio',
+    definition:'A neural network is a team of tiny calculations. As it practices, it changes how they work together to make better guesses.',
+    intro:'I can learn from the stars you draw. Can you get me to match every example?'
+  };
+
+  let progress = new Set(), persistent = true;
   function localOnly() {
+    persistent = false;
     $('#privacy').textContent='Progress is available for this session only';
   }
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
-    if (Array.isArray(saved)) progress = new Set(missions.filter(m => saved.includes(m.id)).map(m=>m.id));
-  } catch { localOnly(); }
+  function readProgress() {
+    if (!persistent) return false;
+    let raw, saved;
+    try { raw = localStorage.getItem(storageKey); } catch { localOnly(); return false; }
+    try { saved = JSON.parse(raw); } catch { saved = []; }
+    const ids = missions.filter(m => Array.isArray(saved) && saved.includes(m.id)).map(m=>m.id);
+    if (progress.size === ids.length && ids.every(id => progress.has(id))) return false;
+    progress = new Set(ids);
+    return true;
+  }
+  readProgress();
 
   const star = '<svg viewBox="0 0 24 24" aria-hidden="true" class="gold-star"><path fill="#ffb229" stroke="#ffda6d" d="m12 1 3.5 7.2 7.5.9-5.5 5.4 1.4 7.7L12 18.5l-6.9 3.7 1.4-7.7L1 9.1l7.5-.9Z"/><path fill="#fff4ad" d="M12 3 9.5 9l-6 .7 6.5 1z"/></svg>';
   const number = i => String(i+1).padStart(2,'0');
@@ -81,7 +95,7 @@
       tone.start(at); tone.stop(at+.32);
     });
   }
-  sound.title = 'Turn sound on';
+  sound.title = 'Turn sound effects on';
   if (!window.AudioContext) sound.hidden = true;
   sound.addEventListener('click', () => {
     const on = sound.getAttribute('aria-pressed') !== 'true';
@@ -90,7 +104,7 @@
       audio.resume();
     }
     sound.setAttribute('aria-pressed', String(on));
-    sound.title = on ? 'Turn sound off' : 'Turn sound on';
+    sound.title = on ? 'Turn sound effects off' : 'Turn sound effects on';
     chime('happy');
   });
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -103,8 +117,16 @@
   motion.addEventListener('click', () => useMotion(motion.getAttribute('aria-pressed')!=='true'));
   reduced.addEventListener('change', () => useMotion(!reduced.matches));
 
-  function display(html) {
+  function display(html, refresh=false) {
+    const focused = refresh && main.contains(document.activeElement) ? document.activeElement : null;
     main.innerHTML=html;
+    if (refresh) {
+      if (focused) {
+        const target = focused.id ? $('#'+focused.id) : $('main a[href="'+focused.getAttribute('href')+'"]');
+        (target && !target.closest('[hidden]') ? target : $('.start')).focus({preventScroll:true});
+      }
+      return;
+    }
     main.focus({preventScroll:true});
     window.scrollTo(0,0);
   }
@@ -130,7 +152,7 @@
       if (event.key === 'Escape') { focused = null; show(null); }
     }, {signal:active.signal});
   }
-  function map() {
+  function map(refresh=false) {
     active = new AbortController();
     const next = nextMission(), finished = !next;
     const action = finished ? 'Play again' : progress.size ? 'Continue mission '+number(missions.indexOf(next)) : 'Start playing';
@@ -155,7 +177,7 @@
           <span>${m.title}</span></a>`).join('')}
         ${missions.map(m=>`<div class="planet-fact" id="fact-${m.id}" role="tooltip" hidden>
           <span aria-hidden="true">${m.topic}</span>${m.definition}</div>`).join('')}
-      </div></section>`);
+      </div></section>`,refresh);
     previewPlanets();
     if (progress.size) {
       $('#reset').addEventListener('click', () => {
@@ -166,10 +188,53 @@
       });
       $('#erase').addEventListener('click', () => {
         progress.clear();
-        try {localStorage.removeItem(storageKey);} catch {localOnly();}
+        if (persistent) try {localStorage.removeItem(storageKey);} catch {localOnly();}
         route();
       });
     }
+  }
+
+  // The portable edition fills this map with the seven audio data URLs.
+  const offlineBriefings = null;
+  function briefing(id, signal) {
+    if (!window.Audio) return () => {};
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'listen';
+    const topic = $('.brief .overline');
+    topic.parentNode.insertBefore(button, topic.nextSibling);
+    let player;
+    function label(text) {
+      button.textContent = text;
+      button.setAttribute('aria-label', text === 'Listen' ? 'Listen to the opening briefing' : text);
+    }
+    label('Listen');
+    function stop() {
+      if (!player) return;
+      player.onended = player.onerror = null;
+      player.pause();
+      player = null;
+      window.studyMusic?.duck(false);
+      label('Listen');
+    }
+    signal.addEventListener('abort', stop, {once:true});
+    window.addEventListener('pagehide', stop, {signal});
+    button.addEventListener('click', () => {
+      if (player) return stop();
+      const clip = player = new Audio();
+      function failed() {
+        if (player !== clip) return;
+        stop();
+        label('Retry audio');
+      }
+      clip.onerror = failed;
+      clip.onended = stop;
+      label('Stop');
+      window.studyMusic?.duck(true);
+      clip.src = offlineBriefings ? offlineBriefings[id] : 'audio/' + id + '.mp3';
+      clip.play().catch(failed);
+    }, {signal});
+    return stop;
   }
 
   let active;
@@ -180,8 +245,8 @@
       <div class="brief">
         <div class="speaker">${Pip.art('thinking')}</div>
         <div><p class="overline">Neural networks</p><h1>Paint a prediction</h1>
-        <p class="concept">A neural network is a team of tiny calculations. As it practices, it changes how they work together to make better guesses.</p>
-        <p role="status" id="speech">I can learn from the stars you draw. Can you get me to match every example?</p></div>
+        <p class="concept">${freePlay.definition}</p>
+        <p role="status" id="speech">${freePlay.intro}</p></div>
       </div>
       <div class="board"></div>
       <details class="explain"><summary>How does the AI work?</summary>
@@ -189,7 +254,9 @@
         <p>Matched counts correct guesses on your own examples. A perfect score doesn’t tell you if the network learned the right rule elsewhere. Try a ring of gold stars and just one aqua point in the center. Probe the empty space, then draw more examples and train again. Undo resets the network so it can forget the last point. Your drawings disappear when you leave this page.</p>
         <a href="../ai/index.html#lesson/neural-networks">Explore neural networks in the Fieldbook ↗</a></details>
     </section>`);
+    const stop = briefing(freePlay.id, active.signal);
     window.LabStudio($('.board'), {signal:active.signal, say(text,mood){
+      stop();
       $('#speech').textContent=text;
       Pip.react($('.speaker'),mood);
       chime(mood);
@@ -214,9 +281,11 @@
       <details class="explain"><summary>How does the AI work?</summary>
         <p>${m.detail}</p><a href="../ai/index.html#lesson/${m.lesson}">Explore in the AI Fieldbook ↗</a></details>
     </section>`);
+    const stop = briefing(m.id, controller.signal);
     $('#restart').addEventListener('click', () => { controller.abort(); launch(m); });
     function say(text, mood='idle') {
       if (controller.signal.aborted) return;
+      stop();
       $('#speech').textContent=text;
       Pip.react($('.speaker'),mood);
       chime(mood);
@@ -224,9 +293,11 @@
     function complete(message) {
       if (controller.signal.aborted) return;
       controller.abort();
+      // Another tab may have earned or cleared stars before its event arrived.
+      readProgress();
       const replay = progress.has(m.id);
       progress.add(m.id);
-      try { localStorage.setItem(storageKey,JSON.stringify([...progress])); } catch { localOnly(); }
+      if (persistent) try { localStorage.setItem(storageKey,JSON.stringify([...progress])); } catch { localOnly(); }
       score();
       chime('celebrate');
       const next=nextMission(), final=!next && !replay;
@@ -252,6 +323,24 @@
     }
     m.run($('.board'), {say, complete, signal:controller.signal});
   }
+  function syncProgress() {
+    if (!readProgress()) return;
+    score();
+    // Never restart a mission or clear a drawing when another tab saves.
+    if ($('.map')) {
+      active.abort();
+      map(true);
+    } else if ($('.won')) {
+      const next=nextMission(), proceed=$('.after .primary');
+      $('.star-row').setAttribute('aria-label',progress.size+' of 6 stars');
+      document.querySelectorAll('.star-row span').forEach((el,i)=>el.classList.toggle('won-star',progress.has(missions[i].id)));
+      proceed.setAttribute('href',next?'#'+next.id:'#map');
+      proceed.textContent=(next?'Next · '+next.title:'See my mission map')+' →';
+      if (next) $('.won h1').textContent='Mission complete!';
+    }
+  }
+  addEventListener('storage',e=>{if(e.key===storageKey || e.key===null)syncProgress()});
+  addEventListener('pageshow',e=>{if(e.persisted)syncProgress()});
   function route() {
     if (active) active.abort();
     const current = missions.find(m => '#'+m.id===location.hash);

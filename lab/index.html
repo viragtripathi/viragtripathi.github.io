@@ -20,6 +20,8 @@
   <link rel="stylesheet" href="../assets/lab-language.css">
   <link rel="stylesheet" href="../assets/lab-rover.css">
   <link rel="stylesheet" href="../assets/theme.css">
+  <script src="../assets/ambience.js" defer></script>
+  <script src="../assets/music.js" defer></script>
   <script src="../assets/pip.js" defer></script>
   <script src="../assets/lab-aliens.js" defer></script>
   <script src="../assets/lab-language.js" defer></script>
@@ -36,7 +38,8 @@
       <div class="utilities">
         <span id="stars" aria-live="polite"></span>
         <button type="button" data-theme-toggle aria-label="Switch to light mode"></button>
-        <button id="sound" type="button" aria-label="Sound" aria-pressed="false">
+        <button type="button" class="circle" data-music aria-pressed="false" aria-label="Play soft background music"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="17" cy="15.5" rx="3" ry="2.5"/></svg></button>
+        <button id="sound" type="button" aria-label="Sound effects" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg>
         </button>
         <button id="motion" type="button" aria-label="Motion" aria-pressed="true">

@@ -1,0 +1,115 @@
+/* The film uses the same palette, type and controls as the surrounding Fieldbook. */
+.chatbot {--orb:#17141b;padding-block:clamp(24px,4vw,62px) 48px}
+html[data-theme="light"] .chatbot {--orb:#fffaf1}
+.film-header,.film-after,.film-controls,.figure-actions,.weight-control,.scene-list {display:flex;align-items:center}
+.film-header,.film-after {justify-content:space-between;gap:18px}
+.film-header h1 {font:normal clamp(40px,5.1vw,76px)/1.06 var(--serif);letter-spacing:-.055em;margin:14px 0 25px}
+.film-header h1 em,.odds b,.caption-line b {color:var(--gold)}
+.film {position:relative;border-radius:24px;border:1px solid var(--edge);background:var(--paper)}
+.scene {display:grid;grid-template-columns:56% 44%;min-height:410px}
+.scene-art {border-radius:23px 0 0 0;position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-rows:1fr auto;padding:5% 6%;background:radial-gradient(ellipse at 36% 80%,#9c4b2319,transparent 60%),radial-gradient(ellipse at 75% 8%,#787fd61a,transparent 60%),var(--bg)}
+.scene-art::before {content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,currentColor .75px,transparent 1px) 50% 50% / 22px 22px;opacity:.15;mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 80%,transparent)}
+.figure-content {align-self:center}
+.math-figure {display:block;width:100%;max-height:370px;font:500 20px var(--mono)}
+.math-figure g text {font-family:var(--serif)}
+.math-figure .signal {opacity:0}
+.figure-actions {gap:8px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.figure-actions:empty {display:none}
+.figure-actions .chip {background:var(--paper);min-height:44px}
+.weight-control {gap:15px;width:88%;font-weight:550;color:var(--gold)}
+.weight-control input {accent-color:var(--gold);flex:1;height:40px;cursor:pointer}
+.weight-control output {min-width:5ch;text-align:right;font:16px var(--mono)}
+.scene-copy {padding:clamp(25px,3.3vw,52px);align-self:center}
+.scene-copy h2 {font-size:clamp(29px,2.6vw,40px);margin-top:18px}
+.scene-copy p {font-size:clamp(17px,1.35vw,20px);line-height:1.55}
+.scene-copy .scene-note {font-size:15px;line-height:1.55;color:var(--muted);margin:22px 0}
+.film-controls {border-top:1px solid var(--edge);padding:22px 3% 8px;gap:18px}
+.film-controls .inline {gap:9px}
+.film-controls .story-nav {margin-left:auto;gap:16px}
+#story-count,.caption-line {font:14px var(--mono);color:var(--muted)}
+#story-play {min-width:154px}
+.scene-list {padding:0 3% 16px;gap:8px}
+.scene-list button {flex:1;padding:10px 0;color:var(--muted);font-size:13px;min-height:44px}
+.scene-list button::before {display:block;content:"";height:4px;border-radius:8px;background:var(--edge);margin-bottom:10px}
+.scene-list .past::before {background:var(--gold);opacity:.45}
+.scene-list button:is([aria-current],:hover) {color:var(--gold)}
+.scene-list button:is([aria-current],:hover)::before {background:var(--gold)}
+#story-hint:not(:empty) {margin:0 3% 16px;color:var(--gold)}
+.odds,.sky-chat {width:min(100%,460px);margin:auto}
+.odds p {font:clamp(26px,2.6vw,36px)/1.2 var(--serif);margin-bottom:24px;letter-spacing:-.02em}
+.odds>div {display:grid;grid-template-columns:5.5ch 1fr 4ch;align-items:center;gap:12px;margin-block:16px;font:clamp(16px,1.4vw,20px) var(--mono)}
+.odds strong {font-weight:500;text-align:right}
+.odds i {display:block;background:var(--edge);border-radius:10px;height:14px}
+.odds i i {background:var(--gold)}
+.odds>div+div i i {background:var(--green)}
+.caption-line {text-align:center;margin-top:28px}
+.sky-chat p {background:var(--paper);border:1px solid var(--edge);border-radius:18px 18px 18px 4px;max-width:90%;padding:12px 18px;width:fit-content;line-height:1.4;margin-bottom:14px}
+.sky-chat p:nth-child(odd) {background:#f1a64b18;border-color:#f1a64b55;color:var(--gold);margin-left:auto;border-radius:18px 18px 4px}
+.film-after {margin:24px 0}
+.film-after p,.film-sources {color:var(--muted);font-size:14px}
+.film-after p {max-width:68ch;margin:0}
+.film-after a {flex:none}
+.film-sources {max-width:75ch}
+.film-sources h3 {font-size:19px;margin:24px 0 6px;color:var(--ink)}
+.guide-link {pointer-events:auto;display:inline-flex;align-items:center;gap:8px;color:var(--gold);font-size:15px;margin-top:19px;text-decoration:none;font-weight:550;min-height:34px}
+.guide-link:hover {text-decoration:underline}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.still) .playing .signal {animation:signal-forward 2.6s linear infinite;opacity:1}
+  body:not(.still) .playing .math-figure,body:not(.still) .playing .sky-chat p:last-child {animation:scene-in .45s ease-out both}
+  @keyframes signal-forward{to{stroke-dashoffset:-100}}
+  @keyframes scene-in{from{opacity:.4;transform:translateY(5px)}}
+}
+@media(max-width:1110px) {
+  .utils .searchbtn {width:39px;min-width:0;padding:0}
+  .utils .searchbtn kbd,.utils .searchbtn span+span {display:none}
+}
+@media(max-width:900px) {
+  .scene {grid-template-columns:51% 49%}
+  .figure-actions {gap:5px}
+  .figure-actions .chip {padding-inline:10px}
+  .scene-list button {font-size:12px}
+  .film-header>span {display:none}
+}
+@media(max-width:760px) {
+  .chatbot {width:min(92%,570px);padding-top:20px}
+  .film-header h1 {font-size:clamp(25px,7.6vw,42px);margin:10px 0 17px}
+  .scene {grid-template-columns:100%}
+  .scene-art {border-radius:23px 23px 0 0;padding:14px 4%;min-height:clamp(218px,62vw,318px)}
+  .scene-copy {padding:20px}
+  .scene-copy h2 {font-size:25px;margin:9px 0}
+  .scene-copy p {font-size:16px;margin-bottom:10px}
+  .scene-copy .scene-note {font-size:14px;margin:10px 0}
+  .figure-actions {margin-top:9px}
+  .figure-actions .chip {min-height:38px}
+  .math-figure {max-height:240px}
+  .scene-list button span {display:none}
+  .scene-list button::before {margin:0}
+  .scene-list {gap:5px;padding:0 5% 4px}
+  .film-controls {flex-wrap:wrap;gap:10px;padding:14px 5% 0}
+  .film-controls .story-nav {gap:8px}
+  .film-controls .story-settings {order:3;width:100%}
+  #story-play {min-width:0;padding-inline:16px;gap:6px}
+  #story-count {font-size:12px}
+  .film-after {align-items:flex-start;flex-direction:column;gap:10px}
+  .sky-chat p {font-size:14px;padding:8px 13px;margin-bottom:7px}
+  .caption-line {margin-top:16px;font-size:12px}
+  .weight-control {width:96%;gap:10px;font-size:14px}
+}
+@media(max-width:410px){
+  .top .navrow {width:94%}
+  .top .utils {gap:4px}
+  .top .utils button {height:34px;width:34px;min-width:34px}
+  .top .logo {font-size:16px;gap:5px}
+  .top .logo img {width:26px}
+  .figure-actions .chip {font-size:12px;padding-inline:9px}
+  .film-controls .story-nav {gap:5px}
+  #story-play {font-size:13px;padding-inline:11px}
+  .story-nav .circle {width:34px;height:34px}
+}
+@media(max-width:350px) {
+  .top .navrow {gap:0}
+  .top .logo img {display:none}
+  .film-controls {padding-inline:10px;gap:5px}
+  .figure-actions .chip {padding-inline:7px}
+  .scene-copy {padding:14px}
+}

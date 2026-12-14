@@ -251,7 +251,10 @@ home += f'''
       <p class="kicker">About me</p><h2>In the field.<br><em>In the code.</em></h2>
       <p>My work spans sales engineering, solution architecture and applied AI. I like to sit with the customer, understand what’s getting in the way and write the code to test an idea together.</p>
       <p>At Redis, I reached 160% of my ARR goal in 2020 and brought in the most new logos in the Americas. At Cockroach Labs, I’ve led technical work across IBM, core banking, change data capture and AI partnerships.</p>
-      <a class="text-link" href="resume.html">Read my resume {icon('more')}</a>
+      <div class="actions">
+        <a class="text-link" href="resume.html">Read my resume {icon('more')}</a>
+        <a class="text-link" href="assets/virag-tripathi-resume.pdf?v=judging-2026" download>Download PDF {icon('down')}</a>
+      </div>
     </div>
     <div>
       <ol class="career">
@@ -277,6 +280,10 @@ home += f'''
   </div>
   <a class="fieldbook" href="ai/index.html">
     {icon('book')} <div><h3>AI Engineering Fieldbook</h3><p>Explore interactive lessons, coding labs and mock interviews.</p></div>
+    {icon('next')}
+  </a>
+  <a class="fieldbook" href="ai/index.html#chatbot">
+    {icon('play')} <div><h3>From numbers to ChatGPT</h3><p>Watch an 80-second story, then adjust a weight and build a reply one token at a time.</p></div>
     {icon('next')}
   </a>
   <a class="fieldbook" href="{BASE}journal/">

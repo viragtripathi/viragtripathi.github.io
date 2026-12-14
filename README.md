@@ -50,7 +50,7 @@ Open http://127.0.0.1:8765/. The site needs no runtime server beyond static file
 
 Commit the source changes and regenerated files, then push to `main`. GitHub Pages publishes from the repository root; `.nojekyll` keeps the files served as built.
 
-For a standalone site bundle, run `python3 scripts/export_public.py /path/to/empty-output-directory`. This optional exporter copies only the rendered pages and assets.
+For a standalone site bundle, install Node 18+ so the exporter can read the narration list, then run `python3 scripts/export_public.py /path/to/empty-output-directory`. This optional exporter copies only the rendered pages and assets.
 
 Keep credentials, local planning documents, and working notes out of commits. The `docs/` and `notes/` folders are reserved for ignored local notes.
 
@@ -68,7 +68,24 @@ Append new definitions to a lesson’s `terms` array. Glossary links and saved f
 
 The [Python essentials guide](ai/index.html#python) shares the browser editor with the AI labs. Edit `ai/content/python.js` to change the examples, tips, pitfalls and challenges. The lab build command also generates `ai/python-essentials.py`. Run it with `--list`, an example ID like `generators`, or `--check`.
 
-Serve the repository over HTTP for the browser Python worker. Open /ai/ and press Run code inside a lab to load Pyodide 0.27.7 from jsDelivr. No credentials are needed. Downloadable Python exercises use the standard library, including SQLite. Progress stays in local storage. The audio controls use Web Audio and the browser's optional speech synthesis.
+Serve the repository over HTTP for the browser Python worker. Open /ai/ and press Run code inside a lab to load Pyodide 0.27.7 from jsDelivr. No credentials are needed. Downloadable Python exercises use the standard library, including SQLite. Progress stays in local storage. Use **Review saved cards** to practice terms marked for later.
+
+### Visual guide and audio
+
+[From numbers to ChatGPT](ai/index.html#chatbot) is an interactive nine-scene guide. Edit the captions and lesson links in `ai/chatbot-scenes.js` and the exercises in `ai/chatbot.js`. Each scene works at the reader’s pace. Play advances through the story with narration or timed captions.
+
+The Fieldbook and Pip’s AI Lab start quietly. The music button uses `assets/ambience.js` and `assets/music.js` to play soft tones locally. Music drops in volume during speech. The sound effects button controls the short cues independently. The online pages load individual synthetic MP3 recordings on demand. The Fieldbook can use browser speech for definitions and missing clips, which may involve an online service.
+
+Normal builds use the recordings in `ai/audio/` and `lab/audio/`. To regenerate them after a script change, install the optional voice packages in a separate environment with Python 3.12. Put `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the [Kokoro ONNX v1.0 release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) outside the repository. Set `MODEL_DIR` to that folder. The scripts use the [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) English voice `af_heart`.
+
+```sh
+python3 -m pip install kokoro-onnx==0.6.1 soundfile==0.14.0
+python3 scripts/build_narration.py --model-dir "$MODEL_DIR" story-weights lesson-attention
+python3 scripts/build_lab_narration.py --model-dir "$MODEL_DIR"
+python3 scripts/build_lab.py
+```
+
+Omit the clip names to render the full Fieldbook, including the six chapter introductions, lessons, prompts, follow-ups and story. Check the changed audio against its text before committing. Regenerate the portable game whenever the Lab recordings change.
 
 ## Saffron portfolio and Pip’s AI Lab
 
@@ -82,10 +99,18 @@ The [AI Lab](lab/index.html) runs in the browser without an account or API key. 
 - Mission implementations are in `assets/lab-aliens.js`, `assets/lab-language.js` and `assets/lab-rover.js`. The network and drawing tools live in `assets/lab-studio.js`.
 - Run `python3 scripts/build_lab.py` after any game change. Commit the generated `lab/Pips-AI-Lab.html` with its sources. The download embeds all six missions, the studio and artwork. The optional NASA, portfolio and Fieldbook links need internet access.
 
-Run the game checks with Node 18+ and a test-only DOM implementation. These exercise both editions, retries, keyboard controls, progress, resets and lesson links. Check visual layout, animation and sound in browsers separately.
+The validation workflow runs on pull requests and manual dispatch. It does not publish the site. Run the checks locally before a direct push to `main`. The interactive checks use Node 18+ and a test-only DOM implementation. They exercise narration, music, keyboard controls, saved progress, the Fieldbook and both game editions. Check visual layout, animation and sound in browsers separately.
 
 ```sh
+python3 scripts/check_site.py
+python3 scripts/check_generated.py
+node --check assets/site.js
+node scripts/check_ai.cjs
+node scripts/check_ambience.cjs
+git diff --check
 npm install --prefix .venv/lab-tests --no-save --no-package-lock --ignore-scripts domino@2.1.6
+NODE_PATH="$PWD/.venv/lab-tests/node_modules" node scripts/check_chatbot.cjs
+NODE_PATH="$PWD/.venv/lab-tests/node_modules" node scripts/check_terminal.cjs
 NODE_PATH="$PWD/.venv/lab-tests/node_modules" node scripts/check_definitions.cjs
 NODE_PATH="$PWD/.venv/lab-tests/node_modules" node scripts/check_orbits.cjs
 NODE_PATH="$PWD/.venv/lab-tests/node_modules" node scripts/check_lab.cjs

@@ -11,15 +11,23 @@ ctx.window=ctx;
 const scripts = Array.from(read('index.html').matchAll(/<script src="([^"]+)"/g), m=>m[1]);
 for (const file of [...scripts,'python-worker.js']) {
   const script=new vm.Script(read(file),{filename:file});
-  if(file.startsWith('content/')||file==='definitions.js') script.runInNewContext(ctx);
+  if(file.startsWith('content/')||file==='definitions.js'||file==='chatbot-scenes.js') script.runInNewContext(ctx);
 }
-const { lessons, labs, interviews, pythonTopics }=ctx;
+const { lessons, labs, interviews, pythonTopics, chatbotScenes }=ctx;
 const count=(items,key)=>new Set(items.map(key)).size;
 for(const group of [lessons,labs,interviews,pythonTopics]){
   assert.equal(count(group,x=>x.id),group.length);
   assert.ok(group.every(x=>/^[a-z0-9-]+$/.test(x.id) && x.title));
 }
 assert.equal(lessons.length,36);
+assert.equal(chatbotScenes.length,9);
+assert.equal(count(chatbotScenes,s=>s.key),chatbotScenes.length);
+const lessonIds=new Set(lessons.map(l=>l.id));
+for(const scene of chatbotScenes){
+  assert.match(scene.key,/^[a-z0-9-]+$/);
+  assert.ok(scene.title && scene.text.trim(),scene.key);
+  assert.ok(lessonIds.has(scene.lesson),`Unknown lesson ${scene.lesson} for scene ${scene.key}`);
+}
 assert.equal(pythonTopics.length,16);
 assert.equal(count(pythonTopics,t=>t.section),4);
 for(const t of pythonTopics){
@@ -81,4 +89,19 @@ labs.forEach((lab,i)=>{
   assert.equal(out,lab.output,lab.id);
 });
 execFileSync('python3',['-I',path.join(project,'ai-labs.py'),'--check']);
+assert.equal(ctx.fieldbookChapters.length,6);
+const clips=[
+  ...ctx.fieldbookChapters.map(t=>'intro-'+t.id+'.mp3'),
+  ...lessons.map(l=>'lesson-'+l.id+'.mp3'),
+  ...interviews.flatMap(x=>['prompt-'+x.id+'.mp3','followup-'+x.id+'.mp3']),
+  ...chatbotScenes.map(s=>'story-'+s.key+'.mp3')
+];
+assert.equal(clips.length,111);
+const audio=path.join(project,'audio');
+// Compare directory entries so a case mismatch is caught even on macOS.
+const available=new Set(fs.readdirSync(audio,{withFileTypes:true})
+  .filter(entry=>entry.isFile()).map(entry=>entry.name));
+const missing=clips.filter(name=>!available.has(name)||!fs.statSync(path.join(audio,name)).size);
+assert.deepEqual(missing,[],'Missing or empty narration in ai/audio: '+missing.join(', '));
+console.log(`PASS: ${chatbotScenes.length} chatbot scenes and ${clips.length} narration clips`);
 console.log(`PASS: ${lessons.length} lessons, ${terms.length} terms, ${pythonTopics.length} Python topics, ${labs.length} notebook labs, ${interviews.length} interview cases`);
