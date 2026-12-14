@@ -1,6 +1,5 @@
 """Generate the homepage and the three case studies from the portfolio sources."""
 import json
-from datetime import date
 from html import escape as e
 from pathlib import Path
 
@@ -29,8 +28,6 @@ def icon(name):
 
 
 def head(title, desc, path='', prefix=''):
-    preview = ('journal/morphics/knot.png', 1040, 744, 'The Morphics 5.0 particle knot') if path == 'journal/' else (
-        'assets/social-preview.png', 1200, 630, 'Virag Tripathi — From customer challenge to production.')
     extras = '' if path else '''
 <link rel="preload" as="image" href="assets/sun.webp">
 <link rel="stylesheet" href="assets/orbit.css">
@@ -49,10 +46,10 @@ def head(title, desc, path='', prefix=''):
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{BASE}{path}">
-<meta property="og:image" content="{BASE}{preview[0]}">
-<meta property="og:image:width" content="{preview[1]}">
-<meta property="og:image:height" content="{preview[2]}">
-<meta property="og:image:alt" content="{e(preview[3])}">
+<meta property="og:image" content="{BASE}assets/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Virag Tripathi — From customer challenge to production.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0b0e">
 <script src="{prefix}assets/theme.js"></script>
@@ -63,8 +60,7 @@ def head(title, desc, path='', prefix=''):
 </head><body id="top"><a class="skip" href="#main">Skip to content</a>'''
 
 
-def nav(prefix='', current=''):
-    journal_state = ' aria-current="page"' if current == 'journal' else ''
+def nav(prefix=''):
     home = f'{prefix}index.html' if prefix else ''
     return f'''
 <header class="site-header">
@@ -74,7 +70,7 @@ def nav(prefix='', current=''):
       <a href="{home}#work" data-section="work">Work</a>
       <a href="{home}#about" data-section="about">About</a>
       <a href="{home}#writing" data-section="writing">Writing</a>
-      <a href="{prefix}journal/"{journal_state}>Journal</a>
+      <a href="{BASE}journal/">Journal</a>
       <a href="{prefix}ai/index.html">AI Fieldbook</a>
       <a href="{prefix}resume.html">Resume {icon('more')}</a>
       <a class="engineer" href="{prefix}terminal.html" aria-label="Engineer mode" title="Engineer mode">{icon('terminal')}<span>Engineer mode</span></a>
@@ -283,7 +279,7 @@ home += f'''
     {icon('book')} <div><h3>AI Engineering Fieldbook</h3><p>Explore interactive lessons, coding labs and mock interviews.</p></div>
     {icon('next')}
   </a>
-  <a class="fieldbook" href="journal/">
+  <a class="fieldbook" href="{BASE}journal/">
     {icon('book')} <div><h3>Family journal</h3><p>Read our family’s posts and try the interactive experiments.</p></div>
     {icon('next')}
   </a>
@@ -305,54 +301,6 @@ for n, kind, title, source in features:
       <small>{e(source)}</small>{icon('more')}</a>'''
 home += '</div></section></main>' + footer()
 (ROOT/'index.html').write_text(home + '\n')
-
-# Each entry links to a standalone post. Dates can be YYYY-MM or YYYY-MM-DD.
-posts = sorted(json.loads((ROOT/'content/journal.json').read_text()), key=lambda p: p['date'], reverse=True)
-journal = head('Journal · The Tripathi family', 'Interactive essays and experiments by the Tripathi family.', 'journal/', '../')
-journal = journal.replace('</head>', '<link rel="stylesheet" href="../assets/journal.css">\n</head>')
-journal += nav('../', current='journal')
-journal += '''
-<main id="main" class="wrap journal">
-  <header class="masthead">
-    <h1>Family <em>journal</em></h1>
-    <p>Things we’re curious about, in our own words.</p>
-  </header>'''
-for post in posts:
-    folder = ROOT/'journal'/post['slug']
-    assert (folder/'index.html').is_file()
-    author = e(post['author'])
-    title = e(post['title'])
-    link = e(post['slug']) + '/'
-    iso = post['date']
-    stamp = date.fromisoformat(iso + ('-01' if len(iso) == 7 else ''))
-    stamp = stamp.strftime('%B %Y' if len(iso) == 7 else '%B %d, %Y')
-    journal += f'''
-  <article class="entry">
-    <a class="entry-art" href="{link}" aria-label="Open {title}" tabindex="-1">
-      <img src="{link}{e(post['cover'])}" width="1040" height="744" alt="">
-    </a>
-    <div class="entry-copy">
-      <div class="entry-meta"><span>{e(post['category'])}</span> <span>{e(post['format'])}</span></div>
-      <h2><a href="{link}">{title}</a></h2>
-      <p class="byline">By <strong>{author}</strong> <span>·</span> <time datetime="{e(iso)}">{stamp}</time></p>
-      <p class="entry-summary">{e(post['summary'])}</p>
-      <div class="entry-links"><a href="{link}" class="button">Read the post {icon('next')}</a>'''
-    if 'demo' in post:
-        demo = post['demo']
-        journal += f'''<a href="{link}{e(demo['hash'])}" class="text-link">{e(demo['label'])} {icon('next')}</a>'''
-    journal += '</div><div class="entry-note">'
-    if 'code' in post:
-        code = post['code']
-        journal += f'''<a download href="{link}{e(code['file'])}">{icon('down')} {e(code['label'])}</a>'''
-    journal += f'''<span>{e(post.get('note',''))}</span></div></div></article>'''
-journal += f'''
-  <div class="journal-end">
-    <a class="text-link" href="../index.html">← Portfolio</a>
-    <a class="text-link" href="../index.html#writing">Virag’s articles and talks {icon('next')}</a>
-  </div>
-</main>
-</body></html>'''
-(ROOT/'journal/index.html').write_text(journal + '\n')
 
 for i, c in enumerate(CASES):
     slug = c['slug']
@@ -388,4 +336,4 @@ for i, c in enumerate(CASES):
   </div>
 </main>''' + footer('../')
     (ROOT/'work'/f'{slug}.html').write_text(page + '\n')
-print('Built homepage, family journal and three case studies.')
+print('Built homepage and three case studies.')

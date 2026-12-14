@@ -96,15 +96,7 @@ Artwork regeneration is optional. The standard site build uses the checked-in im
 
 ## Family journal
 
-Posts live at `/journal/<slug>/`. To publish another post, create a folder with an
-`index.html` and cover image. Add a record to `content/journal.json` using the
-author’s public byline and the month or day of publication. The index sorts by date.
-The demo, code download and note are optional. Add new public files to
-`scripts/export_public.py`, then run `python3 scripts/build_site.py` and
-`python3 scripts/check_site.py`.
-
-The Morphics reader uses manuscript line numbers for chapter and proof navigation.
-After editing, run `node scripts/check_morphics.cjs` with Python 3.10 or later.
-It compares the Python download with the appendix, runs the finite checks and
-validates the displayed results and the memory sliders. To regenerate the cover
-from the article’s renderer, use `node scripts/build_morphics_cover.cjs` with Node 22 or later.
+The [family journal](https://viragtripathi.github.io/journal/) is built by
+[viragtripathi/journal](https://github.com/viragtripathi/journal) with Jekyll.
+Edit posts in that repository. The portfolio links to the Journal in its
+navigation and writing section, and provides the shared theme and navigation styles.
