@@ -83,6 +83,10 @@ for page_no,sections in enumerate(d['pages'],1):
     pdf.linkURL('https://viragtripathi.github.io',(LEFT,30,240,43),relative=0)
     pdf.setFont('Helvetica',8);pdf.drawRightString(569,34,f'{page_no} / 2');pdf.showPage()
     print(f'PDF page {page_no}: content ends at {y:.1f} pt; footer at 34 pt.')
-pdf.save();html+='</main></body></html>'
+pdf.save()
+notice=(ROOT/'LICENSE').read_text(encoding='utf-8').splitlines()[0]
+html+=f'''</main>
+<footer class="resume-rights">{e(notice)} <a href="licensing.html">Copyright &amp; Licensing</a></footer>
+</body></html>'''
 (ROOT/'resume.html').write_text(html.replace('><', '>\n<') + '\n')
 print('Built resume HTML and PDF from shared content.')

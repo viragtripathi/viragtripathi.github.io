@@ -6,6 +6,14 @@ My portfolio, selected project stories, and two-page resume.
 
 The site uses static HTML, CSS, and JavaScript. Python scripts generate the main pages, resume, and social preview image. Generated files are committed so GitHub Pages can serve the site directly from `main`.
 
+## Copyright & Licensing
+
+© 2026 Virag Tripathi. All rights reserved.
+
+You may share links, study and run the materials offline, and privately adapt the code and exercises for personal, noncommercial learning. See the [license](LICENSE) for professional review, reuse permissions and third-party rights. For other uses, [contact Virag](mailto:virag.tripathi@gmail.com).
+
+The [public licensing page](https://viragtripathi.github.io/licensing.html) is generated from `LICENSE`. Keep each section heading on its own line above its paragraph and separate sections with a blank line. Run `python3 scripts/build_site.py` after editing the terms.
+
 ## Work on the site
 
 ```sh
@@ -17,7 +25,7 @@ python3 -m venv .venv
 
 | File | Purpose |
 | --- | --- |
-| `scripts/build_site.py` | Homepage, case studies, and shared layout |
+| `scripts/build_site.py` | Homepage, case studies, licensing page and shared layout |
 | `content/portfolio.json` | Project and writing links |
 | `content/resume.json` | Resume content shared by the HTML and PDF |
 | `assets/site.css` and `assets/site.js` | Site styling and interactions |

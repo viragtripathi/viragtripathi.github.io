@@ -21,7 +21,7 @@ def narration_files():
 
 
 PUBLIC_FILES = (
-    'index.html', 'resume.html', 'terminal.html',
+    'index.html', 'resume.html', 'terminal.html', 'licensing.html', 'LICENSE',
     'assets/theme.js', 'assets/theme.css', 'assets/orbit.js', 'assets/orbit.css', 'assets/worlds.js',
     'assets/ambience.js', 'assets/music.js',
     'lab/index.html', 'lab/Pips-AI-Lab.html', 'assets/pip.js', 'assets/lab.js', 'assets/lab.css',

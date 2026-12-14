@@ -43,6 +43,9 @@ header {border-bottom:1px solid #ffffff14}
 main {flex:1;display:grid;align-items:center}
 footer {flex-wrap:wrap;justify-content:space-between;gap:15px;color:var(--muted);border-top:1px solid var(--line);padding-block:22px 30px;font-size:14px}
 footer span {font-size:13px;color:#9c9fb9}
+footer .rights {order:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 16px;width:100%;font-size:13px;text-align:center}
+footer .rights a {color:var(--accent);padding-block:3px;text-underline-offset:4px}
+footer .rights a:hover {text-decoration:underline}
 footer a:hover,.brand:hover {color:var(--accent)}
 .primary,.text-button,.overline {display:inline-flex;align-items:center;justify-content:center}
 .primary {background:var(--action);color:#221408;min-height:50px;border-radius:16px;font-size:16px;font-weight:690;padding:12px 22px;gap:20px;box-shadow:inset 0 1px 0 0 #ffffff66,0 6px 30px #f7971715}

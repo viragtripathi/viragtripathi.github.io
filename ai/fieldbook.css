@@ -83,7 +83,10 @@ main{min-height:74vh;outline:none}
 .wordlink{display:inline-flex;gap:8px;font-size:14px;font-weight:550}
 .wordlink:hover{text-decoration:underline}
 footer{display:flex;gap:24px;flex-wrap:wrap;font-size:13px;border-top:1px solid var(--edge);padding:28px 0 40px;color:var(--faint)}
-footer a{text-decoration:none}footer span{margin-right:auto}
+footer a{text-decoration:none}
+footer .rights{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;width:100%;font-size:inherit}
+footer .rights a{color:var(--gold);padding-block:3px}
+footer .rights a:hover{text-decoration:underline}
 .page{padding-block:56px 76px}
 .pagehead{margin-bottom:34px}
 .pagehead .eyebrow,.pagehead .eyebrowlink{margin-bottom:17px}
@@ -299,7 +302,7 @@ html[data-theme="light"]{
   .chip{font-size:13px;padding:8px 13px}.btn,.chip{min-height:40px}
   .stage .between{justify-content:center}.stage p{font-size:16px}
   .code{font-size:16px;padding:14px}footer{gap:14px}
-  footer span{display:none}.small{font-size:14px}
+  .small{font-size:14px}
 }
 @media(max-width:380px){
   .python-strip{gap:10px}

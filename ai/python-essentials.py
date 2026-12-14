@@ -7,6 +7,9 @@ Run one example by its ID or check that the originals still match.
     python3 python-essentials.py values
     python3 python-essentials.py --list
     python3 python-essentials.py --check
+
+© 2026 Virag Tripathi. All rights reserved.
+https://viragtripathi.github.io/licensing.html
 """
 import argparse
 from contextlib import redirect_stdout

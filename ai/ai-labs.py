@@ -7,6 +7,9 @@ Run one lab       python3 ai-labs.py pizza-prices
 Check originals   python3 ai-labs.py --check
 
 Edit one input in a lab function below and rerun it to test a prediction.
+
+© 2026 Virag Tripathi. All rights reserved.
+https://viragtripathi.github.io/licensing.html
 """
 import argparse
 from contextlib import redirect_stdout

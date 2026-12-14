@@ -7,12 +7,12 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILDS = {
-    'scripts/build_site.py': ('index.html', 'work/ai.html', 'work/debezium.html', 'work/ibm.html'),
+    'scripts/build_site.py': ('index.html', 'licensing.html', 'work/ai.html', 'work/debezium.html', 'work/ibm.html'),
     'scripts/build_ai_labs.py': ('ai/ai-labs.py', 'ai/ai-labs.ipynb', 'ai/python-essentials.py'),
     'scripts/build_lab.py': ('lab/Pips-AI-Lab.html',),
 }
 INPUTS = (
-    'content/portfolio.json', 'ai/content/labs.js', 'ai/content/python.js',
+    'LICENSE', 'content/portfolio.json', 'ai/content/labs.js', 'ai/content/python.js',
     'lab/index.html', 'lab/audio/*.mp3', 'assets/favicon.svg', 'assets/*.css', 'assets/*.js',
 )
 

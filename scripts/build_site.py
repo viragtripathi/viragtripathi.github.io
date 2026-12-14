@@ -1,4 +1,4 @@
-"""Generate the homepage and the three case studies from the portfolio sources."""
+"""Generate the homepage, the three case studies and the licensing page."""
 import json
 from html import escape as e
 from pathlib import Path
@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = json.loads((ROOT / 'content/portfolio.json').read_text())
 BASE = 'https://viragtripathi.github.io/'
+NOTICE, *LICENSE_SECTIONS = (ROOT/'LICENSE').read_text(encoding='utf-8').strip().split('\n\n')
 
 ICONS = {
     'next': 'M4 12h16m-7-7 7 7-7 7',
@@ -60,8 +61,8 @@ def head(title, desc, path='', prefix=''):
 </head><body id="top"><a class="skip" href="#main">Skip to content</a>'''
 
 
-def nav(prefix=''):
-    home = f'{prefix}index.html' if prefix else ''
+def nav(prefix='', *, homepage=False):
+    home = '' if homepage else f'{prefix}index.html'
     return f'''
 <header class="site-header">
   <nav class="nav wrap" aria-label="Main navigation">
@@ -97,8 +98,33 @@ def footer(prefix=''):
       <a href="{prefix}resume.html">Resume</a><a href="{prefix}terminal.html">Engineer mode</a></div>
       <a class="to-top" href="#top" aria-label="Back to top">{icon('up')}</a>
     </div>
+    <small class="rights">{e(NOTICE)} <a href="{prefix}licensing.html">Copyright &amp; Licensing</a></small>
   </div>
 </footer></body></html>'''
+
+
+def licensing_page():
+    page = head('Copyright & Licensing — Virag Tripathi',
+                'How to use the portfolio, AI Fieldbook and Pip’s AI Lab, and how to request permission for other uses.',
+                'licensing.html') + nav()
+    page += f'''
+<main id="main" class="wrap licensing">
+  <a class="text-link" href="index.html">← Portfolio</a>
+  <h1>Copyright &amp; <em>Licensing</em></h1>
+  <div class="license-meta">
+    <p>{e(NOTICE)}</p>
+    <a class="text-link" href="LICENSE" download="Virag-Tripathi-LICENSE.txt">Download license {icon('down')}</a>
+  </div>'''
+    # Each section of the plain-text license has a heading and a wrapped paragraph.
+    for block in LICENSE_SECTIONS:
+        heading, body = block.split('\n', 1)
+        paragraph = e(' '.join(body.splitlines()))
+        email = 'virag.tripathi@gmail.com'
+        paragraph = paragraph.replace(email, f'<a href="mailto:{email}">{email}</a>')
+        paragraph = paragraph.replace('GitHub Terms of Service',
+            '<a href="https://docs.github.com/en/site-policy/github-terms/github-terms-of-service">GitHub Terms of Service</a>')
+        page += f'\n  <section><h2>{e(heading)}</h2><p>{paragraph}</p></section>'
+    return page + '\n</main>' + footer() + '\n'
 
 
 def art(slug, prefix=''):
@@ -128,7 +154,7 @@ CASES = [
 
 INTRO = ('I build AI tools and data integrations with customers and partners, '
          'from the first architecture sketch to the code that ships.')
-home = head('Virag Tripathi — From customer challenge to production.', INTRO) + nav()
+home = head('Virag Tripathi — From customer challenge to production.', INTRO) + nav(homepage=True)
 home += f'''
 <main id="main">
 <section class="hero wrap">
@@ -308,6 +334,7 @@ for n, kind, title, source in features:
       <small>{e(source)}</small>{icon('more')}</a>'''
 home += '</div></section></main>' + footer()
 (ROOT/'index.html').write_text(home + '\n')
+(ROOT/'licensing.html').write_text(licensing_page(), encoding='utf-8')
 
 for i, c in enumerate(CASES):
     slug = c['slug']
@@ -343,4 +370,4 @@ for i, c in enumerate(CASES):
   </div>
 </main>''' + footer('../')
     (ROOT/'work'/f'{slug}.html').write_text(page + '\n')
-print('Built homepage and three case studies.')
+print('Built homepage, three case studies and licensing page.')

@@ -6,6 +6,8 @@ import textwrap
 
 AI = Path(__file__).resolve().parents[1] / "ai"
 SITE = "https://viragtripathi.github.io/ai/"
+NOTICE = (AI.parent / "LICENSE").read_text(encoding="utf-8").splitlines()[0]
+LICENSE_URL = "https://viragtripathi.github.io/licensing.html"
 
 
 def read_labs(file="labs", variable="labs"):
@@ -37,6 +39,8 @@ def notebook(labs):
 
 # AI Engineering Fieldbook
 **{len(labs)} Python labs · Virag Tripathi** · [Interactive guide]({SITE})
+
+{NOTICE} [Copyright & Licensing]({LICENSE_URL})
 
 Start anywhere with a Python 3.10+ kernel. Every exercise uses synthetic data
 and the standard library, including SQLite. You can work offline without a GPU or API key.
@@ -123,7 +127,7 @@ if __name__ == "__main__":
 
 
 def python_script(labs):
-    parts = ['''"""AI Engineering Fieldbook · Virag Tripathi
+    parts = [f'''"""AI Engineering Fieldbook · Virag Tripathi
 
 Use Python 3.10+ with SQLite. Each lab uses synthetic data and runs offline.
 Run all labs      python3 ai-labs.py
@@ -132,6 +136,9 @@ Run one lab       python3 ai-labs.py pizza-prices
 Check originals   python3 ai-labs.py --check
 
 Edit one input in a lab function below and rerun it to test a prediction.
+
+{NOTICE}
+{LICENSE_URL}
 """
 import argparse
 from contextlib import redirect_stdout
@@ -155,7 +162,7 @@ import io
 
 
 def essentials(topics):
-    parts = ['''"""Python essentials · Virag Tripathi
+    parts = [f'''"""Python essentials · Virag Tripathi
 
 Run all the examples with Python 3.10 or newer.
     python3 python-essentials.py
@@ -164,6 +171,9 @@ Run one example by its ID or check that the originals still match.
     python3 python-essentials.py values
     python3 python-essentials.py --list
     python3 python-essentials.py --check
+
+{NOTICE}
+{LICENSE_URL}
 """
 import argparse
 from contextlib import redirect_stdout
