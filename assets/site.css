@@ -105,7 +105,7 @@ main,.footer {overflow:clip}
 .sky::before {background:radial-gradient(ellipse,#8b2d0533 10%,#85310012 47%,transparent 70%)}
 .sky::after {background:radial-gradient(#ffdcb78c .65px,transparent 1px) 0 0/79px 91px,radial-gradient(#ffdda06b .65px,transparent 1px) 15px 12px/53px 51px;mask-image:radial-gradient(ellipse,#000 20%,transparent 68%)}
 .sun,.sun>*,.orbits,.orbits i {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.sun {mix-blend-mode:screen}
+.sun {mix-blend-mode:screen;mask-image:radial-gradient(closest-side,#000 76%,transparent 99%)}
 .sun canvas {mix-blend-mode:screen}
 .orbits {inset:5%;width:90%;height:90%;border-radius:50%;border:1px solid #ffaa431f}
 .orbits i {border-radius:50%;border:1px dashed #ffd18a2b}
@@ -334,7 +334,7 @@ code {font:normal .88em var(--mono);color:#ffc581;padding:2px 4px;background:#ff
   .play-link {font-size:13px;gap:7px;padding:8px 14px;min-height:40px}
   .play-link .icon {width:18px}
   .hero,.demo-grid,.about,.case-hero,.case-meta,.story {grid-template-columns:minmax(0,1fr);gap:32px}
-  .hero {padding-top:38px;padding-bottom:38px;gap:12px}
+  .hero {padding-top:38px;padding-bottom:38px;gap:34px}
   .hero h1 {font-size:clamp(38px,11.65vw,75px);line-height:1.04}
   .hero h1 em {font-size:1.2em}
   .hero .intro {font-size:17px;max-width:47ch;margin-top:15px}
@@ -416,7 +416,6 @@ code {font:normal .88em var(--mono);color:#ffc581;padding:2px 4px;background:#ff
   .actions .button {padding-inline:10px}
 }
 @media(prefers-reduced-motion:no-preference) {
-  @view-transition {navigation:auto}
   .site-header {view-transition-name:header}
   .art.debezium {view-transition-name:debezium}
   .art.ibm {view-transition-name:ibm}

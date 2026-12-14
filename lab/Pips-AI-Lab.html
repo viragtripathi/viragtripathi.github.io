@@ -715,8 +715,12 @@ html[data-theme="light"] .lr-run[aria-disabled=true] { background: #ebe2da; colo
 }
 @media(max-width:640px){button[data-theme-toggle]{height:35px;width:35px}}
 @media(prefers-reduced-motion:no-preference){
+  /* Both pages need to opt in when moving between the portfolio and the labs. */
+  @view-transition{navigation:auto;types:page}
   ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
   ::view-transition-new(root){animation:reveal-palette .57s cubic-bezier(.19,.72,.24,1) both}
+  :root:active-view-transition-type(page)::view-transition-new(root){animation:page-enter .32s ease-out both}
+  @keyframes page-enter{from{opacity:0;transform:translateY(6px)}}
   @keyframes reveal-palette{
     from{clip-path:circle(0 at var(--theme-x,90%) var(--theme-y,5%))}
     to{clip-path:circle(146vmax at var(--theme-x,90%) var(--theme-y,5%))}
