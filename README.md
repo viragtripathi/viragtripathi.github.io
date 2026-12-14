@@ -93,3 +93,18 @@ NODE_PATH="$PWD/.venv/lab-tests/node_modules" node scripts/check_lab.cjs --offli
 ```
 
 Artwork regeneration is optional. The standard site build uses the checked-in images. For a new sun or game share image, use Node 22+ with `@napi-rs/canvas@0.1.100` and `sharp@0.35.5` available to Node. Run `node scripts/build_sun.cjs` before `python3 scripts/build_social.py`, and run `node scripts/build_lab_card.cjs` after changing Pip’s appearance.
+
+## Family journal
+
+Posts live at `/journal/<slug>/`. To publish another post, create a folder with an
+`index.html` and cover image. Add a record to `content/journal.json` using the
+author’s public byline and the month or day of publication. The index sorts by date.
+The demo, code download and note are optional. Add new public files to
+`scripts/export_public.py`, then run `python3 scripts/build_site.py` and
+`python3 scripts/check_site.py`.
+
+The Morphics reader uses manuscript line numbers for chapter and proof navigation.
+After editing, run `node scripts/check_morphics.cjs` with Python 3.10 or later.
+It compares the Python download with the appendix, runs the finite checks and
+validates the displayed results and the memory sliders. To regenerate the cover
+from the article’s renderer, use `node scripts/build_morphics_cover.cjs` with Node 22 or later.

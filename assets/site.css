@@ -287,6 +287,11 @@ code {font:normal .88em var(--mono);color:#ffc581;padding:2px 4px;background:#ff
   .about {gap:5%}
   .career li {grid-template-columns:102px 1fr}
 }
+@media(min-width:951px) and (max-width:1160px){
+  .nav {gap:15px}
+  .nav-links {gap:14px;font-size:13px;white-space:nowrap}
+  .nav .play-link {padding-inline:12px}
+}
 @media(max-width:950px) {
   .nav {height:auto;min-height:70px;gap:12px;flex-wrap:wrap}
   .brand {font-size:18px;gap:10px}

@@ -5,6 +5,8 @@ import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_FILES = (
+    'journal/index.html', 'assets/journal.css',
+    'journal/morphics/index.html', 'journal/morphics/knot.png', 'journal/morphics/morphics_followup_checks.py',
     'index.html', 'resume.html', 'terminal.html',
     'assets/theme.js', 'assets/theme.css', 'assets/orbit.js', 'assets/orbit.css', 'assets/worlds.js',
     'lab/index.html', 'lab/Pips-AI-Lab.html', 'assets/pip.js', 'assets/lab.js', 'assets/lab.css',
