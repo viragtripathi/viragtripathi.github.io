@@ -28,8 +28,9 @@ for (const file of ['chapters','foundations','models','retrieval','agents','infe
 }
 const clips = {};
 for (const t of context.window.fieldbookChapters) {
+  // Kokoro reads AI as "ay eye". Spacing the letters makes A an unstressed article.
   clips['intro-'+t.id] = (t.title + '. ' + t.desc).replaceAll('&','and')
-    .replaceAll('LLMs','L L Ms').replaceAll('RAG','rag').replaceAll('GPU','G P U').replaceAll('AI','A I');
+    .replaceAll('RAG','rag').replaceAll('GPU','G P U');
 }
 for (const l of context.window.lessons) {
   const parts = [l.title,l.question,l.lead,...(l.wordSwap||[]),l.example,...l.steps.flat(),l.bridge,l.pitfall];
@@ -39,10 +40,12 @@ for (const x of context.window.interviews) {
   clips['prompt-'+x.id] = x.prompt;
   clips['followup-'+x.id] = x.followup;
 }
-const story = 'ai/chatbot-scenes.js';
-vm.runInContext(fs.readFileSync(story, 'utf8'), context, {filename:story});
-for (const s of context.window.chatbotScenes) {
+for (const story of ['ai/chatbot-scenes.js','ai/activation-scenes.js']) {
+  vm.runInContext(fs.readFileSync(story, 'utf8'), context, {filename:story});
+}
+for (const s of [...context.window.chatbotScenes, ...context.window.activationScenes]) {
   clips['story-'+s.key] = s.text.replaceAll('ChatGPT','Chat G P T')
+    .replaceAll('ReLU', 'ree loo')
     .replaceAll('an ID','an I D').replaceAll('That ID','That I D');
 }
 process.stdout.write(JSON.stringify(clips));

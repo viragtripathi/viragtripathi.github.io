@@ -327,6 +327,16 @@ console.log('PASS: malformed progress recovery and in-session progress with bloc
   one('#q').value='chatgpt';
   one('#q').oninput();
   assert.ok(one('#hits a[href="#chatbot"]'));
+  one('#q').value='activation functions';
+  one('#q').oninput();
+  assert.ok(one('#hits a[href="#activations"]'));
+  go('#lesson/neural-networks');
+  assert.ok(one('article a[href="#activations"]'));
+  go('#activations');
+  assert.equal(one('h1').textContent,'Why neurons need a bend');
+  assert.ok(one('#pond-range'));
+  go('#home');
+  assert.ok(one('.guide-link[href="#activations"]'));
   go('#chatbot');
   one('#story-play').click();
   assert.equal(clips.at(-1).src,'audio/story-numbers.mp3');

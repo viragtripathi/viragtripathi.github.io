@@ -70,7 +70,7 @@ const ctx = vm.createContext({
 ctx.window=ctx;
 for (const tag of all('script[src]')) {
   const file=tag.getAttribute('src');
-  if (['../assets/music.js','voice.js','chatbot-scenes.js','chatbot.js'].includes(file))
+  if (['../assets/music.js','voice.js','visual-guide.js','chatbot-scenes.js','chatbot.js','activation-scenes.js','activations.js'].includes(file))
     vm.runInContext(read(file),ctx,{filename:file});
 }
 const mount = () => ctx.mountChatbot(one('main'),()=>'');
@@ -257,6 +257,13 @@ const lateEnd=player.onended;
 cleanup();
 lateEnd();
 assert.ok(!playing() && !ducked && player.paused && !timers.size);
+// Definitions and failed clips go through the same English browser voice.
+ctx.fieldVoice.play({text:'AI and GenAI. OpenAI’s AI-powered tools can TRAIN.'});
+assert.equal(spoken.at(-1).text,'A-I and Gen A-I.');
+spoken.at(-1).onend();
+assert.equal(spoken.at(-1).text,'Open A-I’s A-I-powered tools can TRAIN.');
+spoken.at(-1).onend();
+assert.ok(!ducked);
 delete ctx.Audio;
 delete ctx.SpeechSynthesisUtterance;
 const dispose=mount();
@@ -269,3 +276,83 @@ assert.equal(timers.size,2); // Both the example and the scene transition.
 dispose();
 assert.equal(timers.size,0);
 console.log('PASS: chatbot scenes, exercises, transcript, motion, narration, music, captions and cleanup');
+
+// Use the same player on the pond. Move the actual controls and check the
+// resulting boundaries, the training objective and the narrated walkthrough.
+ctx.Audio=Audio;
+const stopPond=ctx.mountActivations(one('main'),()=>'');
+const step=i=>all('.scene-list button')[i].click();
+const description=()=>one('.pond-plot').getAttribute('aria-label');
+function setRange(value) {
+  const slider=one('#pond-range');
+  slider.value=String(value);
+  slider.dispatchEvent(new dom.Event('input',{bubbles:true}));
+  assert.equal(one('#pond-range'),slider);
+}
+assert.equal(all('.scene-list button').length,5);
+assert.match(description(),/Straight boundary/);
+for(let i=-15;i<=15;i++) {
+  setRange(i/20);
+  assert.doesNotMatch(description(),/32 \/ 32 correct/);
+}
+step(1);
+setRange(2);
+assert.equal(text('.pond-calc'),'0.64x + 0.48y + 0.08');
+setRange(6);
+assert.match(description(),/Straight boundary/);
+step(2);
+for(const x of [-2,0,1.25]){
+  setRange(x);
+  assert.ok(description().endsWith('= '+Math.max(0,x)));
+}
+step(3);
+assert.match(description(),/4-sided shoreline/);
+assert.doesNotMatch(description(),/32 \/ 32 correct/);
+act('units=8');
+assert.match(description(),/8-sided shoreline. 32 \/ 32 correct/);
+act('height');
+assert.match(description(),/Height view/);
+act('toggle');
+assert.equal(pressed('[data-act="toggle"]'),'false');
+assert.match(description(),/16 \/ 32 correct/);
+assert.match(text('.pond-calc'),/distances are zero/);
+act('toggle');
+assert.match(description(),/32 \/ 32 correct/);
+step(4);
+const loss=()=>Number(text('.pond-calc').split(' ').at(-1));
+assert.equal(loss(),.809);
+for(let i=0;i<7;i++){
+  const before=loss();
+  act('train');
+  assert.ok(loss()<before);
+}
+assert.match(description(),/32 \/ 32 correct/);
+act('reset');
+assert.equal(loss(),.809);
+assert.match(description(),/16 \/ 32 correct/);
+step(0);
+play();
+tick(2000);
+setRange(.4);
+assert.ok(!playing() && player.paused);
+play();
+tick(3000);
+assert.equal(one('#pond-range').value,'0.4','Resuming should keep manual changes');
+ctx.activationScenes.forEach((s,i)=>{
+  assert.equal(text('.scene-copy p'),s.text);
+  assert.equal(all('.film-sources:last-child p')[i].textContent,s.text);
+  assert.equal(player.url,'audio/story-'+s.key+'.mp3');
+  tick(10500);
+  if(i===3)assert.match(description(),/8-sided shoreline. 32 \/ 32 correct/);
+  if(i===4)assert.match(description(),/32 \/ 32 correct/);
+  player.onended();
+});
+assert.equal(text('#story-play'),'Replay');
+document.body.classList.add('still');
+play();
+assert.ok(!timers.size);
+setRange(.25);
+assert.ok(player.paused && !playing());
+stopPond();
+assert.ok(!ducked && !timers.size);
+console.log('PASS: activation guide boundaries, slopes, gradient steps, reset, narration and reduced motion');

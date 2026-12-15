@@ -43,6 +43,14 @@
         [
           "https://docs.langchain.com/oss/python/integrations/providers/cockroachdb",
           "langchain docs"
+        ],
+        [
+          "https://cockroachdb.github.io/langchain-cockroachdb/guides/langsmith/",
+          "LangSmith tracing"
+        ],
+        [
+          "https://cockroachdb.github.io/langchain-cockroachdb/guides/langfuse/",
+          "Langfuse tracing"
         ]
       ]
     },
@@ -114,6 +122,19 @@
       ]
     },
     {
+      "k": "iidr",
+      "links": [
+        [
+          "https://www.ibm.com/docs/en/idr/11.4.0?topic=requirements-supported-source-targets",
+          "IBM support matrix"
+        ],
+        [
+          "work/ibm.html#replication",
+          "my work with IBM"
+        ]
+      ]
+    },
+    {
       "k": "airflow-cockroachdb",
       "links": [
         [
@@ -153,6 +174,10 @@
         [
           "https://github.com/viragtripathi/cockroachdb-watsonx-data-pipeline",
           "watsonx.data pipeline"
+        ],
+        [
+          "https://www.ibm.com/docs/en/idr/11.4.0?topic=requirements-supported-source-targets",
+          "IBM replication support"
         ]
       ]
     },
@@ -292,6 +317,11 @@
       "https://cockroachdb-ai.devpost.com/",
       "Judge, CockroachDB × AWS Hackathon: Build with Agentic Memory (2026)",
       "Devpost"
+    ],
+    [
+      "https://www.youtube.com/watch?v=yk2hDVExIvY",
+      "Thousands of Databases, $250 a Month: An Agentic Database Estate on AWS",
+      "AWS re:Invent 2026 · ARC338 · With David Joy"
     ]
   ]
 }

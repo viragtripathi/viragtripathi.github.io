@@ -1,7 +1,7 @@
 {
   "name": "Virag Tripathi",
   "title": "Principal, AI Ecosystems Engineer",
-  "summary": "Customer-facing technical leader spanning sales engineering, field engineering, and applied AI. Takes customer and partner problems from discovery through proofs of concept to production, combining solution architecture with hands-on development. Previously a Principal Field Engineer at Redis and Principal Solutions Architect at Cockroach Labs.",
+  "summary": "Customer-facing technical leader in sales engineering, field engineering, and applied AI. Designs and builds solutions with customers and partners from discovery through proofs of concept to production. Former Principal Field Engineer at Redis and Principal Solutions Architect at Cockroach Labs.",
   "pages": [
     [
       {
@@ -12,11 +12,11 @@
             "company": "Cockroach Labs",
             "dates": "Jan 2026 – present",
             "bullets": [
-              "Turned developer needs and customer feedback into CockroachDB plugins for Claude Code, Cursor, Copilot, and Codex. Delivered the ChatGPT marketplace launch and worked with Cloud engineering on required MCP capabilities.",
-              "Built CockroachDB’s Debezium source connector and JDBC sink support. The connector was adopted upstream and graduated from incubating; source and sink were published on Confluent Hub.",
-              "Designed, wrote, and maintain langchain-cockroachdb: vector and hybrid search, chat history, LangGraph checkpoints, and long-term memory. Authored the CockroachDB provider documentation.",
-              "Wrote the CockroachDB integration for Google’s MCP Toolbox for Databases and collaborated with Google to merge it upstream.",
-              "Built the native CockroachDB connector for PeerDB to stream changes into ClickHouse. Validated a full CDC mirror on a five-node cluster with node failures; counts and checksums matched.",
+              "Turned customer feedback into CockroachDB plugins for Claude Code, Cursor, Copilot, and Codex. Delivered the ChatGPT marketplace launch and worked with Cloud engineering on the required MCP capabilities.",
+              "Designed, built, and now maintain langchain-cockroachdb for vector and hybrid search, chat history, LangGraph checkpoints, and long-term memory. Wrote the provider guide and validated LangSmith and Langfuse traces for retrieval, model calls, costs, and user feedback across chat turns.",
+              "Wrote the CockroachDB integration for Google’s MCP Toolbox for Databases and helped merge it upstream.",
+              "Built CockroachDB’s Debezium source connector and JDBC sink support. The source connector graduated from incubation upstream. Both connectors shipped on Confluent Hub.",
+              "Built the native CockroachDB connector for PeerDB to stream changes into ClickHouse. Verified that row counts and checksums matched after node failures during a full CDC mirror on a five-node cluster.",
               "Shipped CockroachDB certification on IBM Power Systems and IBM Cloud. Contributed core platform fixes, including the ppc64le page-size fix released in v26.3."
             ]
           },
@@ -25,7 +25,8 @@
             "company": "Cockroach Labs",
             "dates": "Feb 2024 – Dec 2025",
             "bullets": [
-              "Led technical engagements across core banking, CDC, and AI partnerships, working through proofs of concept and database blockers with partner engineers. Built a CockroachDB-to-watsonx.data and Apache Iceberg pipeline.",
+              "Led proofs of concept for core banking, CDC, and AI with customers and partners. Built a pipeline from CockroachDB to IBM watsonx.data and Apache Iceberg.",
+              "Helped IBM add CockroachDB as a supported target in IBM InfoSphere Data Replication (IIDR), enabling change data capture (CDC) from Db2 and IMS.",
               "Led technical enablement for IBM LinuxONE and Power, from initial validation through platform support, providing groundwork for the IBM OEM agreement announced in October 2025.",
               "Originated the enriched changefeed envelope request in 2024 and worked with product on its delivery in v25.2, enabling third-party CDC integrations using Debezium-format changefeeds.",
               "Built Banko AI, a multi-agent banking assistant running RAG and memory on CockroachDB, packaged for PyPI and Docker. Presented the resilient agentic AI work at AWS re:Invent 2025."
@@ -99,7 +100,7 @@
           ],
           [
             "AI & agents",
-            "MCP, LangChain, LangGraph, RAG, vector search, agent memory"
+            "MCP, LangChain, LangGraph, LangSmith, Langfuse, RAG, vector search, agent memory"
           ],
           [
             "Data systems",
@@ -113,9 +114,14 @@
       },
       {
         "heading": "Writing, speaking & recognition",
+        "recording": {
+          "title": "Thousands of Databases, $250 a Month: An Agentic Database Estate on AWS",
+          "url": "https://www.youtube.com/watch?v=yk2hDVExIvY",
+          "credit": "AWS re:Invent 2026 (ARC338) with David Joy"
+        },
         "paragraphs": [
-          "Judge, CockroachDB × AWS Hackathon: Build with Agentic Memory (2026). Speaker at AWS re:Invent 2025, IBM Think, and IBM TechXchange. Co-authored the CockroachDB plugin launch article; published integration articles with Google’s MCP Toolbox team and the IBM Community.",
-          "IBM Champion · Cockroach Labs President’s Club (2026) · Redis CEO Award (2020) · Redis President’s Club (2018, 2020, 2023)."
+          "Spoke at AWS re:Invent 2025, IBM Think, and IBM TechXchange. Judged Build with Agentic Memory, the 2026 CockroachDB × AWS Hackathon. Co-authored the CockroachDB plugin launch article and published integration articles with Google’s MCP Toolbox team and the IBM Community.",
+          "IBM Champion · Cockroach Labs President’s Club 2026 · Redis CEO Award 2020 · Redis President’s Club 2018, 2020, 2023"
         ]
       },
       {

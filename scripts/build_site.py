@@ -132,6 +132,13 @@ def art(slug, prefix=''):
             f'width="800" height="450" alt=""></div>')
 
 
+def project_links(key):
+    return next(item['links'] for item in DATA['SHIP'] if item['k']==key)
+
+
+tracing_guides = ' or '.join(f'<a class="text-link" href="{e(url)}">{e(label)}</a>'
+                            for url,label in project_links('langchain-cockroachdb') if label.endswith(' tracing'))
+
 CASES = [
  dict(slug='debezium',number='01',category='Data integration',title='A database connector.<br>An upstream contribution.',plain='Bringing CockroachDB into Debezium',intro='I built the CockroachDB source connector and JDBC sink support, giving data teams a familiar way to move changes into and out of CockroachDB.',result='Adopted upstream. Source and sink published on Confluent Hub.',role='Connector author · upstream contributor',stack='Java · Kafka Connect · changefeeds',outcome='Official Debezium connector',sections=[
  ('problem','The missing connection','''<p>CockroachDB had changefeeds. Data teams also had an existing ecosystem of Kafka Connect and Debezium tooling. Connecting those two worlds meant making CockroachDB changes work within the interfaces teams already operated.</p>'''),
@@ -144,11 +151,13 @@ CASES = [
  ('problem','Keep the work in the developer workflow','''<p>Schema exploration, query tuning, and database operations usually require moving between an editor, documentation, and a database console. AI coding assistants offer a place to bring those workflows together, provided they have the right tools and database-specific guidance.</p>'''),
  ('built','What I built','''<p>I designed and built CockroachDB plugins for Claude Code, Cursor, GitHub Copilot, and OpenAI Codex. They combine integrations with a shared CockroachDB skills library. I authored the application development and local cluster skills and hardened the library for marketplace security review.</p><p>I worked with the Cloud engineering team on MCP capabilities needed for the plugin launch. The hosted CockroachDB Cloud MCP service is team-built; my work connects that service and its capabilities to developer workflows.</p><p>The ChatGPT plugin was approved in October 2026. David Joy and I co-authored the launch article, with Cloud engineering and OpenAI collaborators helping bring the integration through to release.</p>'''),
  ('engineering','Beyond a prompt and a connection','''<p>The integration has to behave correctly after installation: packaged resources must resolve, local stdio servers must start with the right configuration, and hosted tools must authenticate through OAuth. It also needs clear tool behavior and guidance suited to CockroachDB.</p><p>Alongside the plugins, I wrote the CockroachDB integration for Google's MCP Toolbox for Databases and worked with Google to get it merged. I also designed and maintain <code>langchain-cockroachdb</code>, covering vector and hybrid search, chat history, LangGraph checkpoints, and long-term memory.</p>'''),
+ ('tracing','What did the agent retrieve?',f'''<p>When an answer goes wrong, I want to see what the database returned and what the model did with it. I validated tracing in LangSmith and Langfuse for applications using <code>langchain-cockroachdb</code>. I traced retrieval and model calls across multiple turns, checked token costs, and linked each user rating to the answer it covered.</p><p>Try the same conversation with {tracing_guides}.</p>'''),
  ('try-it','Try it yourself','''<p>Build a RAG chatbot, an agent that remembers across conversations, or a multi-tenant RAG application with my LangChain and CockroachDB starter kit.</p><p>The kit includes sample data, setup checks, and runnable tracks you can adapt. Run CockroachDB locally with Docker or use a Cloud cluster. An offline mode with stand-in models lets you explore the examples before adding a model provider API key.</p><p><a class="button" href="https://github.com/viragtripathi/langchain-cockroachdb-hackathon">Build your first AI app <span aria-hidden="true">↗</span></a></p>'''),
  ('result','See it in use','''<div class="outcome"><p>A developer can ask a plain-English question, inspect the schema, look at a query plan, and exercise a database workflow from their coding assistant.</p></div><p>The homepage includes a short recording of my Codex interaction with synthetic demo data: discovery, a bounded query, EXPLAIN, and a scratch write with UUID primary keys.</p><p><a href="../index.html#demo">Watch the Codex walkthrough →</a></p>''')],source='ai-coding-plugins'),
  dict(slug='ibm',number='03',category='Platform & partner engineering',title='From platform validation<br>to an IBM partnership.',plain='Taking CockroachDB onto IBM platforms',intro='I led the technical work to bring CockroachDB onto IBM LinuxONE and Power, connecting platform engineering with a partnership that reached customers.',result='Technical groundwork supporting IBM’s 2025 OEM agreement.',role='Technical lead · partner engineering',stack='s390x · ppc64le · distributed SQL',outcome='Platform support and certification',sections=[
  ('problem','Make the platform work first','''<p>My role connected partner conversations, technical validation, and engineering delivery. A platform partnership needs working software underneath it. For CockroachDB and IBM, that meant validating distributed SQL on IBM architectures and addressing the compatibility issues that surfaced along the way.</p>'''),
  ('built','What I led and built','''<p>I spearheaded the work from the first LinuxONE validation through official platform support and the IBM Power port. That engineering became part of the technical groundwork behind the OEM agreement IBM announced in October 2025.</p><p>I subsequently shipped the CockroachDB certification on IBM Power Systems and IBM Cloud, announced in May 2026. My contribution was the platform and technical enablement work within the broader IBM and Cockroach Labs partnership.</p>'''),
+ ('replication','From Db2 and IMS to CockroachDB','''<p>I helped IBM add CockroachDB as a supported target in IBM InfoSphere Data Replication (IIDR). A bank can keep its system of record on the mainframe while a new application reads a replica in CockroachDB.</p><p>After the initial load, IIDR uses change data capture (CDC) to send inserts, updates, and deletes from Db2 and IMS to CockroachDB. The bank can keep the replica up to date without repeatedly copying entire tables.</p>'''),
  ('engineering','Where the interesting bugs live','''<p>Work across <code>s390x</code> and <code>ppc64le</code> exposed issues that a conventional deployment would not. I landed the ppc64le page-size fix in CockroachDB core, which shipped in v26.3.</p><p>Validating a cluster spanning IBM Z and x86 also surfaced a cross-architecture endianness problem in the vectorized engine. I filed it upstream with a workaround.</p><p>On the data side, I built an open-source pipeline connecting CockroachDB with IBM watsonx.data and Apache Iceberg, and presented that work at IBM's Tech Acceleration Workshop.</p>'''),
  ('result','Engineering that reached the field','''<div class="outcome"><p>The work progressed from platform validation to official support, certification, and customer business through IBM.</p></div><p>I presented CockroachDB on IBM platforms at IBM Think and IBM TechXchange and wrote about LinuxONE for the IBM Community. IBM also recognized me as an IBM Champion.</p>''')],source='ibm-platforms')]
 
@@ -254,10 +263,11 @@ home += f'''
   <p id="archive-status" class="screen-reader" role="status"></p><div class="archive-grid">'''
 
 archive=[
-('langchain-cockroachdb','AI','LangChain + LangGraph','Vector and hybrid search, chat history, checkpoints, and long-term agent memory. I designed, wrote, and maintain the integration, with a starter kit to help developers build their first app.'),
+('langchain-cockroachdb','AI','LangChain + LangGraph','I built and maintain the CockroachDB integration for vector and hybrid search, chat history, checkpoints, and agent memory. I validated tracing with LangSmith and Langfuse.'),
 ('mcp-toolbox','AI','Google MCP Toolbox','I wrote the CockroachDB integration and worked with Google to merge it upstream.'),
 ('banko-ai','AI','Banko AI','A multi-agent banking assistant with RAG and memory on CockroachDB. Packaged for PyPI and Docker.'),
 ('peerdb-clickhouse','Data','CockroachDB → ClickHouse','A native PeerDB connector for CDC into ClickHouse. Validated with node failures during a full mirror.'),
+('iidr','Data','IBM InfoSphere Data Replication','I helped enable CockroachDB as an IBM-supported target for change data capture from Db2 and IMS.'),
 ('airflow-cockroachdb','Data','Apache Airflow compatibility','A compatibility patch I maintain for running standard Airflow on CockroachDB, including scheduler retry handling.'),
 ('chaos-demo','AI','Resilient agents, under pressure','A multi-region experiment with LangGraph agents and a simulated region outage. Explore the demo and its source.'),
 ('vectordbbench','Data','VectorDBBench','I added CockroachDB support to the open-source vector database benchmark.'),
@@ -265,8 +275,7 @@ archive=[
 ('redis-connect','Data','Redis Connect + Docker Extension','Built a CDC platform used by Fortune 100 customers and a Docker extension for local Redis Enterprise development.'),
 ('upstream','Tools','Upstream, beyond integrations','Core platform fixes, SQLAlchemy dialect work, documentation, and database bugs found through integration testing.')]
 for key,cat,title,desc in archive:
-    item=next(x for x in DATA['SHIP'] if x['k']==key)
-    links=' · '.join(f'<a href="{e(u)}">{e(label)} ↗</a>' for u,label in item['links'][:3 if key == 'langchain-cockroachdb' else 2])
+    links=' · '.join(f'<a href="{e(u)}">{e(label)} ↗</a>' for u,label in project_links(key)[:3 if key == 'langchain-cockroachdb' else 2])
     home += f'<article class="archive-item" data-category="{cat}"><span class="tag">{cat}</span><h3>{e(title)}</h3><p>{e(desc)}</p><div>{links}</div></article>'
 home += f'''
   </div>
@@ -279,7 +288,7 @@ home += f'''
       <p>At Redis, I reached 160% of my ARR goal in 2020 and brought in the most new logos in the Americas. At Cockroach Labs, I’ve led technical work across IBM, core banking, change data capture and AI partnerships.</p>
       <div class="actions">
         <a class="text-link" href="resume.html">Read my resume {icon('more')}</a>
-        <a class="text-link" href="assets/virag-tripathi-resume.pdf?v=judging-2026" download>Download PDF {icon('down')}</a>
+        <a class="text-link" href="assets/virag-tripathi-resume.pdf?v=reinvent-2026" download>Download PDF {icon('down')}</a>
       </div>
     </div>
     <div>
@@ -319,6 +328,7 @@ home += f'''
   <div class="writing-list">'''
 
 features = [
+    (10, 'Talk', *DATA['WRITING'][10][1:]),
     (0, 'Article', 'CockroachDB inside ChatGPT and Codex', 'Cockroach Labs · With David Joy'),
     (1, 'Article', 'Cross-cloud agents with Google MCP Toolbox', 'MCP Toolbox · With the Google team'),
     (2, 'Article', 'Distributed SQL on IBM LinuxONE', 'IBM Community'),
@@ -359,8 +369,7 @@ for i, c in enumerate(CASES):
     page += '\n    </aside><div class="prose">'
     for key, title, body in c['sections']:
         page += f'\n      <section id="{key}"><h2>{e(title)}</h2>{body}</section>'
-    item = next(x for x in DATA['SHIP'] if x['k']==c['source'])
-    links = ''.join(f'<a href="{e(url)}">{e(label)} {icon("more")}</a>' for url, label in item['links'])
+    links = ''.join(f'<a href="{e(url)}">{e(label)} {icon("more")}</a>' for url, label in project_links(c['source']))
     page += f'''
       <h2>Explore the work</h2><div class="resources">{links}</div>
       <a href="{following['slug']}.html" class="next-story">

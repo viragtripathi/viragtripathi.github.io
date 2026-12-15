@@ -78,9 +78,13 @@ The [Python essentials guide](ai/index.html#python) shares the browser editor wi
 
 Serve the repository over HTTP for the browser Python worker. Open /ai/ and press Run code inside a lab to load Pyodide 0.27.7 from jsDelivr. No credentials are needed. Downloadable Python exercises use the standard library, including SQLite. Progress stays in local storage. Use **Review saved cards** to practice terms marked for later.
 
-### Visual guide and audio
+### Visual guides and audio
 
-[From numbers to ChatGPT](ai/index.html#chatbot) is an interactive nine-scene guide. Edit the captions and lesson links in `ai/chatbot-scenes.js` and the exercises in `ai/chatbot.js`. Each scene works at the reader’s pace. Play advances through the story with narration or timed captions.
+[From numbers to ChatGPT](ai/index.html#chatbot) is an interactive nine-scene guide. Edit the captions and lesson links in `ai/chatbot-scenes.js` and the exercises in `ai/chatbot.js`.
+
+[Why neurons need a bend](ai/index.html#activations) uses a pond and a surrounding trail to show how nonlinear activations change a decision boundary. Its five captions are in `ai/activation-scenes.js`. The plots and training steps in `ai/activations.js` use the same 32 synthetic points. Training keeps the hidden units fixed and updates the final weight and bias.
+
+Both guides use `ai/visual-guide.js` for narration, timed captions and playback controls. Each scene also works at the reader’s pace. Keep “AI” together in recording scripts so Kokoro pronounces the first letter correctly. Device speech uses a separate pronunciation rule in `ai/voice.js`.
 
 The Fieldbook and Pip’s AI Lab start quietly. The music button uses `assets/ambience.js` and `assets/music.js` to play soft tones locally. Music drops in volume during speech. The sound effects button controls the short cues independently. The online pages load individual synthetic MP3 recordings on demand. The Fieldbook can use browser speech for definitions and missing clips, which may involve an online service.
 
@@ -88,12 +92,12 @@ Normal builds use the recordings in `ai/audio/` and `lab/audio/`. To regenerate 
 
 ```sh
 python3 -m pip install kokoro-onnx==0.6.1 soundfile==0.14.0
-python3 scripts/build_narration.py --model-dir "$MODEL_DIR" story-weights lesson-attention
+python3 scripts/build_narration.py --model-dir "$MODEL_DIR" story-weights story-activation-hinge lesson-attention
 python3 scripts/build_lab_narration.py --model-dir "$MODEL_DIR"
 python3 scripts/build_lab.py
 ```
 
-Omit the clip names to render the full Fieldbook, including the six chapter introductions, lessons, prompts, follow-ups and story. Check the changed audio against its text before committing. Regenerate the portable game whenever the Lab recordings change.
+Omit the clip names to render the full Fieldbook, including the six chapter introductions, lessons, prompts, follow-ups and both visual guides. Check the changed audio against its text before committing. Regenerate the portable game whenever the Lab recordings change.
 
 ## Saffron portfolio and Pip’s AI Lab
 

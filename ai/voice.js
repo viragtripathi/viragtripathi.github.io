@@ -38,7 +38,10 @@
       if (!synth || !window.SpeechSynthesisUtterance) return finish(false);
       task.device = true;
       const voice = preferredVoice();
-      const phrases = text.split(/(?<=[.!?])\s+/);
+      // Hyphenate the letters for English voices that read a standalone A as "uh".
+      // Keep the visible transcript, sentence boundaries and words like "TRAIN" intact.
+      const phrases = text.replace(/\bReLU\b/g,'ree loo').replace(/\b(Open|Gen)?AI\b/g, (_, prefix) =>
+        prefix ? prefix + ' A-I' : 'A-I').split(/(?<=[.!?])\s+/);
       function next() {
         if (active !== task) return;
         if (!phrases.length) return finish(true);

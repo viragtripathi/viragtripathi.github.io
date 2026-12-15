@@ -1,9 +1,12 @@
 """Compare committed pages and downloads against a clean build in a temporary directory."""
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+
+import build_narration
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILDS = {
@@ -19,6 +22,10 @@ INPUTS = (
 
 def main():
     errors = []
+    # Check the text sent to Kokoro without loading the optional voice model.
+    for name, text in build_narration.course().items():
+        if name.startswith('intro-') and re.search(r'\b(A I|L L Ms)\b', build_narration.spoken(text)):
+            errors.append(f'{name}: keep AI and LLMs intact for natural pronunciation')
     with TemporaryDirectory(prefix='portfolio-build-') as directory:
         work = Path(directory)
         # Copy only inputs so an omitted output cannot pass by accident.

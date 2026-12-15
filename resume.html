@@ -23,8 +23,8 @@
 <div class="toolbar-actions">
 <button id="replay-intro" type="button" hidden>
 <span aria-hidden="true">↻</span> Replay intro</button>
-<a class="download-link" href="assets/virag-tripathi-resume.pdf?v=judging-2026" download>Download PDF ↓</a>
-<a class="pdf-link" id="open-pdf" href="assets/virag-tripathi-resume.pdf?v=judging-2026">Open PDF <span aria-hidden="true">↗</span>
+<a class="download-link" href="assets/virag-tripathi-resume.pdf?v=reinvent-2026" download>Download PDF ↓</a>
+<a class="pdf-link" id="open-pdf" href="assets/virag-tripathi-resume.pdf?v=reinvent-2026">Open PDF <span aria-hidden="true">↗</span>
 </a>
 </div>
 </nav>
@@ -137,7 +137,7 @@
 <span>IBM Champion <i>·</i> Redis CEO Award</span>
 </div>
 <div class="intro-actions">
-<a id="intro-download" href="assets/virag-tripathi-resume.pdf?v=judging-2026" download>Download PDF <span aria-hidden="true">↓</span>
+<a id="intro-download" href="assets/virag-tripathi-resume.pdf?v=reinvent-2026" download>Download PDF <span aria-hidden="true">↓</span>
 </a>
 <div>
 <button id="cancel-pdf" type="button" hidden>Cancel</button>
@@ -157,7 +157,7 @@
 <a href="https://viragtripathi.github.io">viragtripathi.github.io</a> · <a href="https://www.linkedin.com/in/virag">linkedin.com/in/virag</a> · <a href="https://github.com/viragtripathi">github.com/viragtripathi</a>
 </div>
 </header>
-<p class="summary">Customer-facing technical leader spanning sales engineering, field engineering, and applied AI. Takes customer and partner problems from discovery through proofs of concept to production, combining solution architecture with hands-on development. Previously a Principal Field Engineer at Redis and Principal Solutions Architect at Cockroach Labs.</p>
+<p class="summary">Customer-facing technical leader in sales engineering, field engineering, and applied AI. Designs and builds solutions with customers and partners from discovery through proofs of concept to production. Former Principal Field Engineer at Redis and Principal Solutions Architect at Cockroach Labs.</p>
 <section>
 <h2>Experience</h2>
 <div class="job">
@@ -167,11 +167,11 @@
 </div>
 <div class="company">Cockroach Labs</div>
 <ul>
-<li>Turned developer needs and customer feedback into CockroachDB plugins for Claude Code, Cursor, Copilot, and Codex. Delivered the ChatGPT marketplace launch and worked with Cloud engineering on required MCP capabilities.</li>
-<li>Built CockroachDB’s Debezium source connector and JDBC sink support. The connector was adopted upstream and graduated from incubating; source and sink were published on Confluent Hub.</li>
-<li>Designed, wrote, and maintain langchain-cockroachdb: vector and hybrid search, chat history, LangGraph checkpoints, and long-term memory. Authored the CockroachDB provider documentation.</li>
-<li>Wrote the CockroachDB integration for Google’s MCP Toolbox for Databases and collaborated with Google to merge it upstream.</li>
-<li>Built the native CockroachDB connector for PeerDB to stream changes into ClickHouse. Validated a full CDC mirror on a five-node cluster with node failures; counts and checksums matched.</li>
+<li>Turned customer feedback into CockroachDB plugins for Claude Code, Cursor, Copilot, and Codex. Delivered the ChatGPT marketplace launch and worked with Cloud engineering on the required MCP capabilities.</li>
+<li>Designed, built, and now maintain langchain-cockroachdb for vector and hybrid search, chat history, LangGraph checkpoints, and long-term memory. Wrote the provider guide and validated LangSmith and Langfuse traces for retrieval, model calls, costs, and user feedback across chat turns.</li>
+<li>Wrote the CockroachDB integration for Google’s MCP Toolbox for Databases and helped merge it upstream.</li>
+<li>Built CockroachDB’s Debezium source connector and JDBC sink support. The source connector graduated from incubation upstream. Both connectors shipped on Confluent Hub.</li>
+<li>Built the native CockroachDB connector for PeerDB to stream changes into ClickHouse. Verified that row counts and checksums matched after node failures during a full CDC mirror on a five-node cluster.</li>
 <li>Shipped CockroachDB certification on IBM Power Systems and IBM Cloud. Contributed core platform fixes, including the ppc64le page-size fix released in v26.3.</li>
 </ul>
 </div>
@@ -182,7 +182,8 @@
 </div>
 <div class="company">Cockroach Labs</div>
 <ul>
-<li>Led technical engagements across core banking, CDC, and AI partnerships, working through proofs of concept and database blockers with partner engineers. Built a CockroachDB-to-watsonx.data and Apache Iceberg pipeline.</li>
+<li>Led proofs of concept for core banking, CDC, and AI with customers and partners. Built a pipeline from CockroachDB to IBM watsonx.data and Apache Iceberg.</li>
+<li>Helped IBM add CockroachDB as a supported target in IBM InfoSphere Data Replication (IIDR), enabling change data capture (CDC) from Db2 and IMS.</li>
 <li>Led technical enablement for IBM LinuxONE and Power, from initial validation through platform support, providing groundwork for the IBM OEM agreement announced in October 2025.</li>
 <li>Originated the enriched changefeed envelope request in 2024 and worked with product on its delivery in v25.2, enabling third-party CDC integrations using Debezium-format changefeeds.</li>
 <li>Built Banko AI, a multi-agent banking assistant running RAG and memory on CockroachDB, packaged for PyPI and Docker. Presented the resilient agentic AI work at AWS re:Invent 2025.</li>
@@ -262,7 +263,7 @@
 </div>
 <div class="resume-row">
 <span>AI &amp; agents</span>
-<span>MCP, LangChain, LangGraph, RAG, vector search, agent memory</span>
+<span>MCP, LangChain, LangGraph, LangSmith, Langfuse, RAG, vector search, agent memory</span>
 </div>
 <div class="resume-row">
 <span>Data systems</span>
@@ -275,8 +276,10 @@
 </section>
 <section>
 <h2>Writing, speaking &amp; recognition</h2>
-<p>Judge, CockroachDB × AWS Hackathon: Build with Agentic Memory (2026). Speaker at AWS re:Invent 2025, IBM Think, and IBM TechXchange. Co-authored the CockroachDB plugin launch article; published integration articles with Google’s MCP Toolbox team and the IBM Community.</p>
-<p>IBM Champion · Cockroach Labs President’s Club (2026) · Redis CEO Award (2020) · Redis President’s Club (2018, 2020, 2023).</p>
+<p>
+<a href="https://www.youtube.com/watch?v=yk2hDVExIvY">Thousands of Databases, $250 a Month: An Agentic Database Estate on AWS</a> · AWS re:Invent 2026 (ARC338) with David Joy</p>
+<p>Spoke at AWS re:Invent 2025, IBM Think, and IBM TechXchange. Judged Build with Agentic Memory, the 2026 CockroachDB × AWS Hackathon. Co-authored the CockroachDB plugin launch article and published integration articles with Google’s MCP Toolbox team and the IBM Community.</p>
+<p>IBM Champion · Cockroach Labs President’s Club 2026 · Redis CEO Award 2020 · Redis President’s Club 2018, 2020, 2023</p>
 </section>
 <section>
 <h2>Education</h2>

@@ -175,7 +175,8 @@ function home(){
     <h1>AI Engineering<br><em>Fieldbook</em></h1>
     <p>Learn how AI works, from first principles to production. Explore live simulations, run Python labs, and practice real-world interviews.</p>
     <div class="inline">${btn('lesson/'+next.id,state.last?'Resume learning':'Start learning',true)}<button id="intro" class="btn">${icon('play',16,true)} Play intro</button></div>
-    <a class="guide-link" href="#chatbot">${icon('play',15,true)} From numbers to ChatGPT · 80 sec</a>
+    <div class="guide-links"><a class="guide-link" href="#chatbot">${icon('play',15,true)} From numbers to ChatGPT · 80 sec</a>
+    <a class="guide-link" href="#activations">${icon('play',15,true)} Why neurons need a bend · 53 sec</a></div>
   </div></div>
   <div class="field-sky">
     <canvas class="galaxy" aria-hidden="true"></canvas>
@@ -295,6 +296,7 @@ function reader(l,termId) {
      ${explain(l.example)}</div>
    <details><summary>Terms in this lesson (${l.terms.length})</summary><dl>${l.terms.map(([a,b],i)=>`<dt>${esc(a)}</dt><dd>${definitions.render(b,l,l.id+'-'+i)}</dd>`).join('')}</dl></details>
    ${l.steps.map(([h,p],j)=>`<h2>${esc(h)}</h2><p>${explain(p)}</p>${l.id===t.target&&j===1?'<div id="experiment"></div>':''}`).join('')}
+   ${l.id==='neural-networks'?btn('activations','Try the ReLU experiment',true,'play'):''}
    <div class="box"><span class="eyebrow">From enterprise engineering</span>${explain(l.bridge)}</div>
    <h2>What can go wrong?</h2><p>${explain(l.pitfall)}</p>
    ${lens?`<div class="callout"><span class="eyebrow">Another lens · Indian thought</span><h3>${lens[0]}</h3><p>${lens[1]}</p>${external(lens.slice(2))}</div>`:''}
@@ -665,6 +667,7 @@ for(const t of tracks){index('Chapter',t.title,t.desc,'chapter/'+t.id);index('Ex
 for(const l of lessons)index('Lesson',l.title,l.lead,'lesson/'+l.id,JSON.stringify([l,lenses[l.id]]));
 for(const t of terms)index('Glossary',t.name,t.meaning,termPath(t),t.l.title);
 index('Visual guide','From numbers to ChatGPT','Watch how a neural network learns to answer a question.','chatbot',window.chatbotScenes.map(s=>s.text).join(' '));
+index('Visual guide','Why neurons need a bend','Separate a pond from a trail with ReLU, then train the model.','activations',JSON.stringify(window.activationScenes)+' nonlinear activation functions decision boundary gradient descent');
 index('Guide','Python essentials','16 everyday concepts, shortcuts and common mistakes','python');
 for(const t of pythonTopics)index('Python tip',t.title,t.tip,'python/'+t.id,Object.values(t).join(' '));
 for(const l of labs)index('Python lab',l.title,l.lead,'lab/'+l.id,JSON.stringify(l));
@@ -718,6 +721,7 @@ function route(){
   else if(name==='mock'&&interviews.some(x=>x.id===id))mock(interviews.find(x=>x.id===id));
   else if(name==='glossary')glossary(track(id)?id:'');
   else if(name==='flash')flash(id==='saved'||track(id)?id:'');
+  else if(name==='activations')cleanup=window.mountActivations(main,icon);
   else if(name==='chatbot')cleanup=window.mountChatbot(main,icon);
   else if(name==='progress')progress();
   else if(name==='sources')sources();
