@@ -34,6 +34,7 @@ PUBLIC_FILES = (
     'ai/ai-labs.py', 'ai/python-essentials.py',
     'ai/art.js',
     'ai/voice.js', 'ai/visual-guide.js', 'ai/chatbot-scenes.js', 'ai/chatbot.js', 'ai/chatbot.css',
+    'ai/gpu.js', 'ai/gpu.css', 'ai/gpu-batch.js', 'ai/gpu-batch.css', 'ai/gpu-surge.js', 'ai/gpu-surge.css',
     'ai/activation-scenes.js', 'ai/activations.js',
     *narration_files(),
     'ai/content/agents.js', 'ai/content/chapters.js',

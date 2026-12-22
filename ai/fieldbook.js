@@ -176,7 +176,8 @@ function home(){
     <p>Learn how AI works, from first principles to production. Explore live simulations, run Python labs, and practice real-world interviews.</p>
     <div class="inline">${btn('lesson/'+next.id,state.last?'Resume learning':'Start learning',true)}<button id="intro" class="btn">${icon('play',16,true)} Play intro</button></div>
     <div class="guide-links"><a class="guide-link" href="#chatbot">${icon('play',15,true)} From numbers to ChatGPT · 80 sec</a>
-    <a class="guide-link" href="#activations">${icon('play',15,true)} Why neurons need a bend · 53 sec</a></div>
+    <a class="guide-link" href="#activations">${icon('play',15,true)} Why neurons need a bend · 53 sec</a>
+    <a class="guide-link" href="#gpu">${icon('play',15,true)} GPU inference playground</a></div>
   </div></div>
   <div class="field-sky">
     <canvas class="galaxy" aria-hidden="true"></canvas>
@@ -205,10 +206,12 @@ const chapterIntros={
   inference:'Inference means using a trained model to get an answer. Hardware is the physical equipment doing the work, including chips like the GPU that can run many calculations at once.',
   production:'An AI app is in production when people rely on it for real tasks. The team running it checks whether it gives correct answers, protects private information and responds quickly enough.'
 };
+const gpuRow=()=>row('gpu','↗','GPU inference playground','Explore the chip, stream a recipe and handle a dinner rush.');
 function chapter(t){
   const intro=chapterIntros[t.id], explain=explainOn(t,[intro],t.list);
   main.innerHTML=page(back('chapters','All chapters')+' / '+pad(t.n+1),t.title,explain(intro),`${termHelp}
     <div class="inline block">${btn('lesson/'+(t.list.find(x=>!done(x.id))||t.list[0]).id,'Start chapter',true)}${btn('play/'+t.id,t.game,false,'play')}${btn('labs/'+t.id,'Python labs',false,'code')}</div>
+    ${t.id==='inference'?gpuRow():''}
     <div class="rows">${t.list.map(lessonRow).join('')}</div>`,true);
 }
 function playIntro(){
@@ -279,6 +282,8 @@ const lenses={
 };
 const external=([label,url])=>`<a target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(label)} ↗</a>`;
 function reader(l,termId) {
+  const gpuStep=window.gpuGuide.stops.find(step=>step.lesson===l.id) ||
+    (l.id==='quantization'?window.gpuGuide.stops.find(step=>step.id==='memory'):null);
   const term=definitions.byId.get(termId);
   const selected=term?.l===l?term:null;
   const t=track(l.track),ix=lessons.indexOf(l),following=lessons[ix+1],lab=labs.find(b=>b.lesson===l.id),lens=lenses[l.id];
@@ -296,6 +301,7 @@ function reader(l,termId) {
      ${explain(l.example)}</div>
    <details><summary>Terms in this lesson (${l.terms.length})</summary><dl>${l.terms.map(([a,b],i)=>`<dt>${esc(a)}</dt><dd>${definitions.render(b,l,l.id+'-'+i)}</dd>`).join('')}</dl></details>
    ${l.steps.map(([h,p],j)=>`<h2>${esc(h)}</h2><p>${explain(p)}</p>${l.id===t.target&&j===1?'<div id="experiment"></div>':''}`).join('')}
+   ${gpuStep?btn('gpu/'+gpuStep.id,'GPU playground · '+gpuStep.name,false,'play'):''}
    ${l.id==='neural-networks'?btn('activations','Try the ReLU experiment',true,'play'):''}
    <div class="box"><span class="eyebrow">From enterprise engineering</span>${explain(l.bridge)}</div>
    <h2>What can go wrong?</h2><p>${explain(l.pitfall)}</p>
@@ -345,7 +351,7 @@ function showBookmark(id){
 }
 main.addEventListener('sim-complete',e=>{mark('games',e.detail.track);chord()});
 function workshop(t){
-  if(!t){main.innerHTML=page('Experiment library','Playground','Try a challenge. Change one thing at a time and watch the result.',tracks.map(t=>row('play/'+t.id,pad(t.n+1),t.game,t.title,state.games.includes(t.id))).join(''),true);return}
+  if(!t){main.innerHTML=page('Experiment library','Playground','Try a challenge. Change one thing at a time and watch the result.',tracks.map(t=>row('play/'+t.id,pad(t.n+1),t.game,t.title,state.games.includes(t.id))).join('')+gpuRow(),true);return}
   const l=lesson(t.target);
   const explain=explainOn(l,[t.title,t.desc,l.lead,l.steps],[l]);
   main.innerHTML=page(back('workshop','Playground'),t.title,explain(t.desc),`${termHelp}<div id="experiment"></div><div class="between inline block">${btn('lesson/'+t.target,'Read the lesson',false,'book')}${btn('play/'+tracks[(t.n+1)%6].id,'Next experiment',true)}</div>`,true);
@@ -462,6 +468,7 @@ function interviewIndex(id='fde'){
   main.innerHTML=page('Career practice','Mock interviews','Choose a role, answer aloud or in writing, then face a follow-up. These original scenarios reflect common engineering work. Use the rubric to score your own answer.',`
     <div class="pills">${Object.entries(roles).map(([key,title])=>`<a class="chip ${key===id?'active':''}" href="#interviews/${key}">${title}</a>`).join('')}</div>
     <div class="between inline block"><span class="muted">10 cases · optional 5-minute timer</span><div class="inline">${btn('sprint','Three-day sprint')}${btn('mock/'+list[Math.floor(Math.random()*list.length)].id,'Random case',true)}</div></div>
+    ${id==='infra'?row('gpu/surge','↗','Live case · Four minutes until help arrives','Choose how to handle a 7× traffic spike while new replicas warm up.'):''}
     <div class="rows">${list.map(interviewRow).join('')}</div>`);
 }
 function mock(x){
@@ -647,6 +654,7 @@ function sources(){
     ['Anthropic · Claude developer articles','https://claude.dev/'],
     ['Baseten · LLM inference and performance','https://www.baseten.co/blog/llm-transformer-inference-guide/'],
     ['OpenAI · Forward deployed engineering','https://openai.com/business/forward-deployed-engineering/'],
+    ...window.gpuGuide.sources,
     ...Object.values(lenses).map(l=>l.slice(2)),
     ['Pyodide · Python in the browser','https://pyodide.org/en/0.27.7/']
   ];
@@ -668,6 +676,7 @@ for(const l of lessons)index('Lesson',l.title,l.lead,'lesson/'+l.id,JSON.stringi
 for(const t of terms)index('Glossary',t.name,t.meaning,termPath(t),t.l.title);
 index('Visual guide','From numbers to ChatGPT','Watch how a neural network learns to answer a question.','chatbot',window.chatbotScenes.map(s=>s.text).join(' '));
 index('Visual guide','Why neurons need a bend','Separate a pond from a trail with ReLU, then train the model.','activations',JSON.stringify(window.activationScenes)+' nonlinear activation functions decision boundary gradient descent');
+for(const step of window.gpuGuide.stops)index('GPU inference playground',step.title,step.desc,'gpu/'+step.id,step.name+' '+step.tags);
 index('Guide','Python essentials','16 everyday concepts, shortcuts and common mistakes','python');
 for(const t of pythonTopics)index('Python tip',t.title,t.tip,'python/'+t.id,Object.values(t).join(' '));
 for(const l of labs)index('Python lab',l.title,l.lead,'lab/'+l.id,JSON.stringify(l));
@@ -707,7 +716,7 @@ function route(){
   if(panel.open)panel.close();
   if(finder.open)finder.close();if(tour.open)tour.close();
   const [name,id='',termId]=(location.hash.slice(1)||'home').split('/');
-  const group=({chapter:'chapters',lesson:'chapters',workshop:'chapters',play:'chapters',mock:'interviews',sprint:'interviews',flash:'glossary',lab:'labs',python:'labs'})[name]||name;
+  const group=({gpu:'chapters',chapter:'chapters',lesson:'chapters',workshop:'chapters',play:'chapters',mock:'interviews',sprint:'interviews',flash:'glossary',lab:'labs',python:'labs'})[name]||name;
   $$('nav a').forEach(a=>{if(a.hash==='#'+group)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(name==='home')home();
   else if(name==='chapters')chapters();
@@ -721,6 +730,11 @@ function route(){
   else if(name==='mock'&&interviews.some(x=>x.id===id))mock(interviews.find(x=>x.id===id));
   else if(name==='glossary')glossary(track(id)?id:'');
   else if(name==='flash')flash(id==='saved'||track(id)?id:'');
+  else if(name==='gpu'){
+    const t=track('inference');
+    const explain=explainOn(t,['token weights p95 latency'],t.list);
+    cleanup=window.gpuGuide.mount(main,id,{icon,explain,lookup,external});
+  }
   else if(name==='activations')cleanup=window.mountActivations(main,icon);
   else if(name==='chatbot')cleanup=window.mountChatbot(main,icon);
   else if(name==='progress')progress();

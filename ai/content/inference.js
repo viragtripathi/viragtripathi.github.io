@@ -27,7 +27,13 @@ window.lessons.push(...[
       ['CPU', 'The central processing unit is a computer’s main general-purpose chip. It can handle different tasks in turn, like checking a request and sending work to a graphics chip.'],
       ['Floating point', 'A way to store very large and very small numbers using a few significant digits and a scale, like writing 3,200 as 3.2 × 10³. Some numbers get rounded.'],
       ['TFLOP/s', 'One trillion floating-point operations per second. A chip rated at 80 TFLOP/s can reach 80 trillion of those calculations per second under ideal conditions.'],
-      ['Profiler', 'A tool that measures where a program spends time or memory. It might show that a chip spends most of a second waiting for data.']
+      ['Profiler', 'A tool that measures where a program spends time or memory. It might show that a chip spends most of a second waiting for data.'],
+      ['Streaming multiprocessor (SM)', 'A group of workers on an NVIDIA GPU. Each group can run many threads and contains several kinds of arithmetic units.'],
+      ['CUDA Core', 'An arithmetic unit in an NVIDIA GPU. Many of them can work on individual numbers at once, such as adding a different adjustment to each score.'],
+      ['PCIe', 'PCI Express is a connection between parts of a computer. A server can send a question to its GPU over this link.'],
+      ['Memory bus', 'The paths that carry data between a processor and its memory. A wider or faster bus can move more bytes per second.'],
+      ['L2 cache', 'A fast store on a chip that keeps recently used data nearby. A second worker might find the numbers it needs here and skip a trip to main memory.'],
+      ['NVLink', 'An NVIDIA connection that can carry data between GPUs. When several GPUs split a layer, they exchange partial results over a link like this.']
     ],
     quiz: ['A chip delivers 2 TB/s and peaks at 80 TFLOP/s. Your kernel does 10 operations per byte. What is its roofline ceiling?', ['8 TFLOP/s', '20 TFLOP/s', '80 TFLOP/s'], 1, '2 trillion bytes per second × 10 operations per byte gives 20 trillion operations per second. Memory limits this example.'],
     sources: [
@@ -194,7 +200,8 @@ window.lessons.push(...[
       ['FlashAttention', 'A way to calculate how strongly pieces of text relate to each other in small blocks. It saves memory by avoiding a full table of every pair’s score.'],
       ['Speculative decoding', 'A fast draft model suggests several pieces of a reply and the main model checks them together. If enough guesses work, the reply takes fewer rounds.'],
       ['FP32', 'A 32-bit floating-point format stores a number in four bytes. It keeps about seven significant decimal digits, useful when small differences matter.'],
-      ['Numerical precision', 'How much detail a computer keeps when it stores a number. Keeping 3.142 instead of 3.14 preserves one more digit.']
+      ['Numerical precision', 'How much detail a computer keeps when it stores a number. Keeping 3.142 instead of 3.14 preserves one more digit.'],
+      ['INT8', 'An eight-bit integer takes one byte and has 256 possible codes. A scale tells the model how much each step is worth.']
     ],
     quiz: ['A model has 12 billion weights. Ignoring metadata, how much storage do its 4-bit weights require?', ['6 GB', '12 GB', '48 GB'], 0, '12 billion × 4 bits ÷ 8 bits per byte = 6 billion bytes. That is 6 decimal GB before any other allocations.'],
     sources: [

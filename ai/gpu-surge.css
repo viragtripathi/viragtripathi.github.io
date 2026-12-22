@@ -1,0 +1,126 @@
+.surge-lab {
+  container-type: inline-size;
+  --surge-tint: color-mix(in srgb, var(--gold) 10%, transparent);
+  --surge-pad: clamp(16px, 3vw, 28px);
+  font-size: 16px;
+  color: var(--ink);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.surge-lab p { color: var(--muted); margin: 0 }
+.surge-lab b { color: var(--ink); font-weight: 600 }
+.surge-lab .surge-brief { margin-bottom: 20px; max-width: 75ch }
+.surge-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  font-size: 15px;
+}
+.surge-timeline, .surge-route { padding: var(--surge-pad); min-width: 0 }
+.surge-route { border-left: 1px solid var(--edge) }
+.surge-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px }
+.surge-desk h3 { font-size: clamp(19px, 2.1cqi, 23px); margin: 0; color: var(--ink); line-height: 1.25 }
+.surge-clock { font: 500 17px/1.4 var(--mono); color: var(--gold); white-space: nowrap }
+.surge-key { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 12px 0 4px; font-size: 14px }
+.surge-key span { display: flex; align-items: center; gap: 7px; color: var(--gold); font-variant-numeric: tabular-nums }
+.surge-key span::before { content: ''; width: 22px; border-top: 3px solid currentColor }
+.surge-key span:last-child { color: var(--green) }
+.surge-key span:last-child::before { border-top-style: dashed }
+.surge-plot {
+  position: relative;
+  height: clamp(155px, 20cqi, 220px);
+  margin-inline: 38px 14px;
+  border-bottom: 1px solid var(--edge);
+}
+.surge-plot svg { width: 100%; height: 100%; overflow: visible; display: block }
+.surge-plot svg > path { vector-effect: non-scaling-stroke }
+.surge-plot span {
+  position: absolute;
+  white-space: nowrap;
+  right: calc(100% + 12px);
+  transform: translateY(-50%);
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.surge-cursor { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--muted) }
+.surge-cursor i {
+  position: absolute;
+  display: block;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--gold);
+}
+.surge-cursor i + i { background: var(--green); width: 12px; height: 12px }
+.surge-scrub { margin: 0 4px 15px 28px }
+.surge-scrub input { display: block; width: 100%; margin: 0; height: 35px; padding: 0; cursor: pointer; accent-color: var(--gold) }
+.surge-axis { display: flex; justify-content: space-between; color: var(--muted); font: 12px/1.35 var(--mono) }
+.surge-options { display: flex; gap: 6px; margin-top: 16px }
+.surge-options button {
+  flex: 1 1 0;
+  padding: 7px 4px;
+  min-height: 44px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 550;
+  color: var(--muted);
+  border-radius: 9px;
+  border: 1px solid var(--control, #565866);
+}
+.surge-options button:is(:hover, [aria-pressed="true"]) { color: var(--gold); border-color: var(--gold) }
+.surge-options button[aria-pressed="true"] { background: var(--surge-tint) }
+.surge-lab .surge-count { margin: 18px 0 12px; color: var(--ink); line-height: 1.3 }
+.surge-count b {
+  font: normal clamp(34px, 4.3cqi, 50px)/1 var(--serif);
+  letter-spacing: -.04em;
+  color: var(--gold);
+  margin-right: 3px;
+}
+.surge-meter { background: var(--edge); border-radius: 6px; height: 10px; margin-bottom: 14px; overflow: hidden }
+.surge-meter i { display: block; height: 100%; background: var(--green); border-radius: inherit }
+.surge-chat { display: grid; gap: 8px; margin-top: 18px; font-size: 14px; line-height: 1.5 }
+.surge-chat b, .surge-chat span { width: fit-content; max-width: 93%; padding: 9px 14px }
+.surge-chat b {
+  justify-self: end;
+  border-radius: 14px 14px 3px;
+  background: var(--surge-tint);
+  color: var(--gold2);
+  font-weight: 500;
+}
+.surge-chat span { background: var(--bg); border: 1px solid var(--edge); border-radius: 14px 14px 14px 3px }
+.surge-lab .surge-note { margin: 12px 0 22px; font-size: 14px }
+.surge-lab details + details { border-top: 0 }
+.surge-lab details > p + p, .surge-lab details > a:first-of-type { margin-top: 12px }
+.surge-lab details > p { max-width: 76ch }
+.surge-lab details > a { width: fit-content; color: var(--gold) }
+.surge-lab details .surge-options { max-width: 280px }
+.surge-plan { max-width: 620px; margin: 16px 0 24px }
+.surge-daybars {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(2px, .5cqi, 6px);
+  height: 95px;
+  border-bottom: 1px solid var(--edge);
+  margin-bottom: 8px;
+}
+.surge-daybars i { flex: 1; background: var(--gold); border-radius: 4px 4px 0 0 }
+.surge-daybars i:nth-child(21) { background: var(--green) }
+.surge-plan p { margin-top: 12px; font-size: 15px }
+@container (max-width: 780px) {
+  .surge-desk { grid-template-columns: minmax(0, 1fr) }
+  .surge-route { border-left: 0; border-top: 1px solid var(--edge) }
+  .surge-plot { height: clamp(142px, 42cqi, 235px) }
+}
+@container (max-width: 375px) {
+  .surge-options button { font-size: 13px; padding-inline: 3px }
+  .surge-key { gap: 4px 14px; font-size: 13px }
+  .surge-key span::before { width: 16px }
+}
+.surge-chat .surge-retry {color:var(--muted);font-size:13px;border-style:dashed}
+.surge-scale {display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:16px}
+.surge-scale .surge-options {margin:0;flex:1;max-width:235px;min-width:154px}

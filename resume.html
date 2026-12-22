@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0a0b0e">
 <script src="assets/theme.js">
 </script>
-<link rel="stylesheet" href="assets/resume.css?v=studio-4">
+<link rel="stylesheet" href="assets/resume.css?v=studio-5">
 <link rel="stylesheet" href="assets/theme.css">
 <script src="assets/resume.js?v=studio-3" defer>
 </script>
@@ -23,8 +23,8 @@
 <div class="toolbar-actions">
 <button id="replay-intro" type="button" hidden>
 <span aria-hidden="true">↻</span> Replay intro</button>
-<a class="download-link" href="assets/virag-tripathi-resume.pdf?v=reinvent-2026" download>Download PDF ↓</a>
-<a class="pdf-link" id="open-pdf" href="assets/virag-tripathi-resume.pdf?v=reinvent-2026">Open PDF <span aria-hidden="true">↗</span>
+<a class="download-link" href="assets/virag-tripathi-resume.pdf?v=oss-2026" download>Download PDF ↓</a>
+<a class="pdf-link" id="open-pdf" href="assets/virag-tripathi-resume.pdf?v=oss-2026">Open PDF <span aria-hidden="true">↗</span>
 </a>
 </div>
 </nav>
@@ -137,7 +137,7 @@
 <span>IBM Champion <i>·</i> Redis CEO Award</span>
 </div>
 <div class="intro-actions">
-<a id="intro-download" href="assets/virag-tripathi-resume.pdf?v=reinvent-2026" download>Download PDF <span aria-hidden="true">↓</span>
+<a id="intro-download" href="assets/virag-tripathi-resume.pdf?v=oss-2026" download>Download PDF <span aria-hidden="true">↓</span>
 </a>
 <div>
 <button id="cancel-pdf" type="button" hidden>Cancel</button>
@@ -157,7 +157,7 @@
 <a href="https://viragtripathi.github.io">viragtripathi.github.io</a> · <a href="https://www.linkedin.com/in/virag">linkedin.com/in/virag</a> · <a href="https://github.com/viragtripathi">github.com/viragtripathi</a>
 </div>
 </header>
-<p class="summary">Customer-facing technical leader in sales engineering, field engineering, and applied AI. Designs and builds solutions with customers and partners from discovery through proofs of concept to production. Former Principal Field Engineer at Redis and Principal Solutions Architect at Cockroach Labs.</p>
+<p class="summary">Customer-facing technical leader in sales engineering, field engineering, and applied AI. Designs and delivers solutions with customers and partners from discovery through proofs of concept to production. Open source contributor to Apache Fineract, Debezium, and CockroachDB’s SQLAlchemy dialect.</p>
 <section>
 <h2>Experience</h2>
 <div class="job">
@@ -168,11 +168,13 @@
 <div class="company">Cockroach Labs</div>
 <ul>
 <li>Turned customer feedback into CockroachDB plugins for Claude Code, Cursor, Copilot, and Codex. Delivered the ChatGPT marketplace launch and worked with Cloud engineering on the required MCP capabilities.</li>
-<li>Designed, built, and now maintain langchain-cockroachdb for vector and hybrid search, chat history, LangGraph checkpoints, and long-term memory. Wrote the provider guide and validated LangSmith and Langfuse traces for retrieval, model calls, costs, and user feedback across chat turns.</li>
+<li>Built and maintain langchain-cockroachdb for vector and hybrid search, chat history, LangGraph checkpoints, and long-term memory. Wrote the provider guide and validated tracing with LangSmith and Langfuse.</li>
 <li>Wrote the CockroachDB integration for Google’s MCP Toolbox for Databases and helped merge it upstream.</li>
-<li>Built CockroachDB’s Debezium source connector and JDBC sink support. The source connector graduated from incubation upstream. Both connectors shipped on Confluent Hub.</li>
+<li>Built the <a href="https://github.com/debezium/debezium-connector-cockroachdb/pull/1">Debezium source connector</a> for CockroachDB and added CockroachDB support to the <a href="https://github.com/debezium/debezium/pull/7570">JDBC sink</a>. Both shipped on Confluent Hub. The source connector graduated from incubation.</li>
+<li>Cut PostgreSQL metadata queries from 6,635 to 25 across 25 Liquibase changesets in a fresh <a href="https://github.com/apache/fineract/pull/7029">Apache Fineract</a> tenant migration.</li>
+<li>Added timestampdiff() support to CockroachDB’s <a href="https://github.com/cockroachdb/sqlalchemy-cockroachdb/pull/301">SQLAlchemy dialect</a> for ORM queries in Apache Airflow.</li>
 <li>Built the native CockroachDB connector for PeerDB to stream changes into ClickHouse. Verified that row counts and checksums matched after node failures during a full CDC mirror on a five-node cluster.</li>
-<li>Shipped CockroachDB certification on IBM Power Systems and IBM Cloud. Contributed core platform fixes, including the ppc64le page-size fix released in v26.3.</li>
+<li>Shipped CockroachDB certification on IBM Power Systems and IBM Cloud. Fixed a <a href="https://github.com/cockroachdb/cockroach/pull/167368">CockroachDB startup crash</a> on ppc64le systems with 64 KB pages. The fix shipped in v26.3.</li>
 </ul>
 </div>
 <div class="job">

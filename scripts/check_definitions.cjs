@@ -368,3 +368,81 @@ console.log('PASS: malformed progress recovery and in-session progress with bloc
   assert.ok(clips.every(c=>c.paused));
   console.log('PASS: direct routes, search, story, intro, lesson and interview narration');
 }
+
+// The GPU playground shares the router, glossary and search with the course.
+{
+  const {ctx,go,one,all}=launch();
+  const change=(selector,value)=>{
+    const field=one(selector);
+    field.value=String(value);
+    field.oninput();
+  };
+  go('#chapter/inference');
+  assert.ok(one('main a[href="#gpu"]'));
+  go('#interviews/infra');
+  assert.ok(one('main a[href="#gpu/surge"]'));
+  one('#searchbtn').click();
+  one('#q').value='autoscaling';
+  one('#q').oninput();
+  assert.ok(one('#hits a[href="#gpu/surge"]'));
+  go('#gpu');
+  assert.equal(all('.gpu-toc a').length,5);
+  assert.equal(all('[data-part]').length,9);
+  one('[data-cell="3"]').click();
+  assert.equal(one('.gpu-formula').textContent,'3 × 0 + 4 × 3 = 12');
+  for (const button of all('[data-part]')) {
+    one('#gpu-trace').click();
+    assert.equal(one('[data-part][aria-pressed="true"]'),button);
+    assert.ok(one('.gpu-readout h2').textContent);
+  }
+  assert.match(one('.gpu-scores p').textContent,/Roast/);
+  change('#gpu-soft',2);
+  assert.match(one('.gpu-scores p').textContent,/tie/);
+  change('#gpu-soft',3);
+  assert.match(one('.gpu-scores p').textContent,/Mash/);
+
+  go('#gpu/stream');
+  assert.match(one('.gpu-result').textContent,/First token 0.80 s · Last 2.00 s/);
+  change('#gpu-count',1);
+  change('#gpu-speed',40);
+  assert.match(one('.gpu-result').textContent,/First token 0.80 s · Last 0.80 s/);
+  go('#gpu/memory');
+  assert.match(one('.gpu-result').textContent,/0.71 GB free · 9 chats fit/);
+  change('#gpu-tokens',8192);
+  assert.match(one('.gpu-result').textContent,/Over by 3.59 GB · 4 chats fit/);
+  one('[data-big]').click();
+  assert.match(one('.gpu-result').textContent,/0 chats fit/);
+  change('#gpu-devices',2);
+  assert.match(one('.gpu-result').textContent,/10 chats fit/);
+
+  go('#gpu/batch');
+  assert.match(one('.batch-result').textContent,/saves 3 steps/);
+  all('.batch-presets button')[1].click();
+  assert.match(one('.batch-result').textContent,/Both finish in 8 steps/);
+  assert.match(one('.batch-bars').textContent,/14.00 ms.*1.12 ms/s);
+  go('#gpu/surge');
+  const starts=()=>one('.surge-count b').textContent;
+  assert.equal(starts(),'80');
+  one('[data-surge-policy="full"]').click();
+  assert.equal(starts(),'40');
+  one('[data-surge-policy="queue"]').click();
+  assert.equal(starts(),'14,400');
+  for (const [scale,waiting,price] of [[5,'9,600',80],[10,'21,600',180],[7,'14,400',120]]) {
+    one('[data-surge-scale="'+scale+'"]').click();
+    assert.equal(starts(),waiting);
+    assert.ok(one('.surge-cost').textContent.includes(price+' replica-hours'));
+    assert.equal(one('.surge-key span').textContent,40*scale+' needed');
+  }
+  change('.surge-scrub input',6);
+  assert.equal(starts(),'62,400');
+  assert.match(one('.surge-plan').textContent,/391.8 replica-hours/);
+  one('[data-surge-day="weekend"]').click();
+  assert.match(one('.surge-plan').textContent,/479.5 replica-hours/);
+  for(const step of ctx.gpuGuide.stops){
+    assert.ok(ctx.lessons.some(l=>l.id===step.lesson));
+    go('#gpu/'+step.id);
+    assert.equal(one('h1').textContent,step.title);
+    assert.ok(one('main a[href="#lesson/'+step.lesson+'"]'));
+  }
+  console.log('PASS: GPU map, scores, timing, memory, scheduling and traffic scenarios');
+}

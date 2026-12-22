@@ -1,7 +1,14 @@
 {
   "name": "Virag Tripathi",
   "title": "Principal, AI Ecosystems Engineer",
-  "summary": "Customer-facing technical leader in sales engineering, field engineering, and applied AI. Designs and builds solutions with customers and partners from discovery through proofs of concept to production. Former Principal Field Engineer at Redis and Principal Solutions Architect at Cockroach Labs.",
+  "summary": "Customer-facing technical leader in sales engineering, field engineering, and applied AI. Designs and delivers solutions with customers and partners from discovery through proofs of concept to production. Open source contributor to Apache Fineract, Debezium, and CockroachDB’s SQLAlchemy dialect.",
+  "contributions": {
+    "Debezium source connector": "https://github.com/debezium/debezium-connector-cockroachdb/pull/1",
+    "JDBC sink": "https://github.com/debezium/debezium/pull/7570",
+    "Apache Fineract": "https://github.com/apache/fineract/pull/7029",
+    "SQLAlchemy dialect": "https://github.com/cockroachdb/sqlalchemy-cockroachdb/pull/301",
+    "CockroachDB startup crash": "https://github.com/cockroachdb/cockroach/pull/167368"
+  },
   "pages": [
     [
       {
@@ -13,11 +20,13 @@
             "dates": "Jan 2026 – present",
             "bullets": [
               "Turned customer feedback into CockroachDB plugins for Claude Code, Cursor, Copilot, and Codex. Delivered the ChatGPT marketplace launch and worked with Cloud engineering on the required MCP capabilities.",
-              "Designed, built, and now maintain langchain-cockroachdb for vector and hybrid search, chat history, LangGraph checkpoints, and long-term memory. Wrote the provider guide and validated LangSmith and Langfuse traces for retrieval, model calls, costs, and user feedback across chat turns.",
+              "Built and maintain langchain-cockroachdb for vector and hybrid search, chat history, LangGraph checkpoints, and long-term memory. Wrote the provider guide and validated tracing with LangSmith and Langfuse.",
               "Wrote the CockroachDB integration for Google’s MCP Toolbox for Databases and helped merge it upstream.",
-              "Built CockroachDB’s Debezium source connector and JDBC sink support. The source connector graduated from incubation upstream. Both connectors shipped on Confluent Hub.",
+              "Built the Debezium source connector for CockroachDB and added CockroachDB support to the JDBC sink. Both shipped on Confluent Hub. The source connector graduated from incubation.",
+              "Cut PostgreSQL metadata queries from 6,635 to 25 across 25 Liquibase changesets in a fresh Apache Fineract tenant migration.",
+              "Added timestampdiff() support to CockroachDB’s SQLAlchemy dialect for ORM queries in Apache Airflow.",
               "Built the native CockroachDB connector for PeerDB to stream changes into ClickHouse. Verified that row counts and checksums matched after node failures during a full CDC mirror on a five-node cluster.",
-              "Shipped CockroachDB certification on IBM Power Systems and IBM Cloud. Contributed core platform fixes, including the ppc64le page-size fix released in v26.3."
+              "Shipped CockroachDB certification on IBM Power Systems and IBM Cloud. Fixed a CockroachDB startup crash on ppc64le systems with 64 KB pages. The fix shipped in v26.3."
             ]
           },
           {
