@@ -379,14 +379,16 @@ console.log('PASS: malformed progress recovery and in-session progress with bloc
   };
   go('#chapter/inference');
   assert.ok(one('main a[href="#gpu"]'));
+  assert.ok(one('main a[href="#gpu/plan"]'));
   go('#interviews/infra');
   assert.ok(one('main a[href="#gpu/surge"]'));
+  assert.ok(one('main a[href="#gpu/practice"]'));
   one('#searchbtn').click();
   one('#q').value='autoscaling';
   one('#q').oninput();
   assert.ok(one('#hits a[href="#gpu/surge"]'));
   go('#gpu');
-  assert.equal(all('.gpu-toc a').length,5);
+  assert.equal(all('.gpu-toc a').length,9);
   assert.equal(all('[data-part]').length,9);
   one('[data-cell="3"]').click();
   assert.equal(one('.gpu-formula').textContent,'3 × 0 + 4 × 3 = 12');
@@ -403,6 +405,13 @@ console.log('PASS: malformed progress recovery and in-session progress with bloc
 
   go('#gpu/stream');
   assert.match(one('.gpu-result').textContent,/First token 0.80 s · Last 2.00 s/);
+  assert.equal(all('.gpu-deadline .early').length,8);
+  change('#gpu-deadline',700);
+  assert.equal(all('.gpu-deadline .early').length,0);
+  change('#gpu-deadline',800);
+  assert.equal(all('.gpu-deadline .early').length,1);
+  change('#gpu-deadline',2000);
+  assert.equal(all('.gpu-deadline .early').length,13);
   change('#gpu-count',1);
   change('#gpu-speed',40);
   assert.match(one('.gpu-result').textContent,/First token 0.80 s · Last 0.80 s/);
@@ -414,12 +423,81 @@ console.log('PASS: malformed progress recovery and in-session progress with bloc
   assert.match(one('.gpu-result').textContent,/0 chats fit/);
   change('#gpu-devices',2);
   assert.match(one('.gpu-result').textContent,/10 chats fit/);
+  for(const count of [1,16,17,64]){
+    change('#gpu-page-count',count);
+    assert.equal(all('.gpu-blocks .used').length,count);
+    assert.equal(all('.gpu-blocks .unallocated').length,4-Math.ceil(count/16));
+  }
 
   go('#gpu/batch');
   assert.match(one('.batch-result').textContent,/saves 3 steps/);
   all('.batch-presets button')[1].click();
   assert.match(one('.batch-result').textContent,/Both finish in 8 steps/);
   assert.match(one('.batch-bars').textContent,/14.00 ms.*1.12 ms/s);
+  const waits=[['11.8','33','11.8','33'],['5.4','23','2.9','17'],['4.4','19','0.3','13'],['3.4','19','0.0','11']];
+  waits.forEach((expected,i)=>{
+    change('#batch-slots',i+1);
+    assert.deepEqual(all('.batch-stats b').map(b=>b.textContent),expected);
+  });
+
+  go('#gpu/compare');
+  assert.equal(all('.gpu-compare-results tbody tr').length,7);
+  assert.match(one('.gpu-compare-demand').textContent,/29.33 GB/);
+  assert.match(all('.gpu-compare-results tbody tr')[3].textContent,/H100.*52.6 ms.*7.76 ms/s);
+  one('#gpu-compare-model').value='140';
+  one('#gpu-compare-model').onchange();
+  change('#gpu-compare-prompt',32000);
+  assert.match(one('.gpu-compare-verdict').textContent,/No single GPU/);
+  one('[data-precision="8"]').click();
+  assert.match(one('.gpu-compare-verdict').textContent,/2 of 7 GPUs/);
+  one('[data-compare-reset]').click();
+  assert.match(one('.gpu-compare-verdict').textContent,/6 of 7 GPUs/);
+
+  go('#gpu/plan');
+  assert.match(one('.plan-budget').textContent,/20 chats.*23 chats.*163,840/s);
+  assert.match(one('.plan-verdict').textContent,/1 GPU.*cache is full/s);
+  assert.match(one('.plan-timing h2').textContent,/5.08 s/);
+  change('#gpu-plan-users',21);
+  assert.match(one('.plan-verdict').textContent,/2 GPUs.*11 chats/s);
+  assert.equal(all('.plan-strip .outside').length,1);
+  for(const [preset,count] of [[1,3],[2,2],[3,1]]){
+    one('[data-workload="'+preset+'"]').click();
+    assert.ok(one('.plan-verdict h2').textContent.startsWith(count+' GPU'));
+  }
+  change('#gpu-plan-target',100);
+  assert.match(one('.plan-verdict').textContent,/Even one chat/);
+  assert.ok(one('.plan-timing').hidden);
+  change('#gpu-plan-device',16);
+  assert.match(one('.plan-verdict').textContent,/Weights and workspace/);
+  one('[data-plan-reset]').click();
+  change('#gpu-plan-reply',1);
+  assert.match(one('.plan-timing h2').textContent,/0.40 s/);
+  change('#gpu-plan-reply',1000);
+  change('#gpu-plan-context',9);
+  assert.equal(Number(one('#gpu-plan-reply').value),511);
+
+  go('#gpu/serve');
+  assert.match(one('#serve-answer').textContent,/Send to C · 400 ms/);
+  one('[data-route="round"]').click();
+  assert.match(one('#serve-answer').textContent,/Send to A · 1,000 ms/);
+  one('[data-route="tokens"]').click();
+  assert.match(one('#serve-answer').textContent,/Send to B · 500 ms/);
+  one('[data-route="cache"]').click();
+  change('#serve-queue',1600);
+  assert.match(one('#serve-answer').textContent,/B and C tie/);
+  change('#serve-prefix',0);
+  assert.ok(one('[data-replica="B"][data-picked="true"]'));
+  change('#serve-time',8);
+  assert.match(one('#serve-fleet').textContent,/48 active chats.*7 with a spare/);
+  assert.match(one('#serve-fleet').textContent,/120 chats per minute/);
+  change('#serve-replicas',7);
+  assert.match(one('#serve-fleet').textContent,/lose one replica/);
+  change('#serve-capacity',7);
+  assert.match(one('#serve-fleet').textContent,/Losing one replica/);
+  one('#serve-outage').click();
+  assert.match(one('#serve-failover').textContent,/14 of the 20/);
+  one('#serve-outage').click();
+  assert.match(one('#serve-east').textContent,/20 of 30/);
   go('#gpu/surge');
   const starts=()=>one('.surge-count b').textContent;
   assert.equal(starts(),'80');
@@ -438,11 +516,25 @@ console.log('PASS: malformed progress recovery and in-session progress with bloc
   assert.match(one('.surge-plan').textContent,/391.8 replica-hours/);
   one('[data-surge-day="weekend"]').click();
   assert.match(one('.surge-plan').textContent,/479.5 replica-hours/);
+  go('#gpu/practice');
+  assert.equal(all('[data-practice-group]').length,4);
+  one('[data-practice-option="0"]').click();
+  assert.ok(one('.practice-feedback a[href="#gpu/stream"]'));
+  go('#gpu/stream');
+  go('#gpu/practice');
+  assert.match(one('.practice-score').textContent,/1 of 19 answered.*0 correct/);
+  one('.practice-end').click();
+  one('.practice-review').click();
+  one('[data-practice-option="1"]').click();
+  assert.match(one('.practice-feedback').textContent,/Correct/);
+  assert.match(one('.practice-score').textContent,/1 correct/);
+  one('.practice-reset').click();
+  assert.match(one('.practice-score').textContent,/0 of 19 answered/);
   for(const step of ctx.gpuGuide.stops){
     assert.ok(ctx.lessons.some(l=>l.id===step.lesson));
     go('#gpu/'+step.id);
     assert.equal(one('h1').textContent,step.title);
     assert.ok(one('main a[href="#lesson/'+step.lesson+'"]'));
   }
-  console.log('PASS: GPU map, scores, timing, memory, scheduling and traffic scenarios');
+  console.log('PASS: GPU map, timing, memory, scheduling, device comparison, sizing, routing, traffic and practice');
 }

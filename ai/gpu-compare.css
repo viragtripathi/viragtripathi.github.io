@@ -1,0 +1,94 @@
+/* A shared table keeps the two views of each GPU aligned at every width. */
+.gpu-compare-lab {container-type:inline-size}
+.gpu-compare-board {
+  display:grid;grid-template-columns:36% 64%;background:var(--paper);
+  border:1px solid var(--edge);border-radius:22px
+}
+.gpu-compare-controls,.gpu-compare-chart {min-width:0;padding:clamp(18px,3.3cqi,36px)}
+.gpu-compare-controls {
+  border-right:1px solid var(--edge);border-radius:22px 0 0 22px;
+  background:linear-gradient(135deg,var(--wash),transparent 75%)
+}
+.gpu-compare-controls label {
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;
+  gap:4px;font-size:15px;font-weight:550
+}
+.gpu-compare-controls label b {color:var(--gold);font:14px var(--mono)}
+.gpu-compare-controls select {
+  display:block;width:100%;padding:10px;margin:8px 0 12px;
+  background:var(--bg);border:1px solid var(--edge);border-radius:10px
+}
+.gpu-compare-controls input {width:100%;height:36px;margin:2px 0 14px;accent-color:var(--gold)}
+.gpu-compare-precision {display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:24px}
+.gpu-compare-precision button {
+  border:1px solid var(--edge);border-radius:11px;font-weight:600;
+  line-height:1.45;padding:9px 0;background:var(--paper)
+}
+.gpu-compare-precision small {display:block;color:var(--muted);font-weight:400}
+.gpu-compare-precision [aria-pressed="true"] {
+  border-color:var(--gold);background:var(--wash);color:var(--gold)
+}
+.gpu-compare-demand {padding-top:16px;border-top:1px solid var(--edge)}
+.gpu-compare-demand span,.gpu-compare-demand p,.gpu-compare-chart p {
+  color:var(--muted);font-size:14px;line-height:1.5
+}
+.gpu-compare-demand b {
+  display:block;margin:2px 0 7px;font:clamp(28px,3.4cqi,36px)/1.2 var(--serif);
+  font-variant-numeric:tabular-nums;letter-spacing:-.03em
+}
+.gpu-compare-demand p {margin:0 0 8px}
+.gpu-compare-share:not(:empty) {
+  display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:10px 0;
+  font-size:13px;line-height:1.5
+}
+.gpu-compare-share b {grid-column:1/-1;font-size:14px;font-weight:550}
+.gpu-compare-share div {grid-column:1/-1;overflow:hidden;background:var(--green);border-radius:4px}
+.gpu-compare-share i {display:block;height:10px;background:var(--gold);border-right:2px solid var(--paper)}
+.gpu-compare-share span {color:var(--gold)}
+.gpu-compare-share span:last-child {color:var(--green);text-align:right}
+.gpu-compare-controls button.wordlink {min-height:40px}
+.gpu-compare-results,.gpu-compare-specs {width:100%;border-collapse:collapse;text-align:left}
+.gpu-compare-results caption,.gpu-compare-specs caption {
+  text-align:left;font-size:21px;letter-spacing:-.03em;line-height:1.2;
+  font-weight:550;color:var(--ink);padding-bottom:12px
+}
+.gpu-compare-results {table-layout:fixed;line-height:1.25}
+.gpu-compare-results th {font-size:15px;font-weight:550}
+.gpu-compare-results th:first-child {width:23%}
+.gpu-compare-results td,.gpu-compare-results th {vertical-align:middle;padding:8px 0}
+.gpu-compare-results tr>:nth-child(n+2) {padding-left:4%}
+.gpu-compare-results small {
+  display:block;font-size:13px;line-height:1.25;color:var(--muted);margin-top:2px;font-weight:400
+}
+.gpu-compare-results tr {border-bottom:1px solid var(--edge)}
+.gpu-compare-results td {font:14px/1.25 var(--mono);white-space:nowrap}
+.gpu-compare-results td[colspan] {font-family:inherit;color:var(--muted);white-space:normal}
+.gpu-compare-results tr>:nth-child(2) {--bar:var(--gold)}
+.gpu-compare-results tr>:nth-child(3) {--bar:var(--green)}
+.gpu-compare-results thead tr>:nth-child(n+2) {color:var(--bar)}
+.gpu-compare-results td div {margin-top:6px;background:var(--edge);border-radius:4px}
+.gpu-compare-results i {display:block;height:7px;border-radius:inherit;background:var(--bar);min-width:1px}
+.gpu-compare-chart p {margin:14px 0 0}
+.gpu-compare-verdict {
+  padding:4px 0 4px 16px;border-left:3px solid var(--green);
+  margin-top:22px;color:var(--muted);max-width:78ch
+}
+.gpu-compare-verdict b {color:var(--ink)}
+.gpu-compare-specs {max-width:540px;margin:22px 0 18px;font-size:14px}
+.gpu-compare-specs :is(td,th) {padding:6px 2px;border-bottom:1px solid var(--edge)}
+.gpu-compare-specs tr>:nth-child(n+2) {font-family:var(--mono);text-align:right}
+@container (max-width:740px) {
+  .gpu-compare-board {grid-template-columns:100%}
+  .gpu-compare-controls {border-right:0;border-bottom:1px solid var(--edge);border-radius:22px 22px 0 0}
+  .gpu-compare-precision {margin-bottom:16px}
+  .gpu-compare-demand {padding-top:10px}
+  .gpu-compare-demand b {display:inline-block;margin:0 0 4px 10px;font-size:23px}
+  .gpu-compare-demand p {margin-bottom:2px}
+}
+@container (max-width:390px) {
+  .gpu-compare-chart {padding-inline:12px}
+  .gpu-compare-results tr>:nth-child(n+2) {padding-left:2%}
+  .gpu-compare-results td {font-size:12px}
+  .gpu-compare-results th {font-size:14px}
+  .gpu-compare-results small {font-size:12px}
+}

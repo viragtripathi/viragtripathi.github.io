@@ -46,6 +46,28 @@ html[data-theme="light"] .batch-lab {--violet:#5441a2;--rose:#a43740}
 .batch-result b {color:var(--ink)}
 .batch-note {font-size:14px;line-height:1.6;color:var(--muted);margin:14px 0 20px}
 .batch-lab a {color:var(--gold);font-weight:500}
+.batch-rush {font-size:15px;border-bottom:none}
+.batch-slots {width:min(100%,320px)}
+.batch-slots b,.batch-stats b {font:600 14px var(--mono);color:var(--gold)}
+.batch-rush .batch-key {margin:0}
+.batch-rush .batch-key span+span {margin-left:8px}
+.batch-queued {background:repeating-linear-gradient(125deg,transparent 0 3px,var(--gold) 3px 5px)}
+.batch-writing {background:var(--green)}
+.batch-charts {display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-block:16px}
+.batch-chart {min-width:0;padding:clamp(12px,2cqw,22px);border:1px solid var(--edge);background:var(--paper);border-radius:16px}
+.batch-chart h3 {margin:0;font-size:19px}
+.batch-stats {color:var(--muted);font-size:14px;margin:5px 0 15px}
+.batch-chart+.batch-chart b {color:var(--green)}
+.batch-dish,.batch-axis {font:13px/1.5 var(--mono);color:var(--muted)}
+.batch-dish {display:grid;align-items:center;grid-template-columns:6ch 1fr}
+.batch-dish div {
+  display:grid;grid-template-columns:repeat(var(--ticks),minmax(0,1fr));height:23px;padding-block:4px;
+  background:linear-gradient(to right,var(--edge) 1px,transparent 1px) 0 0/calc(100% / var(--ticks)) 100%;
+  border-right:1px solid var(--edge)
+}
+.batch-dish i {border-radius:3px}
+.batch-axis {margin:5px 0 0 6ch;display:flex;justify-content:space-between;font-size:12px}
+.batch-rush .batch-insight {font-size:15px;color:var(--ink);margin:0;max-width:76ch}
 .batch-roof {font-size:15px}
 .batch-roof-grid {display:grid;grid-template-columns:1fr 1.35fr;gap:var(--pad);padding:var(--pad);border:1px solid var(--edge);border-radius:16px;background:var(--paper)}
 .batch-roof-grid label:not([for]) {display:flex;align-items:center;gap:9px;min-height:38px;cursor:pointer}
@@ -55,7 +77,7 @@ html[data-theme="light"] .batch-lab {--violet:#5441a2;--rose:#a43740}
 .batch-meter:last-of-type i {background:var(--green)}
 .batch-bars .batch-line:nth-child(3) b {color:var(--green)}
 @container (max-width:740px) {
-  .batch-board,.batch-roof-grid {grid-template-columns:1fr}
+  .batch-board,.batch-roof-grid,.batch-charts {grid-template-columns:1fr}
   .batch-controls {border-right:none;border-bottom:1px solid var(--edge)}
   .batch-lengths {grid-template-columns:1fr 1fr;gap:6px 20px}
   .batch-key {margin-top:5px}

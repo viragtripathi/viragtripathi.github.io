@@ -206,7 +206,8 @@ const chapterIntros={
   inference:'Inference means using a trained model to get an answer. Hardware is the physical equipment doing the work, including chips like the GPU that can run many calculations at once.',
   production:'An AI app is in production when people rely on it for real tasks. The team running it checks whether it gives correct answers, protects private information and responds quickly enough.'
 };
-const gpuRow=()=>row('gpu','↗','GPU inference playground','Explore the chip, stream a recipe and handle a dinner rush.');
+const gpuRow=()=>row('gpu','↗','GPU inference playground','Explore the chip, stream a recipe and handle a dinner rush.')+
+  row('gpu/plan','↗','GPU sizing calculator','Estimate how many GPUs can serve your chats at the speed you want.');
 function chapter(t){
   const intro=chapterIntros[t.id], explain=explainOn(t,[intro],t.list);
   main.innerHTML=page(back('chapters','All chapters')+' / '+pad(t.n+1),t.title,explain(intro),`${termHelp}
@@ -282,8 +283,7 @@ const lenses={
 };
 const external=([label,url])=>`<a target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(label)} ↗</a>`;
 function reader(l,termId) {
-  const gpuStep=window.gpuGuide.stops.find(step=>step.lesson===l.id) ||
-    (l.id==='quantization'?window.gpuGuide.stops.find(step=>step.id==='memory'):null);
+  const gpuStep=window.gpuGuide.stops.find(step=>step.lesson===l.id);
   const term=definitions.byId.get(termId);
   const selected=term?.l===l?term:null;
   const t=track(l.track),ix=lessons.indexOf(l),following=lessons[ix+1],lab=labs.find(b=>b.lesson===l.id),lens=lenses[l.id];
@@ -468,7 +468,8 @@ function interviewIndex(id='fde'){
   main.innerHTML=page('Career practice','Mock interviews','Choose a role, answer aloud or in writing, then face a follow-up. These original scenarios reflect common engineering work. Use the rubric to score your own answer.',`
     <div class="pills">${Object.entries(roles).map(([key,title])=>`<a class="chip ${key===id?'active':''}" href="#interviews/${key}">${title}</a>`).join('')}</div>
     <div class="between inline block"><span class="muted">10 cases · optional 5-minute timer</span><div class="inline">${btn('sprint','Three-day sprint')}${btn('mock/'+list[Math.floor(Math.random()*list.length)].id,'Random case',true)}</div></div>
-    ${id==='infra'?row('gpu/surge','↗','Live case · Four minutes until help arrives','Choose how to handle a 7× traffic spike while new replicas warm up.'):''}
+    ${id==='infra'?row('gpu/surge','↗','Live case · Four minutes until help arrives','Choose how to handle a 7× traffic spike while new replicas warm up.')+
+      row('gpu/practice','↗','GPU interview warm-up','Try 19 short questions with worked answers and review any you miss.'):''}
     <div class="rows">${list.map(interviewRow).join('')}</div>`);
 }
 function mock(x){

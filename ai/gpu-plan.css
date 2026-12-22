@@ -1,0 +1,52 @@
+.plan-examples {display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.plan-examples button {display:grid;gap:3px;text-align:left;padding:12px 18px;border:1px solid var(--edge);border-radius:12px}
+.plan-examples button:is([aria-pressed=true],:hover){background:var(--wash);color:var(--gold);border-color:var(--gold)}
+.plan-examples b {font-weight:550}
+.plan-examples span {color:var(--muted);font:13px/1.4 var(--mono)}
+.plan-results {padding:var(--pad)}
+.plan-preview {display:none}
+.plan-stage p,.plan-timing p {margin:0;color:var(--muted)}
+.plan-stage .between h2 {margin:0}
+.plan-stage .wordlink {font-size:14px}
+.plan-stage .plan-hint,.plan-budget p,.plan-stage .plan-key {font-size:14px}
+.plan-stage details {margin-top:20px;padding:14px 0;border-bottom:0}
+.plan-verdict h2,.plan-timing h2 {font:normal clamp(28px,3vw,40px)/1.14 var(--serif);letter-spacing:-.04em;margin:10px 0}
+.plan-budget {border-block:1px solid var(--edge);padding:19px 0;margin:22px 0}
+.plan-budget>div:first-child,.plan-curve>div,.plan-timers .between {display:flex;justify-content:space-between;gap:3px 12px;flex-wrap:wrap;font-size:15px}
+.plan-budget b,.plan-curve b {font:550 15px var(--mono)}
+.plan-budget b {color:var(--gold)}
+.plan-strip,.plan-split {display:flex;gap:1px;background:var(--edge);border-radius:4px;overflow:hidden;margin:12px 0}
+.plan-strip>div {display:flex;gap:1px}
+.plan-strip i {height:22px;flex:1;background:var(--green)}
+.plan-strip .outside {background:repeating-linear-gradient(120deg,#92351c,#92351c 4px,#ef946f 4px,#ef946f 7px)}
+.plan-curves,.plan-timing {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:6%}
+.plan-curve {color:var(--gold)}
+.plan-curve+div {color:var(--green)}
+.plan-curve b {align-self:center}
+.plan-curve svg {display:block;width:100%;margin-block:5px}
+.plan-timing {margin-top:32px}
+.plan-split {background:var(--green);height:14px;margin:6px 0 0}
+.plan-split i {background:var(--violet)}
+.plan-split+.between {margin-top:20px}
+.plan-timers span:first-child {color:var(--violet)}
+.plan-timers span:last-child {color:var(--green)}
+@media(min-width:801px){.plan-results {position:sticky;top:0;align-self:start}}
+@media(max-width:1000px){
+  .plan-examples button {padding:10px 12px}
+  .plan-budget b {display:block;margin-top:4px}
+}
+@media(max-width:800px){
+  .plan-preview {display:block;position:sticky;top:0;z-index:1;background:var(--paper);margin-top:12px;border-block:1px solid var(--edge);padding:10px 0;color:var(--green);font:550 14px/1.4 var(--mono)}
+  .plan-stage input {scroll-margin-top:76px}
+  .plan-timing {grid-template-columns:1fr;gap:20px}
+  .plan-examples {grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:640px){
+  .plan-curves {grid-template-columns:1fr;gap:14px}
+  .plan-curve svg {max-width:300px;margin:4px auto}
+  .plan-examples {gap:7px}
+  .plan-examples b {font-size:14px}
+  .plan-examples span {font-size:11px}
+  .plan-stage .gpu-controls {padding-bottom:4px}
+  .plan-timers .between,.plan-budget>div:first-child {font-size:14px}
+}

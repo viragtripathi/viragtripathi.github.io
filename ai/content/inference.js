@@ -65,7 +65,10 @@ window.lessons.push(...[
       ['Streaming', 'Sending a reply a little at a time as the model writes it, so you can start reading before the answer is complete.'],
       ['End-to-end latency', 'The whole wait from sending a request to receiving the complete result. It includes time in line, travel over the network and any extra lookups.'],
       ['Latency', 'The time between an action and its result. For a chatbot, say whether you’re timing the first word or the complete reply.'],
-      ['Tail latency', 'The wait for the slowest group of requests. Looking at the slowest one in a hundred can reveal long delays that an average hides.']
+      ['Tail latency', 'The wait for the slowest group of requests. Looking at the slowest one in a hundred can reveal long delays that an average hides.'],
+      ['Deadline', 'The latest time a result is useful. A first word after two seconds misses a one-second deadline, even if the rest arrives immediately.'],
+      ['Latency budget', 'The time available for each part of a request. With 1.5 seconds to show a first token and 1 second spent on other work, only half a second remains for waiting in line.'],
+      ['Decode speed', 'How fast a reply grows after its first token. One new token every 50 milliseconds works out to 20 tokens per second.']
     ],
     quiz: ['First token at 500 ms. The answer is 11 tokens long. Each gap is 50 ms. When does the last token arrive?', ['1,000 ms', '1,050 ms', '550 ms'], 0, 'The first token is already in the 500 ms. Add ten gaps of 50 ms each.'],
     sources: [
@@ -99,7 +102,9 @@ window.lessons.push(...[
       ['KV head', 'A key-value head produces two lists of numbers for each piece of text. One helps match the piece to a question and the other carries information from that piece.'],
       ['KiB', 'A kibibyte is 1,024 bytes. A list of 512 numbers stored in two bytes each takes up one kibibyte.'],
       ['MiB', 'A mebibyte is 1,024 kibibytes, or 1,048,576 bytes. A memory budget of 512 MiB is half a gibibyte.'],
-      ['Prefix', 'The stretch of text at the beginning of a sequence. “The cat” is a prefix of both “The cat ran” and “The cat slept.”']
+      ['Prefix', 'The stretch of text at the beginning of a sequence. “The cat” is a prefix of both “The cat ran” and “The cat slept.”'],
+      ['Context length', 'The number of tokens the model has in view. A prompt of 900 tokens plus a reply of 100 tokens reaches a length of 1,000.'],
+      ['Offloading', 'Keeping some weights or saved attention data outside GPU memory, for example in host RAM. This frees up room but can add time when data has to move.']
     ],
     quiz: ['Each token uses 128 KiB of cache. How much do two independent 2,048-token sequences need together?', ['128 MiB', '256 MiB', '512 MiB'], 2, 'Two sequences mean 4,096 tokens. Multiplying by 128 KiB and dividing by 1,024 gives 512 MiB.'],
     sources: [
@@ -131,7 +136,9 @@ window.lessons.push(...[
       ['Admission control', 'A check that decides whether to accept a new job, ask it to wait or turn it away. A server might delay a long chat until it has enough free memory.'],
       ['Backpressure', 'A way for a busy part of a system to tell the sender to slow down. For example, a full queue can make an app pause before sending more work.'],
       ['Batching', 'Grouping requests so a model can work on them together. A chip can then read the same model numbers once and use them for several replies.'],
-      ['Scheduler', 'The part of a program that decides which jobs get a turn next. It can let a short reply finish while a longer message waits.']
+      ['Scheduler', 'The part of a program that decides which jobs get a turn next. It can let a short reply finish while a longer message waits.'],
+      ['Little’s law', 'In a stable system, average requests in flight equal the arrival rate times the average time each spends in the system. Six per second for four seconds means 24 in flight on average.'],
+      ['Load shedding', 'Turning away some incoming work to keep the service responsive for everyone already using it. An app might save your question and ask you to retry shortly.']
     ],
     quiz: ['Short chats pause whenever a 20,000-token prompt arrives. Which change directly targets that interruption?', ['Increase the maximum response length', 'Test chunked prefill alongside active decoding', 'Wait until all responses finish before admitting work'], 1, 'Splitting the prompt creates scheduling opportunities for the active chats. Check how the change affects both first-token time and streaming gaps.'],
     sources: [
@@ -167,7 +174,12 @@ window.lessons.push(...[
       ['Parallelism', 'Doing different parts of a job at the same time. Two chips might each score half of a list of possible answers.'],
       ['Replica', 'A working copy of a model. If one copy is busy writing an answer, another copy can handle a new question.'],
       ['Sharding', 'Dividing a large collection of data into parts called shards. Each chip can store one part of a model that would be too large to fit on a single chip.'],
-      ['Dense model', 'In this setting, a model that uses most of its learned numbers for each piece of text. Even a short answer can require reading billions of numbers.']
+      ['Dense model', 'In this setting, a model that uses most of its learned numbers for each piece of text. Even a short answer can require reading billions of numbers.'],
+      ['Scale up', 'Give a worker more resources. Moving to a GPU with more memory can make a long conversation fit.'],
+      ['Scale out', 'Add workers. A second copy of a model can start another chat while the first copy stays busy.'],
+      ['Autoscaling', 'Adding and removing capacity automatically as demand changes. If startup takes four minutes, start extra copies ahead of a predictable dinner rush.'],
+      ['Load balancing', 'Spreading requests across available workers. A router can consider how much work each worker has left.'],
+      ['Round robin', 'Taking turns in a fixed order. With three servers, the fourth request goes back to the first server, even if it is still busy.']
     ],
     quiz: ['One model has 60 GB of weights. Each device has 40 GB. Which approach could fit the weights without changing precision?', ['Put a full replica on each of two devices', 'Reduce the number of users to one', 'Shard the model across two devices'], 2, 'A balanced split requires about 30 GB of weights on each device. You still need to check working memory and cache space.'],
     sources: [
@@ -201,7 +213,8 @@ window.lessons.push(...[
       ['Speculative decoding', 'A fast draft model suggests several pieces of a reply and the main model checks them together. If enough guesses work, the reply takes fewer rounds.'],
       ['FP32', 'A 32-bit floating-point format stores a number in four bytes. It keeps about seven significant decimal digits, useful when small differences matter.'],
       ['Numerical precision', 'How much detail a computer keeps when it stores a number. Keeping 3.142 instead of 3.14 preserves one more digit.'],
-      ['INT8', 'An eight-bit integer takes one byte and has 256 possible codes. A scale tells the model how much each step is worth.']
+      ['INT8', 'An eight-bit integer takes one byte and has 256 possible codes. A scale tells the model how much each step is worth.'],
+      ['FP8', 'An eight-bit floating-point format. A weight takes one byte, half as much space as FP16. Test whether the extra rounding affects the answers.']
     ],
     quiz: ['A model has 12 billion weights. Ignoring metadata, how much storage do its 4-bit weights require?', ['6 GB', '12 GB', '48 GB'], 0, '12 billion × 4 bits ÷ 8 bits per byte = 6 billion bytes. That is 6 decimal GB before any other allocations.'],
     sources: [

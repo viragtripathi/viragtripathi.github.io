@@ -1,0 +1,75 @@
+.practice-lab {
+  display:grid;grid-template-columns:clamp(235px,28%,292px) 1fr;background:var(--paper);
+  border:1px solid var(--edge);border-radius:22px;overflow-wrap:anywhere
+}
+.practice-progress,.practice-card {min-width:0;padding:var(--pad)}
+.practice-progress {
+  padding-inline:clamp(18px,2vw,28px);background:color-mix(in srgb,var(--bg) 52%,transparent);
+  border-right:1px solid var(--edge);border-radius:22px 0 0 22px
+}
+.practice-score {font:14px/1.45 var(--mono);color:var(--muted)}
+.practice-score strong {display:block;font:normal clamp(26px,3vw,36px)/1.25 var(--serif);color:var(--ink);letter-spacing:-.03em}
+.practice-groups {display:grid;gap:4px;margin:18px -10px 10px}
+.practice-group {
+  display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:9px;
+  border:1px solid transparent;border-radius:12px;padding:11px;color:var(--muted);font-weight:550
+}
+.practice-group[aria-current] {background:var(--wash);color:var(--gold)}
+.practice-group:hover {border-color:var(--edge)}
+.practice-group small {font:13px var(--mono)}
+.practice-track {grid-column:1/-1;display:flex;gap:4px}
+.practice-track span {height:5px;flex:1;border-radius:3px;background:var(--edge)}
+.practice-track [data-current] {outline:1px solid var(--gold);outline-offset:1px}
+.practice-track .practice-hit {background:var(--green)}
+.practice-track .practice-miss {background:repeating-linear-gradient(125deg,var(--rose) 0 4px,transparent 4px 6px)}
+.practice-tools,.practice-actions {display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;justify-content:space-between}
+.practice-tools {font-size:14px;color:var(--muted)}
+.practice-tools button {min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.practice-title {
+  font:normal clamp(23px,2.55vw,31px)/1.22 var(--serif);letter-spacing:-.025em;
+  margin:12px 0 24px;text-wrap:pretty
+}
+.practice-title:focus,.practice-feedback:focus {outline:none}
+.practice-options {display:grid;gap:10px}
+.practice-choice {
+  display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px;text-align:left;
+  border:1px solid var(--edge);border-radius:13px;padding:15px;line-height:1.4
+}
+.practice-letter {
+  display:grid;place-items:center;font:14px var(--mono);min-width:39px;min-height:31px;
+  color:var(--muted);background:var(--bg);border-radius:8px;white-space:nowrap
+}
+.practice-choice[aria-disabled] {cursor:default;color:var(--muted)}
+.practice-choice:not([aria-disabled]):hover {border-color:var(--gold);background:var(--wash)}
+.practice-choice.practice-hit,.practice-feedback .practice-hit {color:var(--green)}
+.practice-choice.practice-miss,.practice-feedback .practice-miss {color:var(--rose)}
+.practice-choice:is(.practice-hit,.practice-miss) {
+  border-color:color-mix(in srgb,currentColor 55%,transparent);background:color-mix(in srgb,currentColor 6%,transparent)
+}
+.practice-choice:is(.practice-hit,.practice-miss) .practice-letter {color:inherit}
+.practice-feedback:not(:empty) {margin:22px 0 0;line-height:1.55}
+.practice-feedback p {margin:0 0 6px}
+.practice-feedback a {font-size:15px;color:var(--gold)}
+.practice-actions {margin-top:24px;padding-top:18px;border-top:1px solid var(--edge)}
+.practice-actions button {max-width:100%}
+@media(max-width:830px) {
+  .practice-lab {grid-template-columns:minmax(0,1fr)}
+  .practice-progress {display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 12px;
+    border:0;border-bottom:1px solid var(--edge);border-radius:22px 22px 0 0;padding-block:12px 16px}
+  .practice-score {display:flex;flex-wrap:wrap;gap:0 14px;align-items:baseline}
+  .practice-score strong {font-size:22px}
+  .practice-groups {grid-area:2/1/3/-1;margin:0 -6px;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .practice-group {padding:8px 6px;gap:6px;font-size:15px}
+}
+@media(max-width:590px) {
+  .practice-groups {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .practice-tools {display:grid;gap:0}
+  .practice-choice {gap:10px;padding:12px}
+  .practice-title {margin-bottom:18px}
+}
+@media(max-width:340px) {
+  .practice-group {font-size:14px;gap:6px 2px;padding-inline:3px}
+  .practice-group small {font-size:11px}
+  .practice-actions .btn {padding-inline:12px}
+  .practice-card,.practice-progress {padding-inline:12px}
+}

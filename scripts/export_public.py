@@ -35,6 +35,8 @@ PUBLIC_FILES = (
     'ai/art.js',
     'ai/voice.js', 'ai/visual-guide.js', 'ai/chatbot-scenes.js', 'ai/chatbot.js', 'ai/chatbot.css',
     'ai/gpu.js', 'ai/gpu.css', 'ai/gpu-batch.js', 'ai/gpu-batch.css', 'ai/gpu-surge.js', 'ai/gpu-surge.css',
+    'ai/gpu-compare.js', 'ai/gpu-compare.css', 'ai/gpu-plan.js', 'ai/gpu-plan.css',
+    'ai/gpu-serve.js', 'ai/gpu-serve.css', 'ai/gpu-practice.js', 'ai/gpu-practice.css',
     'ai/activation-scenes.js', 'ai/activations.js',
     *narration_files(),
     'ai/content/agents.js', 'ai/content/chapters.js',

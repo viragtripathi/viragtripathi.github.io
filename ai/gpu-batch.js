@@ -2,27 +2,31 @@
 (() => {
   'use strict';
   const recipes = ['Soup', 'Toast', 'Salad', 'Pasta'];
-  const letters = 'ABCD';
+  const letters = 'ABCDEFGH';
   const presets = [[7, 1, 2, 3], [4, 4, 4, 4]];
   const steps = n => n + (n === 1 ? ' step' : ' steps');
 
-  // Each chat stays in one lane until its last token. A fixed group reserves
-  // both lanes until the slower reply finishes, even when one is empty.
-  function schedule(lengths, continuous) {
-    const lanes = [[], []], starts = [];
-    lengths.forEach((length, i) => {
-      const firstFree = lanes[0].length <= lanes[1].length ? 0 : 1;
-      const lane = continuous ? firstFree : i % 2;
-      const start = continuous ? lanes[lane].length : (i < 2 ? 0 : Math.max(lengths[0], lengths[1]));
-      starts.push(start + 1);
-      for (let t = start; t < start + length; t++) lanes[lane][t] = letters[i];
-    });
-    return {lanes, starts, end: Math.max(lanes[0].length, lanes[1].length)};
+  // Arrivals are in queue order. At elapsed time 0 we begin writing step 1.
+  // A fixed group can admit new replies only when every lane is free.
+  function schedule(lengths, continuous, slots = 2, arrivals = []) {
+    const lanes = Array.from({length:slots}, () => []), starts = [];
+    let next = 0;
+    for (let t = 0; next < lengths.length; t++) {
+      if (!continuous && lanes.some(row => row.length > t)) continue;
+      for (const row of lanes) {
+        if (next === lengths.length || (arrivals[next] ?? 0) > t) break;
+        if (row.length > t) continue;
+        starts.push(t + 1);
+        for (let j = 0; j < lengths[next]; j++) row[t + j] = letters[next];
+        next++;
+      }
+    }
+    return {lanes, starts, end: Math.max(...lanes.map(row => row.length))};
   }
 
   function timeline({lanes, starts, end}, continuous, step, total) {
     const writing = lanes.map(row => row[step - 1]).filter(Boolean);
-    const waiting = Array.from(letters).filter((_, i) => starts[i] > step);
+    const waiting = starts.map((start, i) => start > step ? letters[i] : '').filter(Boolean);
     const status = step > end ? 'All four replies finished.' :
       `Writing · ${writing.join(' + ')} &nbsp; Waiting · ${waiting.join(' + ') || 'none'}`;
     const cell = ch => ch ? `<span class="batch-${ch}">${ch}</span>` : '<span class="batch-empty"></span>';
@@ -37,6 +41,41 @@
       <p>${continuous ? 'Start the next reply in any free slot.' : 'Wait for both replies before starting a new pair.'}</p>
       <div class="batch-grid" role="img" aria-label="${description}">${columns}</div>
       <div class="batch-state">${status}</div>
+    </section>`;
+  }
+
+  const dinner = [...recipes, 'Tacos', 'Cake', 'Curry', 'Stew'];
+  const dinnerArrivals = [0, 0, 1, 2, 3, 5, 6, 8];
+  const dinnerLengths = [6, 2, 4, 3, 8, 2, 5, 3];
+  const rush = `<details class="batch-rush">
+    <summary>What if the requests arrive at different times?</summary>
+    <p>Eight diners ask for recipes over eight steps. Soup and Toast arrive together. Salad joins one step later. Change the number of slots and watch how long Salad waits.</p>
+    <div class="batch-line">
+      <div class="batch-slots">
+        <label class="batch-line" for="batch-slots">Slots for replies <b></b></label>
+        <input type="range" id="batch-slots" min="1" max="4" value="2">
+      </div>
+      <div class="batch-key"><span class="batch-queued"></span> Waiting <span class="batch-writing"></span> Writing</div>
+    </div>
+    <div class="batch-charts"></div>
+    <p class="batch-insight" role="status" aria-atomic="true"></p>
+  </details>`;
+
+  function dinnerChart(name, {starts, end}, total) {
+    const waits = starts.map((step, i) => step - 1 - dinnerArrivals[i]);
+    const average = waits.reduce((sum, n) => sum + n, 0) / dinner.length;
+    const rows = dinner.map((dish, i) => {
+      const wait = waits[i], start = starts[i] - 1, arrived = dinnerArrivals[i], length = dinnerLengths[i];
+      const block = (kind, at, n) => `<i class="batch-${kind}" style="grid-column:${at + 1}/span ${n}"></i>`;
+      return `<div class="batch-dish" role="img" aria-label="${dish} arrives at time ${arrived}, waits ${steps(wait)}, writes for ${steps(length)}, finishes at ${start + length}.">
+        ${dish}<div>${wait ? block('queued', arrived, wait) : ''}${block('writing', start, length)}</div>
+      </div>`;
+    }).join('');
+    return `<section class="batch-chart" style="--ticks:${total}">
+      <h3>${name}</h3>
+      <div class="batch-stats">Average wait <b>${average.toFixed(1)}</b> steps · Finish at <b>${end}</b></div>
+      ${rows}
+      <div class="batch-axis" aria-hidden="true"><span>0</span>Elapsed steps<span>${total}</span></div>
     </section>`;
   }
 
@@ -83,6 +122,7 @@
         </div>
       </div>
       <div class="batch-note">Both schedules use equal step times and skip the time to read prompts. <a href="#lab/batch-scheduler">Run the scheduler in Python →</a></div>
+      ${rush}
       ${roofline}
     </section>`;
     const find = selector => root.querySelector(selector);
@@ -123,6 +163,24 @@
     prev.onclick = () => { cursor.value = Number(cursor.value) - 1; compare(); };
     next.onclick = () => { cursor.value = Number(cursor.value) + 1; compare(); };
     preset(0);
+
+    const slots = find('#batch-slots');
+    function rushHour() {
+      const count = Number(slots.value);
+      find('[for="batch-slots"] b').textContent = count;
+      const fixed = schedule(dinnerLengths, false, count, dinnerArrivals);
+      const live = schedule(dinnerLengths, true, count, dinnerArrivals);
+      const total = Math.max(fixed.end, live.end);
+      find('.batch-charts').innerHTML = dinnerChart('Fixed groups', fixed, total) + dinnerChart('Continuous', live, total);
+      const lead = fixed.starts[2] - live.starts[2];
+      find('.batch-insight').textContent = count === 1 ?
+        `With one slot, every reply waits for the previous one. Both schedules take ${steps(fixed.end)}.` :
+        `Salad starts ${steps(lead)} earlier with continuous batching. ${count === 2 ?
+          'It takes Toast’s slot as soon as Toast finishes.' : 'A spare slot lets it start as soon as it arrives.'}
+          All eight replies finish in ${live.end} steps, saving ${steps(fixed.end - live.end)}.`;
+    }
+    slots.oninput = rushHour;
+    rushHour();
 
     function roof() {
       const chats = Number(find('#batch-size').value);

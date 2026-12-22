@@ -7,16 +7,28 @@
       tags:'H100 architecture CUDA tensor cores HBM PCIe NVLink streaming multiprocessor L2'},
     {id:'stream', name:'First token', title:'When will the answer appear?', lesson:'prefill-decode',
       desc:'Change the wait, then watch a recipe arrive one token at a time.',
-      tags:'latency timeline TTFT prefill decode streaming ITL'},
+      tags:'latency deadline timeline TTFT prefill decode streaming ITL'},
     {id:'memory', name:'Memory', title:'How many chats fit?', lesson:'kv-cache',
       desc:'Make the conversation longer and watch the GPU run out of room.',
-      tags:'KV cache weights quantization precision sharding parallelism'},
+      tags:'paged KV cache blocks weights quantization precision sharding parallelism'},
     {id:'batch', name:'Batching', title:'Why do short replies have to wait?', lesson:'batching',
       desc:'Compare two ways of sharing a GPU across four conversations.',
       tags:'continuous batching fixed throughput roofline bandwidth'},
+    {id:'compare', name:'Compare', title:'Which GPU would you choose?', lesson:'quantization',
+      desc:'Compare how seven GPUs read a prompt and write a reply. Try smaller weights.',
+      tags:'comparison L4 A100 H100 H200 B200 B300 precision bandwidth peak FLOPS'},
+    {id:'plan', name:'Sizing', title:'How many GPUs do we need?', lesson:'kv-cache',
+      desc:'Try four workloads and find the first limit on each GPU. How much memory and speed does each chat need?',
+      tags:'calculator context concurrency scale up out fleet sizing throughput capacity planning'},
+    {id:'serve', name:'Routing', title:'Where should the next chat go?', lesson:'parallelism',
+      desc:'Pick a server for the next request and see how waiting time changes the answer.',
+      tags:'router serving load balancing prefix caching benchmarking regions queue deployment'},
     {id:'surge', name:'Dinner rush', title:'Four minutes until help arrives', lesson:'parallelism',
       desc:'Practice an autoscaling interview with a recipe app and a sudden 7× spike.',
-      tags:'traffic burst scaling replicas overload queue admission control SLO capacity budget'}
+      tags:'traffic burst scaling replicas overload queue admission control SLO capacity budget'},
+    {id:'practice', name:'Practice', title:'Can you explain the trade-offs?', lesson:'prefill-decode',
+      desc:'Answer 19 questions on timing, hardware and serving decisions. Review the reasoning behind each answer.',
+      tags:'interview quiz questions troubleshooting calculations review'}
   ];
   const sources = [
     ['NVIDIA · H100 specifications', 'https://www.nvidia.com/en-us/data-center/h100/'],
@@ -197,6 +209,7 @@
           ${range('read','Read the prompt',100,1500,100,500)}
           ${range('count','Reply length',1,words.length,1,13)}
           ${range('speed','Writing speed',4,40,2,10)}
+          ${range('deadline','Time limit',100,10000,100,1500)}
           <button type="button" class="wordlink" data-reset>Reset example</button>
         </div>
         <div class="gpu-playback">
@@ -206,11 +219,13 @@
           <div class="gpu-timebar" aria-hidden="true"><i></i><i></i><i></i><em></em></div>
           <div class="gpu-key"></div>
           <div class="gpu-result" role="status"></div>
+          <div class="gpu-deadline" role="status"></div>
         </div>
       </div>
       <details><summary>What makes the first token late?</summary>
         <p>${explain('A long queue delays the start. A long prompt can also take more time to read. This reading stage, called prefill, produces the first token. Each decode step uses earlier tokens to write the next one.')}</p>
         <p>Try a one-token answer. Changing writing speed has no effect because there are no gaps left. This example leaves out network travel and uses even gaps between tokens.</p>
+        <p>With a deadline, get the first token on screen sooner to leave more writing time. You can also write faster or ask for a shorter answer. Each green block represents a word that arrived on time.</p>
         <a href="#lab/token-timing">Measure two streams in Python →</a>
       </details>`;
     const find = s => root.querySelector(s);
@@ -236,6 +251,13 @@
       speed = slider(root,'speed',v=>v+' tokens/s');
       first = wait + read;
       duration = first + (count-1)*1000/speed;
+      const deadline=slider(root,'deadline',seconds);
+      const onTime=deadline<first?0:Math.min(count,1+Math.floor((deadline-first)*speed/1000));
+      const dots=words.slice(0,count).map((_,i)=>`<i class="${i<onTime?'early':'late'}"></i>`).join('');
+      find('.gpu-deadline').innerHTML=`<b>${onTime} of ${count} by ${seconds(deadline)}</b>
+        <div aria-hidden="true">${dots}</div>
+        ${onTime===0?'Still waiting for the first token.':onTime===count?'The whole answer fits.':'Try a shorter reply or a faster start.'}
+        Including the initial wait, the full reply averages ${(count*1000/duration).toFixed(1)} tokens/s.`;
       const lengths=[wait,read,duration-first];
       Array.from(root.querySelectorAll('.gpu-timebar i')).forEach((el,i)=>el.style.width=100*lengths[i]/duration+'%');
       find('.gpu-key').innerHTML=['Queue','Prefill','Decode'].map((s,i)=>`<span>${s} <b>${seconds(lengths[i])}</b></span>`).join('');
@@ -270,6 +292,20 @@
   const choice = (id,title,options) => `<label class="gpu-choice">${title}
     <select id="gpu-${id}">${options.map(([val,name])=>`<option value="${val}">${name}</option>`).join('')}</select>
   </label>`;
+  function pages(root) {
+    const input=root.querySelector('#gpu-page-count');
+    function fill() {
+      const n=slider(root,'page-count',number);
+      const blocks=Math.ceil(n/16), unused=blocks*16-n;
+      root.querySelector('.gpu-blocks').innerHTML=Array.from({length:4},(_,row)=>
+        `<div class="${row>=blocks?'unallocated':''}"><span>${row+1}</span>
+        ${Array.from({length:16},(_,i)=>`<i class="${16*row+i<n?'used':''}"></i>`).join('')}</div>`).join('');
+      root.querySelector('.gpu-block-summary').textContent=
+        `${n===1?'1 token occupies':n+' tokens occupy'} ${blocks} ${blocks===1?'block':'blocks'} with ${unused} spare ${unused===1?'slot':'slots'}. Reserving all four up front would leave ${64-n} empty.`;
+    }
+    input.oninput=fill;
+    fill();
+  }
   function memory(root,{explain}) {
     root.innerHTML = `<p class="gpu-lead">${explain('One copy of the weights serves every chat. Each conversation needs its own KV cache to remember earlier tokens.')}</p>
       <div class="gpu-stage gpu-compare">
@@ -295,6 +331,16 @@
           <div class="gpu-result" role="status" aria-atomic="true"></div>
         </div>
       </div>
+      <section class="gpu-prediction">
+        <div><div class="eyebrow">Zoom in · One chat</div>
+          <h2>Why allocate in blocks?</h2>
+          <p>Imagine a chat that could grow to 64 tokens. The server gives it 16 slots at a time. Try moving from 16 to 17. Free blocks can go to someone else.</p>
+          ${range('page-count','Tokens so far',1,64,1,17)}
+        </div>
+        <div><div class="gpu-blocks" aria-hidden="true"></div>
+          <p class="gpu-block-summary" role="status"></p>
+          <p class="small">${explain('PagedAttention lets the GPU read these blocks in order even if they sit in different parts of memory.')}</p></div>
+      </section>
       <details><summary>Where do the numbers come from?</summary>
         <p class="gpu-math"></p>
         <p>B means billion. We use decimal GB and reserve 3 GB on each GPU for the runtime and temporary work. Both example models have eight KV heads, each 128 numbers wide. Keys and values stay at 16 bits even when weights shrink.</p>
@@ -337,6 +383,7 @@
     const reset=()=>preset([8,16,24,1,8,4096]);
     find('[data-reset]').onclick=reset;
     find('[data-big]').onclick=()=>preset([70,16,80,1,8,4096]);
+    pages(root);
     reset();
   }
 
@@ -361,8 +408,9 @@
         ${sources.map(external).join('')}
       </details>
     </div>`;
-    const render={chip:map,stream,memory,batch:window.mountGpuBatch,surge:window.mountGpuSurge};
-    return render[current.id](main.querySelector('.gpu-content'),helpers) || (()=>{});
+    const render={chip:map,stream,memory,batch:window.mountGpuBatch,compare:window.mountGpuCompare,
+      plan:window.mountGpuPlan,serve:window.mountGpuServe,surge:window.mountGpuSurge,practice:window.mountGpuPractice};
+    return render[current.id](main.querySelector('.gpu-content'),{...helpers,range,slider}) || (()=>{});
   }
   window.gpuGuide={mount,stops,sources};
 })();

@@ -1,7 +1,7 @@
 {
   "name": "Virag Tripathi",
   "title": "Principal, AI Ecosystems Engineer",
-  "summary": "Customer-facing technical leader in sales engineering, field engineering, and applied AI. Designs and delivers solutions with customers and partners from discovery through proofs of concept to production. Open source contributor to Apache Fineract, Debezium, and CockroachDB’s SQLAlchemy dialect.",
+  "summary": "Customer-facing technical leader in sales engineering, field engineering, and applied AI. Designs and delivers solutions with customers and partners from discovery through proofs of concept to production. Open source contributor to several Apache projects, Debezium, and CockroachDB ecosystem.",
   "contributions": {
     "Debezium source connector": "https://github.com/debezium/debezium-connector-cockroachdb/pull/1",
     "JDBC sink": "https://github.com/debezium/debezium/pull/7570",
