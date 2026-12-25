@@ -369,6 +369,64 @@ console.log('PASS: malformed progress recovery and in-session progress with bloc
   console.log('PASS: direct routes, search, story, intro, lesson and interview narration');
 }
 
+// A glossary deep link should lead to the experiment regardless of spelling.
+{
+  const {ctx,go,one,all}=launch();
+  const term=ctx.lessons.find(l=>l.id==='evals').terms.findIndex(t=>t[0]==='Hill climbing');
+  const url='#lesson/evals/evals-'+term;
+  for(const spelling of ['hillclimbing','hill climbing','hill-climbing']){
+    go('#glossary');
+    one('#filter').value=spelling;
+    one('#filter').oninput();
+    assert.ok(one('#dictionary a[href="'+url+'"]'));
+    one('#searchbtn').click();
+    one('#q').value=spelling;
+    one('#q').oninput();
+    assert.equal(one('#hits a').getAttribute('href'),url);
+    assert.ok(one('#hits a[href="#hill-climbing"]'));
+  }
+  for(const id of [url,'#lesson/evals','#lesson/validation','#lesson/prompt-design','#lesson/supermarket-rag',
+      '#workshop','#chapter/foundations','#chapter/production']){
+    go(id);
+    assert.ok(one('main a[href="#hill-climbing"]'),id);
+  }
+  go('#hill-climbing');
+  const score=()=>Number(one('.hill-score strong').textContent);
+  const step=()=>one('[data-hill-step]').click();
+  const finish=()=>one('[data-hill-finish]').click();
+  const start=k=>all('.hill-points button')[k-1].click();
+  assert.equal(score(),58);
+  step();
+  assert.equal(score(),70);
+  finish();
+  assert.equal(score(),82);
+  assert.equal(one('.hill-result h2').textContent,'Local maximum');
+  assert.ok(one('[data-hill-finish]').disabled);
+  assert.match(one('.hill-trail').textContent,/58 → 70 → 82/);
+  step();
+  assert.equal(score(),79);
+  finish();
+  assert.match(one('.hill-result h2').textContent,/Global maximum/);
+  assert.equal(score(),94);
+  one('[data-hill-random]').click();
+  assert.ok(score()<94);
+  assert.match(one('.hill-best').textContent,/94\/100/);
+  const endScores=[82,82,82,82,94,94,94,94,94];
+  for(const mode of [0,1]){
+    one('[data-hill-case="'+mode+'"]').click();
+    endScores.forEach((expected,i)=>{
+      start(i+1);
+      finish();
+      assert.equal(score(),expected);
+      assert.equal(all('.hill-points [aria-pressed="true"]').length,1);
+      if(mode===1&&i<4)assert.match(one('.hill-result h2').textContent,/plateau/);
+    });
+  }
+  one('[data-hill-reset]').click();
+  assert.match(one('.hill-best').textContent,/58\/100/);
+  console.log('PASS: hill climbing search, step choices, both landscapes, restarts and best score');
+}
+
 // The GPU playground shares the router, glossary and search with the course.
 {
   const {ctx,go,one,all}=launch();

@@ -82,6 +82,8 @@ Serve the repository over HTTP for the browser Python worker. Open /ai/ and pres
 
 [From numbers to ChatGPT](ai/index.html#chatbot) is an interactive nine-scene guide. Edit the captions and lesson links in `ai/chatbot-scenes.js` and the exercises in `ai/chatbot.js`.
 
+[Hill climbing in practice](ai/index.html#hill-climbing) explores how the number of passages affects an assistant’s answers on 100 simulated questions. Try both score patterns in `ai/hill-climbing.js` and compare starting points. The glossary definitions live with the evaluation lesson in `ai/content/production.js`.
+
 [Why neurons need a bend](ai/index.html#activations) uses a pond and a surrounding trail to show how nonlinear activations change a decision boundary. Its five captions are in `ai/activation-scenes.js`. The plots and training steps in `ai/activations.js` use the same 32 synthetic points. Training keeps the hidden units fixed and updates the final weight and bias.
 
 Both guides use `ai/visual-guide.js` for narration, timed captions and playback controls. Each scene also works at the reader’s pace. Keep “AI” together in recording scripts so Kokoro pronounces the first letter correctly. Device speech uses a separate pronunciation rule in `ai/voice.js`.

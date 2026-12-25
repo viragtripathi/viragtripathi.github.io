@@ -59,11 +59,18 @@ window.lessons.push(...[
       ['Test case', 'One task with enough information to decide whether the answer is right. For example, a bike returned 12 minutes into a 15-minute grace period should have no late fee.'],
       ['Ground truth', 'The verified facts used to check a prediction or answer, such as the recorded return time and the fee the shop actually charged.'],
       ['Failure mode', 'A particular way a system can go wrong. Finding the wrong policy and misreading the right one call for different fixes.'],
-      ['Repeatability', 'How consistently the system gets the same result when you repeat a test under the same conditions.']
+      ['Repeatability', 'How consistently the system gets the same result when you repeat a test under the same conditions.'],
+      ['Hill climbing', 'A search method that tries small changes and keeps a change if it improves the score. Repeat until no neighboring choice scores higher. AI teams also say they’re “hill climbing on evals” when they use repeated tests to guide improvements to prompts, tools or models.'],
+      ['Local search', 'A way to explore choices by making small changes to the current one. If you retrieve three passages, the next choices to try might be two or four.'],
+      ['Local maximum', 'A choice that scores at least as well as every neighbor. Three passages might beat two and four, even if eight would work better.'],
+      ['Global maximum', 'The highest score among all the choices in the search. More than one choice can share it.'],
+      ['Plateau', 'A flat part of a search where several neighboring choices earn the same score. A rule that only accepts improvements can stop here.'],
+      ['Random restart', 'Starting a new search from a randomly chosen point and keeping the best result across attempts. Another start can lead to a higher peak.']
     ],
     quiz: ['An assistant is correct on 95 of 100 cases but misses four of ten weekend cases. What should you report?', ['95% alone', '40% weekend accuracy', '95% overall and 60% on weekends, with the sample sizes'], 2, 'Six of ten weekend answers were right. The slice reveals a problem that the larger weekday group hides.'],
     sources: [
       ['OpenAI · Evaluation best practices', 'https://developers.openai.com/api/docs/guides/evaluation-best-practices'],
+      ['UC Berkeley CS 188 · Local search and hill climbing', 'https://inst.eecs.berkeley.edu/~cs188/textbook/search/local.html'],
       ['Anthropic · Evaluating agents', 'https://www.anthropic.com/research/demystifying-evals-for-ai-agents']
     ]
   },

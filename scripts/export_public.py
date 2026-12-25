@@ -54,6 +54,7 @@ PUBLIC_FILES = (
     'ai/python-worker.js',
     'ai/sims.css',
     'ai/sims.js',
+    'ai/hill-climbing.js', 'ai/hill-climbing.css',
     'ai/sun.svg',
 
     'work/debezium-explainer.html', 'assets/debezium-explainer.css', 'assets/debezium-explainer.js',

@@ -208,11 +208,13 @@ const chapterIntros={
 };
 const gpuRow=()=>row('gpu','↗','GPU inference playground','Explore the chip, stream a recipe and handle a dinner rush.')+
   row('gpu/plan','↗','GPU sizing calculator','Estimate how many GPUs can serve your chats at the speed you want.');
+const hillRow=()=>row('hill-climbing','↗','Hill climbing in practice','Tune a search setting and see why the first peak can fool you.');
 function chapter(t){
   const intro=chapterIntros[t.id], explain=explainOn(t,[intro],t.list);
   main.innerHTML=page(back('chapters','All chapters')+' / '+pad(t.n+1),t.title,explain(intro),`${termHelp}
     <div class="inline block">${btn('lesson/'+(t.list.find(x=>!done(x.id))||t.list[0]).id,'Start chapter',true)}${btn('play/'+t.id,t.game,false,'play')}${btn('labs/'+t.id,'Python labs',false,'code')}</div>
     ${t.id==='inference'?gpuRow():''}
+    ${t.id==='foundations'||t.id==='production'?hillRow():''}
     <div class="rows">${t.list.map(lessonRow).join('')}</div>`,true);
 }
 function playIntro(){
@@ -286,6 +288,7 @@ function reader(l,termId) {
   const gpuStep=window.gpuGuide.stops.find(step=>step.lesson===l.id);
   const term=definitions.byId.get(termId);
   const selected=term?.l===l?term:null;
+  const hillTerm=selected && window.hillClimbing.terms.includes(selected.name);
   const t=track(l.track),ix=lessons.indexOf(l),following=lessons[ix+1],lab=labs.find(b=>b.lesson===l.id),lens=lenses[l.id];
   save(()=>{state.last=l.id});
   const explain=explainOn(l,[l.title,l.question,l.lead,l.example,l.steps,l.bridge,l.pitfall,l.quiz[0],l.quiz[1]],[l]);
@@ -293,7 +296,8 @@ function reader(l,termId) {
    <div class="inline"><button class="chip" id="listen">Listen</button><button class="chip" id="save"></button></div></div>
    <div class="columns"><article><p class="eyebrow">Lesson ${pad(ix+1)} / 36</p><h1>${esc(l.title)}</h1>
    ${selected?`<div class="selected-term"><span class="eyebrow">From the glossary</span>
-     <h2>${esc(selected.name)}</h2><p>${definitions.render(selected.meaning,l,selected.id)}</p></div>`:''}
+     <h2>${esc(selected.name)}</h2><p>${definitions.render(selected.meaning,l,selected.id)}</p>
+     ${hillTerm?btn('hill-climbing','Try hill climbing',false,'play'):''}</div>`:''}
    <h2 class="lesson-question">${esc(l.question)}</h2><p class="lead">${explain(l.lead)}</p>${termHelp}
    <div class="callout"><span class="eyebrow">Picture this</span>
      ${l.wordSwap?`<div class="inline between word-swap"><strong id="sentence" aria-live="polite" aria-atomic="true">${esc(l.wordSwap[0])}</strong>
@@ -302,6 +306,10 @@ function reader(l,termId) {
    <details><summary>Terms in this lesson (${l.terms.length})</summary><dl>${l.terms.map(([a,b],i)=>`<dt>${esc(a)}</dt><dd>${definitions.render(b,l,l.id+'-'+i)}</dd>`).join('')}</dl></details>
    ${l.steps.map(([h,p],j)=>`<h2>${esc(h)}</h2><p>${explain(p)}</p>${l.id===t.target&&j===1?'<div id="experiment"></div>':''}`).join('')}
    ${gpuStep?btn('gpu/'+gpuStep.id,'GPU playground · '+gpuStep.name,false,'play'):''}
+   ${l.id==='evals'&&!hillTerm?`<div class="callout"><span class="eyebrow">From an eval to a better answer</span>
+     <p>${explain('A team might try a shorter prompt, rerun the same cases and keep the change if it helps. This is one way to use hill climbing. What if the next useful change makes the score worse at first?')}</p>
+     ${btn('hill-climbing','Try hill climbing',false,'play')}</div>`:''}
+   ${['validation','prompt-design','supermarket-rag'].includes(l.id)?btn('hill-climbing','Tune a setting with hill climbing',false,'play'):''}
    ${l.id==='neural-networks'?btn('activations','Try the ReLU experiment',true,'play'):''}
    <div class="box"><span class="eyebrow">From enterprise engineering</span>${explain(l.bridge)}</div>
    <h2>What can go wrong?</h2><p>${explain(l.pitfall)}</p>
@@ -351,7 +359,7 @@ function showBookmark(id){
 }
 main.addEventListener('sim-complete',e=>{mark('games',e.detail.track);chord()});
 function workshop(t){
-  if(!t){main.innerHTML=page('Experiment library','Playground','Try a challenge. Change one thing at a time and watch the result.',tracks.map(t=>row('play/'+t.id,pad(t.n+1),t.game,t.title,state.games.includes(t.id))).join('')+gpuRow(),true);return}
+  if(!t){main.innerHTML=page('Experiment library','Playground','Try a challenge. Change one thing at a time and watch the result.',tracks.map(t=>row('play/'+t.id,pad(t.n+1),t.game,t.title,state.games.includes(t.id))).join('')+hillRow()+gpuRow(),true);return}
   const l=lesson(t.target);
   const explain=explainOn(l,[t.title,t.desc,l.lead,l.steps],[l]);
   main.innerHTML=page(back('workshop','Playground'),t.title,explain(t.desc),`${termHelp}<div id="experiment"></div><div class="between inline block">${btn('lesson/'+t.target,'Read the lesson',false,'book')}${btn('play/'+tracks[(t.n+1)%6].id,'Next experiment',true)}</div>`,true);
@@ -678,6 +686,7 @@ for(const t of terms)index('Glossary',t.name,t.meaning,termPath(t),t.l.title);
 index('Visual guide','From numbers to ChatGPT','Watch how a neural network learns to answer a question.','chatbot',window.chatbotScenes.map(s=>s.text).join(' '));
 index('Visual guide','Why neurons need a bend','Separate a pond from a trail with ReLU, then train the model.','activations',JSON.stringify(window.activationScenes)+' nonlinear activation functions decision boundary gradient descent');
 for(const step of window.gpuGuide.stops)index('GPU inference playground',step.title,step.desc,'gpu/'+step.id,step.name+' '+step.tags);
+index('Experiment','Hill climbing in practice','Tune retrieval, climb to a local maximum and try another starting point.','hill-climbing','hillclimbing hillclimb evals prompts top-k local optimum global optimum '+window.hillClimbing.terms.join(' '));
 index('Guide','Python essentials','16 everyday concepts, shortcuts and common mistakes','python');
 for(const t of pythonTopics)index('Python tip',t.title,t.tip,'python/'+t.id,Object.values(t).join(' '));
 for(const l of labs)index('Python lab',l.title,l.lead,'lab/'+l.id,JSON.stringify(l));
@@ -717,7 +726,7 @@ function route(){
   if(panel.open)panel.close();
   if(finder.open)finder.close();if(tour.open)tour.close();
   const [name,id='',termId]=(location.hash.slice(1)||'home').split('/');
-  const group=({gpu:'chapters',chapter:'chapters',lesson:'chapters',workshop:'chapters',play:'chapters',mock:'interviews',sprint:'interviews',flash:'glossary',lab:'labs',python:'labs'})[name]||name;
+  const group=({'hill-climbing':'chapters',gpu:'chapters',chapter:'chapters',lesson:'chapters',workshop:'chapters',play:'chapters',mock:'interviews',sprint:'interviews',flash:'glossary',lab:'labs',python:'labs'})[name]||name;
   $$('nav a').forEach(a=>{if(a.hash==='#'+group)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(name==='home')home();
   else if(name==='chapters')chapters();
@@ -731,6 +740,11 @@ function route(){
   else if(name==='mock'&&interviews.some(x=>x.id===id))mock(interviews.find(x=>x.id===id));
   else if(name==='glossary')glossary(track(id)?id:'');
   else if(name==='flash')flash(id==='saved'||track(id)?id:'');
+  else if(name==='hill-climbing'){
+    const evals=lesson('evals');
+    const explain=explainOn(evals,[window.hillClimbing.terms,'gradient descent top-k validation set test set prompt regression test overfitting']);
+    window.hillClimbing.mount(main,{explain,lookup,back,btn,external,sources:evals.sources});
+  }
   else if(name==='gpu'){
     const t=track('inference');
     const explain=explainOn(t,['token weights p95 latency'],t.list);
