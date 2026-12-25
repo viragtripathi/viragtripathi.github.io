@@ -13,7 +13,7 @@ for (const file of [...scripts,'python-worker.js']) {
   const script=new vm.Script(read(file),{filename:file});
   if(file.startsWith('content/')||file==='definitions.js'||file.endsWith('-scenes.js')) script.runInNewContext(ctx);
 }
-const { lessons, labs, interviews, pythonTopics, chatbotScenes, activationScenes }=ctx;
+const { lessons, labs, interviews, pythonTopics, chatbotScenes, llmScenes, activationScenes }=ctx;
 const count=(items,key)=>new Set(items.map(key)).size;
 for(const group of [lessons,labs,interviews,pythonTopics]){
   assert.equal(count(group,x=>x.id),group.length);
@@ -22,7 +22,8 @@ for(const group of [lessons,labs,interviews,pythonTopics]){
 assert.equal(lessons.length,36);
 assert.equal(chatbotScenes.length,9);
 assert.equal(activationScenes.length,5);
-const scenes=[...chatbotScenes,...activationScenes];
+assert.equal(llmScenes.length,8);
+const scenes=[...chatbotScenes,...llmScenes,...activationScenes];
 assert.equal(count(scenes,s=>s.key),scenes.length);
 const lessonIds=new Set(lessons.map(l=>l.id));
 for(const scene of scenes){
@@ -98,12 +99,12 @@ const clips=[
   ...interviews.flatMap(x=>['prompt-'+x.id+'.mp3','followup-'+x.id+'.mp3']),
   ...scenes.map(s=>'story-'+s.key+'.mp3')
 ];
-assert.equal(clips.length,116);
+assert.equal(clips.length,124);
 const audio=path.join(project,'audio');
 // Compare directory entries so a case mismatch is caught even on macOS.
 const available=new Set(fs.readdirSync(audio,{withFileTypes:true})
   .filter(entry=>entry.isFile()).map(entry=>entry.name));
 const missing=clips.filter(name=>!available.has(name)||!fs.statSync(path.join(audio,name)).size);
 assert.deepEqual(missing,[],'Missing or empty narration in ai/audio: '+missing.join(', '));
-console.log(`PASS: ${chatbotScenes.length} chatbot scenes, ${activationScenes.length} activation scenes and ${clips.length} narration clips`);
+console.log(`PASS: ${chatbotScenes.length} chatbot scenes, ${llmScenes.length} LLM scenes, ${activationScenes.length} activation scenes and ${clips.length} narration clips`);
 console.log(`PASS: ${lessons.length} lessons, ${terms.length} terms, ${pythonTopics.length} Python topics, ${labs.length} notebook labs, ${interviews.length} interview cases`);

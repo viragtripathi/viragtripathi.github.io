@@ -323,13 +323,26 @@ console.log('PASS: malformed progress recovery and in-session progress with bloc
   }
   go('#home');
   assert.equal(one('.guide-link').getAttribute('href'),'#chatbot');
+  assert.ok(one('.guide-link[href="#llm"]'));
   one('#searchbtn').click();
+  one('#q').value='karpathy';
+  one('#q').oninput();
+  assert.ok(one('#hits a[href="#llm"]'));
   one('#q').value='chatgpt';
   one('#q').oninput();
   assert.ok(one('#hits a[href="#chatbot"]'));
   one('#q').value='activation functions';
   one('#q').oninput();
   assert.ok(one('#hits a[href="#activations"]'));
+  for(const route of ['#chapter/foundations','#chapter/models','#lesson/ai-ml-genai','#lesson/model-training']){
+    go(route);
+    assert.ok(one('main a[href="#llm"]'),route);
+  }
+  go('#lesson/ai-ml-genai/ai-ml-genai-8');
+  assert.ok(one('.selected-term a[href="#llm"]'));
+  go('#llm');
+  assert.equal(one('h1').textContent,'What is an LLM?');
+  assert.ok(one('.llm-ticket'));
   go('#lesson/neural-networks');
   assert.ok(one('article a[href="#activations"]'));
   go('#activations');

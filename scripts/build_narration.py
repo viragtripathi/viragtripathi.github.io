@@ -40,11 +40,12 @@ for (const x of context.window.interviews) {
   clips['prompt-'+x.id] = x.prompt;
   clips['followup-'+x.id] = x.followup;
 }
-for (const story of ['ai/chatbot-scenes.js','ai/activation-scenes.js']) {
+for (const story of ['ai/chatbot-scenes.js','ai/activation-scenes.js','ai/llm-scenes.js']) {
   vm.runInContext(fs.readFileSync(story, 'utf8'), context, {filename:story});
 }
-for (const s of [...context.window.chatbotScenes, ...context.window.activationScenes]) {
+for (const s of [...context.window.chatbotScenes, ...context.window.activationScenes, ...context.window.llmScenes]) {
   clips['story-'+s.key] = s.text.replaceAll('ChatGPT','Chat G P T')
+    .replaceAll('pretraining','pre-training')
     .replaceAll('ReLU', 'ree loo')
     .replaceAll('an ID','an I D').replaceAll('That ID','That I D');
 }

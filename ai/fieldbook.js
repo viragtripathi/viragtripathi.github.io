@@ -176,6 +176,7 @@ function home(){
     <p>Learn how AI works, from first principles to production. Explore live simulations, run Python labs, and practice real-world interviews.</p>
     <div class="inline">${btn('lesson/'+next.id,state.last?'Resume learning':'Start learning',true)}<button id="intro" class="btn">${icon('play',16,true)} Play intro</button></div>
     <div class="guide-links"><a class="guide-link" href="#chatbot">${icon('play',15,true)} From numbers to ChatGPT · 80 sec</a>
+    <a class="guide-link" href="#llm">${icon('play',15,true)} What is an LLM? · 1 min 44 sec</a>
     <a class="guide-link" href="#activations">${icon('play',15,true)} Why neurons need a bend · 53 sec</a>
     <a class="guide-link" href="#gpu">${icon('play',15,true)} GPU inference playground</a></div>
   </div></div>
@@ -214,6 +215,7 @@ function chapter(t){
   main.innerHTML=page(back('chapters','All chapters')+' / '+pad(t.n+1),t.title,explain(intro),`${termHelp}
     <div class="inline block">${btn('lesson/'+(t.list.find(x=>!done(x.id))||t.list[0]).id,'Start chapter',true)}${btn('play/'+t.id,t.game,false,'play')}${btn('labs/'+t.id,'Python labs',false,'code')}</div>
     ${t.id==='inference'?gpuRow():''}
+    ${t.id==='models'||t.id==='foundations'?row('llm','↗','What is an LLM?','Follow one flight from a predicted gate to a checked answer.'):''}
     ${t.id==='foundations'||t.id==='production'?hillRow():''}
     <div class="rows">${t.list.map(lessonRow).join('')}</div>`,true);
 }
@@ -297,6 +299,7 @@ function reader(l,termId) {
    <div class="columns"><article><p class="eyebrow">Lesson ${pad(ix+1)} / 36</p><h1>${esc(l.title)}</h1>
    ${selected?`<div class="selected-term"><span class="eyebrow">From the glossary</span>
      <h2>${esc(selected.name)}</h2><p>${definitions.render(selected.meaning,l,selected.id)}</p>
+     ${selected.name==='Large language model (LLM)'?btn('llm','Watch the LLM introduction',false,'play'):''}
      ${hillTerm?btn('hill-climbing','Try hill climbing',false,'play'):''}</div>`:''}
    <h2 class="lesson-question">${esc(l.question)}</h2><p class="lead">${explain(l.lead)}</p>${termHelp}
    <div class="callout"><span class="eyebrow">Picture this</span>
@@ -306,6 +309,7 @@ function reader(l,termId) {
    <details><summary>Terms in this lesson (${l.terms.length})</summary><dl>${l.terms.map(([a,b],i)=>`<dt>${esc(a)}</dt><dd>${definitions.render(b,l,l.id+'-'+i)}</dd>`).join('')}</dl></details>
    ${l.steps.map(([h,p],j)=>`<h2>${esc(h)}</h2><p>${explain(p)}</p>${l.id===t.target&&j===1?'<div id="experiment"></div>':''}`).join('')}
    ${gpuStep?btn('gpu/'+gpuStep.id,'GPU playground · '+gpuStep.name,false,'play'):''}
+   ${(l.id==='ai-ml-genai'||l.id==='model-training')&&selected?.name!=='Large language model (LLM)'?btn('llm','What is an LLM?',true,'play'):''}
    ${l.id==='evals'&&!hillTerm?`<div class="callout"><span class="eyebrow">From an eval to a better answer</span>
      <p>${explain('A team might try a shorter prompt, rerun the same cases and keep the change if it helps. This is one way to use hill climbing. What if the next useful change makes the score worse at first?')}</p>
      ${btn('hill-climbing','Try hill climbing',false,'play')}</div>`:''}
@@ -664,6 +668,7 @@ function sources(){
     ['Baseten · LLM inference and performance','https://www.baseten.co/blog/llm-transformer-inference-guide/'],
     ['OpenAI · Forward deployed engineering','https://openai.com/business/forward-deployed-engineering/'],
     ...window.gpuGuide.sources,
+    ['Andrej Karpathy · Intro to Large Language Models',window.llmTalk],
     ...Object.values(lenses).map(l=>l.slice(2)),
     ['Pyodide · Python in the browser','https://pyodide.org/en/0.27.7/']
   ];
@@ -684,6 +689,7 @@ for(const t of tracks){index('Chapter',t.title,t.desc,'chapter/'+t.id);index('Ex
 for(const l of lessons)index('Lesson',l.title,l.lead,'lesson/'+l.id,JSON.stringify([l,lenses[l.id]]));
 for(const t of terms)index('Glossary',t.name,t.meaning,termPath(t),t.l.title);
 index('Visual guide','From numbers to ChatGPT','Watch how a neural network learns to answer a question.','chatbot',window.chatbotScenes.map(s=>s.text).join(' '));
+index('Visual guide','What is an LLM?','An introduction to large language models inspired by Andrej Karpathy’s talk.','llm','intro to llms llm os '+JSON.stringify(window.llmScenes));
 index('Visual guide','Why neurons need a bend','Separate a pond from a trail with ReLU, then train the model.','activations',JSON.stringify(window.activationScenes)+' nonlinear activation functions decision boundary gradient descent');
 for(const step of window.gpuGuide.stops)index('GPU inference playground',step.title,step.desc,'gpu/'+step.id,step.name+' '+step.tags);
 index('Experiment','Hill climbing in practice','Tune retrieval, climb to a local maximum and try another starting point.','hill-climbing','hillclimbing hillclimb evals prompts top-k local optimum global optimum '+window.hillClimbing.terms.join(' '));
@@ -751,6 +757,7 @@ function route(){
     cleanup=window.gpuGuide.mount(main,id,{icon,explain,lookup,external});
   }
   else if(name==='activations')cleanup=window.mountActivations(main,icon);
+  else if(name==='llm')cleanup=window.mountLLM(main,icon);
   else if(name==='chatbot')cleanup=window.mountChatbot(main,icon);
   else if(name==='progress')progress();
   else if(name==='sources')sources();

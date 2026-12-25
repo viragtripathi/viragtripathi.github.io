@@ -178,7 +178,9 @@ window.lessons.push(
       ['Outcome grader', 'A check that measures what a task actually achieved. For a refund, it can count the payments and check the amount in the store’s records.'],
       ['Retry', 'Another attempt to carry out the same request after a delay or failure. If the first request might have worked, check before repeating it.'],
       ['Idempotency', 'Repeating a request has the same intended effect as doing it once. Setting a shopping cart quantity to 2 twice still leaves 2 items in the cart.'],
-      ['Deduplication', 'Recognizing repeated copies of the same item or request and keeping or acting on just one of them.']
+      ['Deduplication', 'Recognizing repeated copies of the same item or request and keeping or acting on just one of them.'],
+      ['Jailbreak', 'An attempt to get a model to bypass its safeguards. Applications need their own permission checks even when the model normally refuses such requests.'],
+      ['Data poisoning', 'Deliberately corrupting data that a model learns from or an app later retrieves. An example is planting false policies in a collection of support documents.']
     ],
     quiz: ['The payment request timed out after submission. Which response protects the customer and the business?', ['Submit a new refund under a different ID.', 'Check the provider’s record and reuse the original key only where safe retries are supported.', 'Mark the refund failed and erase the pending entry.'], 1, 'A timeout leaves the external outcome uncertain. Reconciliation and supported deduplication preserve the original intent.'],
     sources: [['OWASP · Prompt injection', 'https://genai.owasp.org/llmrisk/llm01-prompt-injection/'], ['AWS · Transactional outbox', 'https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html'], ['Stripe · Idempotent requests', 'https://docs.stripe.com/api/idempotent_requests'], ['claude.dev · Verification with evidence', 'https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/']]

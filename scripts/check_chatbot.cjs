@@ -70,7 +70,8 @@ const ctx = vm.createContext({
 ctx.window=ctx;
 for (const tag of all('script[src]')) {
   const file=tag.getAttribute('src');
-  if (['../assets/music.js','voice.js','visual-guide.js','chatbot-scenes.js','chatbot.js','activation-scenes.js','activations.js'].includes(file))
+  if (['../assets/music.js','voice.js','visual-guide.js','chatbot-scenes.js','chatbot.js',
+       'activation-scenes.js','activations.js','llm-scenes.js','llm.js'].includes(file))
     vm.runInContext(read(file),ctx,{filename:file});
 }
 const mount = () => ctx.mountChatbot(one('main'),()=>'');
@@ -356,3 +357,98 @@ assert.ok(player.paused && !playing());
 stopPond();
 assert.ok(!ducked && !timers.size);
 console.log('PASS: activation guide boundaries, slopes, gradient steps, reset, narration and reduced motion');
+
+// The Flight 42 guide uses the shared player with controls specific to each scene.
+document.body.classList.remove('still');
+const stopLLM=ctx.mountLLM(one('main'),()=>'');
+const talk='https://www.youtube.com/watch?v=zjkBMFhNj_g';
+assert.equal(all('.scene-list button').length,8);
+assert.ok(one('.film-sources a[href="'+talk+'"]'));
+assert.ok(one('.film-after a[href="#chatbot"]'));
+assert.equal(text('.llm-files .lit b'),'Weights');
+const codeButton=one('[data-act="part=code"]');
+codeButton.focus();
+act('part=code');
+assert.equal(document.activeElement,one('[data-act="part=code"]'));
+assert.equal(pressed('[data-act="part=code"]'),'true');
+assert.equal(text('.llm-files .lit b'),'Run code');
+step(1);
+assert.equal(text('.llm-measure b'),'140 GB');
+act('bits=8');
+assert.equal(text('.llm-measure b'),'70 GB');
+act('size=7');
+assert.equal(text('.llm-measure b'),'7 GB');
+step(2);
+for(let i=0;i<4;i++)act('advance');
+assert.deepEqual(all('.llm-tokens b').map(b=>b.textContent),['boards','at','gate','B6']);
+assert.equal(text('.llm-tokens'),'Flight 42 boards at gate B6.');
+act('alternative');
+assert.match(text('.llm-tokens'),/C2\.$/);
+assert.match(text('.llm-label'),/Unverified/);
+act('advance');
+assert.equal(all('.llm-tokens b').length,0);
+step(3);
+assert.equal(text('.llm-chat .llm-overline'),'Base model');
+act('stage=1');
+assert.equal(text('.llm-chat .llm-overline'),'After examples');
+act('stage=2');
+assert.equal(text('.llm-chat .llm-overline'),'Human feedback');
+step(4);
+play();
+const compute=one('.figure-actions input[name="power"]');
+const initialLoss=Number(text('.llm-focus div:last-child b'));
+compute.value='5';
+compute.dispatchEvent(new dom.Event('input',{bubbles:true}));
+assert.ok(!playing() && player.paused && !timers.size);
+assert.equal(one('.figure-actions input'),compute);
+assert.equal(compute.getAttribute('aria-valuetext'),'32 times');
+assert.ok(Number(text('.llm-focus div:last-child b'))<initialLoss);
+
+// A gate change should leave the prior reply untouched until another lookup.
+step(5);
+assert.ok(one('[data-act="move"]').disabled);
+act('lookup');
+assert.equal(text('.llm-evidence b'),'B6');
+act('move');
+assert.equal(text('.llm-board b'),'C2');
+assert.equal(text('.llm-evidence b'),'B6');
+assert.match(text('.llm-note'),/stale/);
+act('lookup');
+assert.equal(text('.llm-evidence b'),'C2');
+act('reset');
+assert.equal(text('.llm-board b'),'B6');
+assert.ok(!one('.llm-evidence b'));
+step(6);
+act('resource=1');
+assert.match(text('.llm-box p'),/C2/);
+act('resource=2');
+assert.match(text('.llm-box p'),/25 minutes/);
+step(7);
+['Jailbreak','Prompt injection','Data poisoning'].forEach((risk,i)=>{
+  act('risk='+i);
+  assert.equal(text('.llm-risk b'),risk);
+  assert.ok(text('.llm-defense'));
+});
+
+step(0);
+play();
+ctx.llmScenes.forEach((s,i)=>{
+  assert.equal(text('.scene-copy h2'),s.title);
+  assert.equal(all('.film-sources:last-child p')[i].textContent,s.text);
+  assert.equal(one('.scene-copy a').getAttribute('href'),'#lesson/'+s.lesson);
+  assert.equal(one('.llm-reference').getAttribute('href'),talk+'&t='+s.at+'s');
+  assert.equal(player.url,'audio/story-'+s.key+'.mp3');
+  tick(11000);
+  if(s.key==='llm-predict')assert.match(text('.llm-tokens'),/C2\.$/);
+  if(s.key==='llm-tools')assert.equal(text('.llm-evidence b'),'C2');
+  player.onended();
+});
+assert.equal(text('#story-play'),'Replay');
+assert.ok(!playing() && !timers.size);
+play();
+const endedAfterExit=player.onended;
+assert.ok(timers.size);
+stopLLM();
+endedAfterExit();
+assert.ok(!playing() && !timers.size && player.paused && !ducked);
+console.log('PASS: LLM flight guide, predictions, gate lookups, source links, narration and cleanup');

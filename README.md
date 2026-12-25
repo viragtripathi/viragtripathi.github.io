@@ -80,13 +80,15 @@ Serve the repository over HTTP for the browser Python worker. Open /ai/ and pres
 
 ### Visual guides and audio
 
+[What is an LLM?](ai/index.html#llm) follows Flight 42 through eight scenes inspired by [Andrej Karpathy’s talk](https://www.youtube.com/watch?v=zjkBMFhNj_g). Each scene links to the relevant moment in the talk. Edit the narration, timing and lesson links in `ai/llm-scenes.js` and the local simulations in `ai/llm.js`.
+
 [From numbers to ChatGPT](ai/index.html#chatbot) is an interactive nine-scene guide. Edit the captions and lesson links in `ai/chatbot-scenes.js` and the exercises in `ai/chatbot.js`.
 
 [Hill climbing in practice](ai/index.html#hill-climbing) explores how the number of passages affects an assistant’s answers on 100 simulated questions. Try both score patterns in `ai/hill-climbing.js` and compare starting points. The glossary definitions live with the evaluation lesson in `ai/content/production.js`.
 
 [Why neurons need a bend](ai/index.html#activations) uses a pond and a surrounding trail to show how nonlinear activations change a decision boundary. Its five captions are in `ai/activation-scenes.js`. The plots and training steps in `ai/activations.js` use the same 32 synthetic points. Training keeps the hidden units fixed and updates the final weight and bias.
 
-Both guides use `ai/visual-guide.js` for narration, timed captions and playback controls. Each scene also works at the reader’s pace. Keep “AI” together in recording scripts so Kokoro pronounces the first letter correctly. Device speech uses a separate pronunciation rule in `ai/voice.js`.
+All three narrated guides use `ai/visual-guide.js` for narration, timed captions and playback controls. Each scene also works at the reader’s pace. Keep “AI” together in recording scripts so Kokoro pronounces the first letter correctly. Device speech uses a separate pronunciation rule in `ai/voice.js`.
 
 The [GPU inference playground](ai/index.html#gpu) follows a recipe request from the host to an H100, then explores streaming, memory, batching, [hardware comparisons](ai/index.html#gpu/compare), [capacity planning](ai/index.html#gpu/plan), routing, a [dinner-rush interview](ai/index.html#gpu/surge) and [19 practice questions](ai/index.html#gpu/practice). The map, stream and memory experiments live in `ai/gpu.js`. The other six steps each have a script and stylesheet named after the route, such as `ai/gpu-plan.js` and `ai/gpu-plan.css`. The examples use synthetic workloads and run locally. Keep the URLs in `gpuGuide.stops` stable for links from lessons and search. Run `node scripts/check_definitions.cjs` with the test DOM to check all nine steps.
 
@@ -101,7 +103,7 @@ python3 scripts/build_lab_narration.py --model-dir "$MODEL_DIR"
 python3 scripts/build_lab.py
 ```
 
-Omit the clip names to render the full Fieldbook, including the six chapter introductions, lessons, prompts, follow-ups and both visual guides. Check the changed audio against its text before committing. Regenerate the portable game whenever the Lab recordings change.
+Omit the clip names to render the full Fieldbook, including the six chapter introductions, lessons, prompts, follow-ups and all three narrated guides. Check the changed audio against its text before committing. Regenerate the portable game whenever the Lab recordings change.
 
 ## Saffron portfolio and Pip’s AI Lab
 

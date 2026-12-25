@@ -127,7 +127,10 @@ window.lessons.push(
       ["Reward model", "A model that gives an answer a score. It can learn what people prefer by seeing which reply they pick from a pair."],
       ["Reinforcement learning from human feedback (RLHF)", "A way to improve a model using people’s judgments of its replies. A common approach learns to score replies and then trains the model to earn higher scores."],
       ["Direct preference optimization (DPO)", "A way to learn directly from pairs of replies people ranked. It trains the model to favor the preferred reply more strongly than a reference model does."],
-      ["Fine-tuning", "Training a model further to help it handle a particular task or style. For example, a support team could give it extra practice writing short replies."]
+      ["Fine-tuning", "Training a model further to help it handle a particular task or style. For example, a support team could give it extra practice writing short replies."],
+      ["Base model", "A model after its initial training. A text model at this stage can continue a flight schedule when you wanted it to answer a question."],
+      ["Post-training", "Further training that shapes how a base model behaves. It can learn from example conversations or from which answer a reviewer prefers."],
+      ["Scaling law", "A measured pattern relating model size, training data or computation to performance. It can help estimate average prediction error across similar training runs. A single answer can still be wrong."]
     ],
     quiz: ["Departure gates can change every few minutes. Which change most directly improves freshness?", ["Train a higher-rank adapter monthly", "Add more examples of polite answers", "Read the latest authorized gate record at answer time"], 2, "The airline’s live system has the new value. A trained model only has access to updates it receives through inputs, tools or new training."],
     sources: [["Brown et al. · Few-shot learning", "https://arxiv.org/abs/2005.14165"], ["Hu et al. · LoRA", "https://arxiv.org/abs/2106.09685"], ["Ouyang et al. · Human feedback", "https://arxiv.org/abs/2203.02155"], ["Rafailov et al. · DPO", "https://arxiv.org/abs/2305.18290"]]

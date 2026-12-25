@@ -51,6 +51,8 @@
     const play=find('#story-play'), voice=find('#story-voice'), back=find('#story-back'),
       next=find('#story-next'), hint=find('#story-hint');
     const chapters=Array.from(root.querySelectorAll('.scene-list button'));
+    // Keep transport buttons in reach when a guide has tall, variable-height scenes.
+    if(guide.controlsFirst)find('.film').insertBefore(find('.scene'),hint);
     const player=window.Audio ? new Audio() : null;
     let model=initial(), index=0, playing=false, voiced=true, finished=false;
     let auto, example, silentStart=0, remaining=0, demoStep=0;
@@ -65,7 +67,8 @@
       const s=scenes[index];
       find('.scene-copy').innerHTML=`<span class="eyebrow line">${pad(index+1)} · ${s.label}</span>
         <h2>${s.title}</h2><p>${s.text}</p><p class="scene-note">${s.note}</p>
-        <a class="wordlink" href="#lesson/${s.lesson}">Read the lesson ${icon('arrow',16)}</a>`;
+        <a class="wordlink" href="#lesson/${s.lesson}">Read the lesson ${icon('arrow',16)}</a>
+        ${guide.reference?.(s) || ''}`;
       find('#story-count').textContent=pad(index+1)+' / '+pad(scenes.length);
       back.disabled=index===0;
       next.disabled=index===scenes.length-1;
@@ -166,7 +169,7 @@
       // Continue the narration without replaying the demo over the reader's edits.
       demoStep=guide.demos[scenes[index].key]?.length || 0;
     }
-    find('.figure-actions').onclick=e=>{
+    find('.scene-art').onclick=e=>{
       const control=e.target.closest('[data-act]');
       if(control){takeControl();act(control.getAttribute('data-act'))}
     };
