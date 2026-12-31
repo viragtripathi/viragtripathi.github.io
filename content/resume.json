@@ -119,7 +119,7 @@
           ],
           [
             "Data systems",
-            "CockroachDB, PostgreSQL, Redis, Kafka, Debezium, Apache Airflow, ClickHouse"
+            "CockroachDB, PostgreSQL, Redis, Valkey, Kafka, Debezium, Apache Airflow, ClickHouse"
           ],
           [
             "Platforms",

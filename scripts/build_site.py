@@ -288,7 +288,7 @@ home += f'''
       <p>At Redis, I reached 160% of my ARR goal in 2020 and brought in the most new logos in the Americas. At Cockroach Labs, I’ve led technical work across IBM, core banking, change data capture and AI partnerships.</p>
       <div class="actions">
         <a class="text-link" href="resume.html">Read my resume {icon('more')}</a>
-        <a class="text-link" href="assets/virag-tripathi-resume.pdf?v=8bd9b23278b8" download>Download PDF {icon('down')}</a>
+        <a class="text-link" href="assets/virag-tripathi-resume.pdf?v=bed1bd9ee911" download>Download PDF {icon('down')}</a>
       </div>
     </div>
     <div>
