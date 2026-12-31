@@ -1,8 +1,12 @@
 {
   "name": "Virag Tripathi",
   "title": "Principal, AI Ecosystems Engineer",
-  "summary": "Customer-facing technical leader in sales engineering, field engineering, and applied AI. Designs and delivers solutions with customers and partners from discovery through proofs of concept to production. Open source contributor to several Apache projects, Debezium, and CockroachDB ecosystem.",
+  "summary": "Customer-facing technical leader in applied AI and sales engineering. Builds AI coding tools and systems for agent memory and governance. Guides customers and partners from discovery through production. Open source contributor to several Apache projects, Debezium, and CockroachDB ecosystem.",
   "contributions": {
+    "CockroachDB skills": "https://github.com/cockroachlabs/cockroachdb-skills",
+    "Google’s MCP Toolbox for Databases": "https://github.com/googleapis/mcp-toolbox/pull/2006",
+    "Pub/Sub to Redis template": "https://github.com/GoogleCloudPlatform/DataflowTemplates/commit/cca1919c55aabbf681059e401a95b0df125467cb",
+    "langchain-cockroachdb": "https://github.com/cockroachdb/langchain-cockroachdb",
     "Debezium source connector": "https://github.com/debezium/debezium-connector-cockroachdb/pull/1",
     "JDBC sink": "https://github.com/debezium/debezium/pull/7570",
     "Apache Fineract": "https://github.com/apache/fineract/pull/7029",
@@ -19,14 +23,16 @@
             "company": "Cockroach Labs",
             "dates": "Jan 2026 – present",
             "bullets": [
-              "Turned customer feedback into CockroachDB plugins for Claude Code, Cursor, Copilot, and Codex. Delivered the ChatGPT marketplace launch and worked with Cloud engineering on the required MCP capabilities.",
-              "Built and maintain langchain-cockroachdb for vector and hybrid search, chat history, LangGraph checkpoints, and long-term memory. Wrote the provider guide and validated tracing with LangSmith and Langfuse.",
-              "Wrote the CockroachDB integration for Google’s MCP Toolbox for Databases and helped merge it upstream.",
+              "Authored four CockroachDB skills for AI coding agents covering cluster setup, transactions, benchmarking, and multi-region apps. Turned customer feedback into plugins for Claude Code, Cursor, Copilot, and Codex.",
+              "Contributed to Citta, which preserves institutional memory so teams can find and reuse past work, and Dojo, an adaptive enablement app that tailors training to each learner.",
+              "Helped build an internal AI gateway to control agent access, set budgets, and audit LLM and MCP tool calls.",
+              "Built and maintain langchain-cockroachdb for vector and hybrid search, chat history, LangGraph checkpoints, and long-term memory. Validated tracing with LangSmith and Langfuse.",
+              "Contributed four CockroachDB tools for SQL queries and schema discovery to Google’s MCP Toolbox for Databases. Launched the CockroachDB plugin on the ChatGPT marketplace with Cloud engineering.",
               "Built the Debezium source connector for CockroachDB and added CockroachDB support to the JDBC sink. Both shipped on Confluent Hub. The source connector graduated from incubation.",
-              "Cut PostgreSQL metadata queries from 6,635 to 25 across 25 Liquibase changesets in a fresh Apache Fineract tenant migration.",
+              "Cut metadata queries from 6,635 to 25 across 25 Liquibase changesets in an Apache Fineract migration.",
               "Added timestampdiff() support to CockroachDB’s SQLAlchemy dialect for ORM queries in Apache Airflow.",
-              "Built the native CockroachDB connector for PeerDB to stream changes into ClickHouse. Verified that row counts and checksums matched after node failures during a full CDC mirror on a five-node cluster.",
-              "Shipped CockroachDB certification on IBM Power Systems and IBM Cloud. Fixed a CockroachDB startup crash on ppc64le systems with 64 KB pages. The fix shipped in v26.3."
+              "Built the PeerDB connector for CockroachDB and verified ClickHouse data integrity after node failures.",
+              "Certified CockroachDB on IBM Power and IBM Cloud. Fixed a CockroachDB startup crash on ppc64le."
             ]
           },
           {
@@ -34,11 +40,11 @@
             "company": "Cockroach Labs",
             "dates": "Feb 2024 – Dec 2025",
             "bullets": [
-              "Led proofs of concept for core banking, CDC, and AI with customers and partners. Built a pipeline from CockroachDB to IBM watsonx.data and Apache Iceberg.",
-              "Helped IBM add CockroachDB as a supported target in IBM InfoSphere Data Replication (IIDR), enabling change data capture (CDC) from Db2 and IMS.",
+              "Built Banko AI, a multi-agent banking assistant using RAG and CockroachDB for memory. Packaged it for PyPI and Docker and presented the work at AWS re:Invent 2025.",
+              "Led customer and partner proofs of concept for banking, change data capture (CDC), and AI. Built a pipeline from CockroachDB to IBM watsonx.data and Apache Iceberg.",
+              "Helped IBM add CockroachDB as a replication target for Db2 and IMS in IBM InfoSphere Data Replication.",
               "Led technical enablement for IBM LinuxONE and Power, from initial validation through platform support, providing groundwork for the IBM OEM agreement announced in October 2025.",
-              "Originated the enriched changefeed envelope request in 2024 and worked with product on its delivery in v25.2, enabling third-party CDC integrations using Debezium-format changefeeds.",
-              "Built Banko AI, a multi-agent banking assistant running RAG and memory on CockroachDB, packaged for PyPI and Docker. Presented the resilient agentic AI work at AWS re:Invent 2025."
+              "Proposed Debezium-format changefeeds and worked with product to deliver them in CockroachDB v25.2."
             ]
           }
         ]
@@ -54,7 +60,8 @@
             "dates": "Nov 2020 – Feb 2024",
             "bullets": [
               "Built Redis Connect, a CDC and data integration platform for Redis Enterprise used in production at Fortune 100 customers in consumer technology, telecom, and financial services.",
-              "Owned data integration and messaging in the field, building customer-facing proofs of concept and demos. Built the Redis Enterprise Docker Extension for local development and testing."
+              "Built the Pub/Sub to Redis template for Google Cloud Dataflow using Apache Beam.",
+              "Led customer proofs of concept for data integration and built the Redis Enterprise Docker Extension."
             ]
           },
           {
@@ -104,12 +111,12 @@
             "Discovery, proofs of concept, technical demos, solution architecture"
           ],
           [
-            "Languages",
-            "Go, Java, Python, SQL, TypeScript"
+            "AI & agents",
+            "MCP, LangChain, LangGraph, RAG, vector search, agent memory and governance, LangSmith, Langfuse"
           ],
           [
-            "AI & agents",
-            "MCP, LangChain, LangGraph, LangSmith, Langfuse, RAG, vector search, agent memory"
+            "Languages",
+            "Go, Java, Python, SQL, TypeScript"
           ],
           [
             "Data systems",
