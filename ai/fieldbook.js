@@ -76,12 +76,12 @@ $('#term-close').onclick=()=>panel.close();
 termQuery.oninput=termOptions;
 const roles={fde:'Forward Deployed Engineer',applied:'Applied AI Engineer',infra:'Inference & Hardware Engineer'};
 const key='vt:fieldbook:1';
-const empty=()=>({passed:[],missed:[],bookmarks:[],pythonRuns:[],runs:[],games:[],reviews:{},last:null,sprint:[],cards:[]});
+const empty=()=>({passed:[],missed:[],bookmarks:[],pythonRuns:[],runs:[],games:[],reviews:{},last:null,sprint:[],cards:[],ready:[],again:[]});
 let state=empty(),persistent=true;
 const ids=items=>new Set(items.map(x=>x.id));
 const lessonIds=ids(lessons);
 const allowed={passed:lessonIds,missed:lessonIds,bookmarks:lessonIds,pythonRuns:ids(pythonTopics),
-  runs:ids(labs),games:ids(tracks),cards:ids(terms)};
+  runs:ids(labs),games:ids(tracks),cards:ids(terms),ready:ids(window.dataGuide.bank),again:ids(window.dataGuide.bank)};
 function readProgress(){
   if(!persistent)return;
   let raw;
@@ -168,6 +168,9 @@ function cards(){
 }
 const lessonProgress=()=>`${meter(state.passed.length,lessons.length)} ${state.passed.length} / ${lessons.length} lessons`;
 const nextLesson=()=>lesson(state.last) && !done(state.last)?lesson(state.last):lessons.find(l=>!done(l.id))||lessons[0];
+function dataStrip(){
+  return `<a class="python-strip ds-strip" href="#data"><span class="ds-glyph">${icon('code',26)}</span><span><strong>Data systems interview</strong><small>Trace a cloud deployment, run SQL and practice ${window.dataGuide.bank.length} questions.</small></span>${icon('arrow')}</a>`;
+}
 function home(){
   const next=nextLesson();
   main.innerHTML=`<section class="hero"><div class="wrap"><div class="herocopy">
@@ -186,7 +189,7 @@ function home(){
     <div class="motion"><span id="orbitText"></span><button class="circle" id="orbit"></button></div>
   </div></section>
   <section class="wrap course"><div class="between sectionheading"><h2>Explore chapters</h2><a class="miniprogress" href="#progress">${lessonProgress()}</a></div>${cards()}</section>
-  <div class="wrap"><a class="python-strip" href="#python">${icon('code',26)}<span><strong>Python essentials</strong><small>Practice 16 everyday Python techniques, from f-strings to generators.</small></span>${icon('arrow')}</a></div>
+  <div class="wrap"><a class="python-strip" href="#python">${icon('code',26)}<span><strong>Python essentials</strong><small>Practice 16 everyday Python techniques, from f-strings to generators.</small></span>${icon('arrow')}</a>${dataStrip()}</div>
   <section class="wrap section"><div class="between sectionheading"><h2>Practice your way</h2></div><div class="grid3">
    ${[['workshop','01','Play the experiments','Solve six interactive challenges, from a grocery search to a live release decision.','Open playground'],['flash','02','Master the vocabulary','Test yourself on five random terms at a time. Flip each card to see a plain-English example.','Deal five cards'],['sprint','03','Prepare for an interview','Follow a three-day inference study plan, then present a recommendation under pressure.','Start the sprint']].map(([u,n,h,p,b])=>`<div class="panel"><span class="eyebrow">${n}</span><h3>${h}</h3><p>${p}</p>${btn(u,b)}</div>`).join('')}
   </div></section>`;
@@ -215,6 +218,7 @@ function chapter(t){
   main.innerHTML=page(back('chapters','All chapters')+' / '+pad(t.n+1),t.title,explain(intro),`${termHelp}
     <div class="inline block">${btn('lesson/'+(t.list.find(x=>!done(x.id))||t.list[0]).id,'Start chapter',true)}${btn('play/'+t.id,t.game,false,'play')}${btn('labs/'+t.id,'Python labs',false,'code')}</div>
     ${t.id==='inference'?gpuRow():''}
+    ${t.id==='production'?row('data','↗','From checkout to an AI answer','Trace a write, pause replication and deploy an order service.'):''}
     ${t.id==='models'||t.id==='foundations'?row('llm','↗','What is an LLM?','Follow one flight from a predicted gate to a checked answer.'):''}
     ${t.id==='foundations'||t.id==='production'?hillRow():''}
     <div class="rows">${t.list.map(lessonRow).join('')}</div>`,true);
@@ -474,15 +478,48 @@ function wireEditor(l,bucket){
   };
   source.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run.click()}};
 }
-const interviewRow=x=>row('mock/'+x.id,pad(interviews.filter(y=>y.role===x.role).indexOf(x)+1),x.title,x.kind+(state.reviews[x.id]?' · '+state.reviews[x.id].length+'/4 checks met':''),state.reviews[x.id]?.length===4);
+const answerToggle=x=>`<button type="button" class="chip answer-toggle" data-answer aria-expanded="false"
+  aria-controls="answer-${x.id}" aria-label="Show answer for ${esc(x.title)}"><span>Show answer</span>${icon('arrow',15)}</button>`;
+function interviewAnswer(x,explain,preview=false){
+  return `<div id="answer-${x.id}" class="case-answer" hidden>
+    <div class="case-context">
+      ${preview?`<span class="eyebrow">Interviewer</span><p>${explain(x.prompt)}</p>`:''}
+      <span class="eyebrow">Follow-up</span><p>${explain(x.followup)}</p>
+    </div>
+    <div class="case-sample"><span class="eyebrow">One way to answer</span><p>${explain(x.answer)}</p>
+      ${x.code?`<pre tabindex="0" aria-label="Example Python solution"><code>${esc(x.code)}</code></pre>`:''}
+      <div class="case-bridge"><span class="eyebrow">Connect your experience</span>${explain(x.bridge)}</div>
+      ${preview?btn('mock/'+x.id,'Practice this case'):''}
+    </div></div>`;
+}
+function bindAnswer(button,x){
+  const answer=document.getElementById(button.getAttribute('aria-controls'));
+  button.onclick=()=>{
+    answer.hidden=!answer.hidden;
+    const label=answer.hidden?'Show answer':'Hide answer';
+    $('span',button).textContent=label;
+    button.setAttribute('aria-label',label+' for '+x.title);
+    button.setAttribute('aria-expanded',String(!answer.hidden));
+  };
+}
+function interviewRow(x,i){
+  const checked=state.reviews[x.id];
+  const desc=x.kind+(checked?' · '+checked.length+'/'+x.rubric.length+' checks met':'');
+  const explain=s=>definitions.render(s,{id:x.id,track:x.role});
+  return `<div class="case-item"><div class="case-line">
+    ${row('mock/'+x.id,pad(i+1),x.title,desc,checked?.length===x.rubric.length)}
+    ${answerToggle(x)}</div>${interviewAnswer(x,explain,true)}</div>`;
+}
 function interviewIndex(id='fde'){
   const list=interviews.filter(x=>x.role===id);
-  main.innerHTML=page('Career practice','Mock interviews','Choose a role, answer aloud or in writing, then face a follow-up. These original scenarios reflect common engineering work. Use the rubric to score your own answer.',`
+  main.innerHTML=page('Career practice','Mock interviews','Open a case to practice aloud or in writing and score your response. Choose “Show answer” to read the question, follow-up and sample response here.',`
+    ${dataStrip()}
     <div class="pills">${Object.entries(roles).map(([key,title])=>`<a class="chip ${key===id?'active':''}" href="#interviews/${key}">${title}</a>`).join('')}</div>
     <div class="between inline block"><span class="muted">10 cases · optional 5-minute timer</span><div class="inline">${btn('sprint','Three-day sprint')}${btn('mock/'+list[Math.floor(Math.random()*list.length)].id,'Random case',true)}</div></div>
     ${id==='infra'?row('gpu/surge','↗','Live case · Four minutes until help arrives','Choose how to handle a 7× traffic spike while new replicas warm up.')+
       row('gpu/practice','↗','GPU interview warm-up','Try 19 short questions with worked answers and review any you miss.'):''}
     <div class="rows">${list.map(interviewRow).join('')}</div>`);
+  $$('[data-answer]',main).forEach((button,i)=>bindAnswer(button,list[i]));
 }
 function mock(x){
   const explain=explainOn({id:x.id,track:x.role},[x.title,x.prompt,x.followup,x.rubric,x.answer,x.bridge]);
@@ -490,17 +527,18 @@ function mock(x){
   main.innerHTML=page(back('interviews/'+x.role,roles[x.role]),x.title,x.kind+' · Practice case '+(list.indexOf(x)+1)+' of 10',`${termHelp}
     <div class="box"><div class="inline between"><span class="eyebrow">Interviewer</span><div class="inline"><button class="chip" id="listen">Listen</button><span id="clock">05:00</span><button class="chip" id="time">Start timer</button></div></div>
     <blockquote>${explain(x.prompt)}</blockquote><div id="second" hidden><span class="eyebrow">Follow-up</span><blockquote>${explain(x.followup)}</blockquote></div>
+    <div class="case-comparison">${answerToggle(x)}${interviewAnswer(x,explain)}</div>
     <label for="draft">Your answer or notes</label>
     <textarea rows="7" class="${x.code?'code':''}" id="draft" placeholder="${x.code?'Sketch your Python solution here…':'State assumptions, explain a trade-off, and name a test…'}"></textarea>
     <p class="small">Notes stay in this tab until you leave the case. Only your self-assessment is saved.</p>
     <button id="reveal" class="btn primary">Ask the follow-up ${icon('arrow')}</button></div>
-    <div id="review" hidden class="block" tabindex="-1"><h2>How did you do?</h2><p class="muted">Check each point you covered before reading the sample answer.</p>
+    <div id="review" hidden class="block" tabindex="-1"><h2>How did you do?</h2><p class="muted">Check each point you covered in your own answer.</p>
     <div class="panel"><div class="between"><span class="eyebrow">Self-assessment</span><b id="rating" aria-live="polite"></b></div>
     ${x.rubric.map((q,i)=>`<label class="check"><input type="checkbox" value="${i}" ${state.reviews[x.id]?.includes(i)?'checked':''}> ${esc(q)}</label>`).join('')}</div>
-    <details class="block"><summary>Compare with a strong answer</summary><p>${explain(x.answer)}</p>${x.code?'<pre>'+esc(x.code)+'</pre>':''}</details>
-    <div class="callout block"><span class="eyebrow">Connect your experience</span>${explain(x.bridge)}</div>
+    <div id="compare-after-review"></div>
     <div class="inline">${btn('interviews/'+x.role,'All cases')}${btn('mock/'+next.id,'Next case',true)}</div></div>`,true);
   const second=$('#second'),time=$('#time'),clock=$('#clock'),reveal=$('#reveal');
+  bindAnswer($('[data-answer]',main),x);
   voice($('#listen'),x.prompt,'prompt-'+x.id);
   let remaining=300,end,timer;
   const pause=()=>{clearInterval(timer);timer=null;time.textContent='Resume'};
@@ -525,8 +563,16 @@ function mock(x){
   $$('#review input').forEach(b=>b.onchange=()=>score(b));
   reveal.onclick=()=>{
     stopSpeech();
-    if(second.hidden){second.hidden=false;reveal.textContent='Review my answer';voice($('#listen'),x.followup,'followup-'+x.id);second.scrollIntoView({block:'center'});chime();return}
-    pause();time.hidden=true;reveal.hidden=true;$('#review').hidden=false;score();$('#review').focus();$('#review').scrollIntoView({block:'start'})
+    if(second.hidden){
+      second.hidden=false;
+      $('.case-context').hidden=true;
+      reveal.textContent='Review my answer';
+      voice($('#listen'),x.followup,'followup-'+x.id);
+      second.scrollIntoView({block:'center'});chime();return
+    }
+    pause();time.hidden=true;reveal.hidden=true;
+    $('#compare-after-review').appendChild($('.case-comparison'));
+    $('#review').hidden=false;score();$('#review').focus();$('#review').scrollIntoView({block:'start'})
   };
 }
 function showReview(id){
@@ -595,6 +641,7 @@ function progress(){
     <div class="grid3">${[['Quick checks',state.passed.length,36,'chapters'],['Python labs run',state.runs.length,20,'labs'],['Experiments solved',state.games.length,6,'workshop']].map(([h,n,total,url])=>`<a class="panel" style="text-decoration:none" href="#${url}"><span class="eyebrow">${h}</span><h3>${n} of ${total}</h3>${meter(n,total)}</a>`).join('')}</div>
     <div class="inline block">${btn('lesson/'+(lessons.find(l=>!done(l.id))?.id||lessons[0].id),'Study next',true)}${btn('interviews','Interviews reviewed · '+Object.keys(state.reviews).length+'/30')}${btn('sprint','Study sprint')}</div>
     <a class="python-strip" href="#python">${icon('code',24)}<span><strong>Python essentials</strong><small>${state.pythonRuns.length} of ${pythonTopics.length} examples run</small></span>${icon('arrow')}</a>
+    <a class="python-strip ds-strip" href="#data/questions">${icon('code',24)}<span><strong>Data systems interview</strong><small>${state.ready.length} of ${window.dataGuide.bank.length} marked ready · ${state.again.length} to review</small></span>${icon('arrow')}</a>
     ${[['To revisit',missed],['Saved lessons',saved]].map(([h,list])=>`<section class="section"><h2>${h}</h2>${list.map(lessonRow).join('')||'<p class="muted">No lessons here yet.</p>'}</section>`).join('')}
     ${review.length?`<section class="section"><h2>Flashcards to review</h2>
       ${btn('flash/saved','Review '+review.length+' saved '+(review.length===1?'card':'cards'),true,'play')}
@@ -677,7 +724,7 @@ function sources(){
     <div class="section block"><h2>Why enterprise engineering?</h2>
     <p>Lessons draw on <a href="../resume.html">Virag Tripathi’s experience</a> with Redis, CockroachDB, integrations, developer tools and platform engineering. The examples use synthetic data, including the mock customer cases. They are here for practice and do not represent hiring questions or customer results.</p>
     <p>Two optional perspectives connect <a href="#lesson/quantization">Aryabhata and numerical precision</a> and <a href="#lesson/supermarket-rag">Nyāya and evidence</a> to engineering decisions.</p>
-    <h3>How data is handled</h3><p>This static guide saves study progress on your device. It contains no account system or analytics. Narration uses synthetic voice recordings from this site. Selected definitions and unavailable recordings can use your browser’s speech service, which may be online. The optional background music is generated on your device. The Python runtime loads on demand from jsDelivr. Never put credentials or customer data into examples.</p></div>`,true);
+    <h3>How data is handled</h3><p>This static guide saves study progress on your device. It contains no account system or analytics. Narration uses synthetic voice recordings from this site. Selected definitions and unavailable recordings can use your browser’s speech service, which may be online. The optional background music is generated on your device. The Python runtime loads on demand from jsDelivr. The <a href="#data/questions">SQL exercises</a> run locally using <a href="vendor/sqljs/LICENSE">sql.js and SQLite</a>. Each run starts from sample data. Never put credentials or customer data into examples.</p></div>`,true);
 }
 const normalize=s=>String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const matches=(s,q)=>normalize(q).split(' ').every(word=>normalize(s).includes(word));
@@ -692,6 +739,7 @@ index('Visual guide','From numbers to ChatGPT','Watch how a neural network learn
 index('Visual guide','What is an LLM?','An introduction to large language models inspired by Andrej Karpathy’s talk.','llm','intro to llms llm os '+JSON.stringify(window.llmScenes));
 index('Visual guide','Why neurons need a bend','Separate a pond from a trail with ReLU, then train the model.','activations',JSON.stringify(window.activationScenes)+' nonlinear activation functions decision boundary gradient descent');
 for(const step of window.gpuGuide.stops)index('GPU inference playground',step.title,step.desc,'gpu/'+step.id,step.name+' '+step.tags);
+window.dataGuide.index(index);
 index('Experiment','Hill climbing in practice','Tune retrieval, climb to a local maximum and try another starting point.','hill-climbing','hillclimbing hillclimb evals prompts top-k local optimum global optimum '+window.hillClimbing.terms.join(' '));
 index('Guide','Python essentials','16 everyday concepts, shortcuts and common mistakes','python');
 for(const t of pythonTopics)index('Python tip',t.title,t.tip,'python/'+t.id,Object.values(t).join(' '));
@@ -732,7 +780,7 @@ function route(){
   if(panel.open)panel.close();
   if(finder.open)finder.close();if(tour.open)tour.close();
   const [name,id='',termId]=(location.hash.slice(1)||'home').split('/');
-  const group=({'hill-climbing':'chapters',gpu:'chapters',chapter:'chapters',lesson:'chapters',workshop:'chapters',play:'chapters',mock:'interviews',sprint:'interviews',flash:'glossary',lab:'labs',python:'labs'})[name]||name;
+  const group=({data:'interviews','hill-climbing':'chapters',gpu:'chapters',chapter:'chapters',lesson:'chapters',workshop:'chapters',play:'chapters',mock:'interviews',sprint:'interviews',flash:'glossary',lab:'labs',python:'labs'})[name]||name;
   $$('nav a').forEach(a=>{if(a.hash==='#'+group)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(name==='home')home();
   else if(name==='chapters')chapters();
@@ -746,6 +794,17 @@ function route(){
   else if(name==='mock'&&interviews.some(x=>x.id===id))mock(interviews.find(x=>x.id===id));
   else if(name==='glossary')glossary(track(id)?id:'');
   else if(name==='flash')flash(id==='saved'||track(id)?id:'');
+  else if(name==='data'){
+    // Use the database senses of terms here. A SQL index is different from a search index.
+    pageTerms=terms.filter(t=>['fresh-retrieval','llmops'].includes(t.l.id)||['Idempotency key','Idempotency','Least privilege'].includes(t.name));
+    const dataTerms=createTermIndex(pageTerms,esc);
+    cleanup=window.dataGuide.mount(main,id,termId,{icon,esc,btn,back,external,explain:s=>dataTerms.render(s),
+      progress:()=>({ready:state.ready,again:state.again}),
+      grade:(qid,mark)=>save(()=>{
+        for(const bucket of ['ready','again'])state[bucket]=withItem(state[bucket],qid,bucket===mark);
+      })
+    });
+  }
   else if(name==='hill-climbing'){
     const evals=lesson('evals');
     const explain=explainOn(evals,[window.hillClimbing.terms,'gradient descent top-k validation set test set prompt regression test overfitting']);

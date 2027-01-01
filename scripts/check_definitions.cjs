@@ -382,6 +382,59 @@ console.log('PASS: malformed progress recovery and in-session progress with bloc
   console.log('PASS: direct routes, search, story, intro, lesson and interview narration');
 }
 
+// Reading a sample should not advance an interview or record a self-assessment.
+{
+  const storage=new Map();
+  const {ctx,go,one,all}=launch(storage);
+  const reviews=()=>JSON.parse(storage.get(key)).reviews;
+  const before=reviews();
+  function toggle(button,x,extra){
+    const panel=one('#'+button.getAttribute('aria-controls'));
+    assert.ok(panel?.hidden,x.id);
+    assert.equal(button.getAttribute('aria-expanded'),'false');
+    button.click();
+    assert.equal(button.getAttribute('aria-expanded'),'true');
+    assert.equal(button.textContent.trim(),'Hide answer');
+    assert.ok(!panel.hidden,x.id);
+    for(const text of [extra,x.followup,x.answer,x.code].filter(Boolean)){
+      assert.ok(panel.textContent.includes(text),x.id);
+    }
+    button.click();
+    assert.ok(panel.hidden,x.id);
+    assert.equal(button.getAttribute('aria-expanded'),'false');
+    assert.equal(button.textContent.trim(),'Show answer');
+  }
+  for(const role of ['fde','applied','infra']){
+    go('#interviews/'+role);
+    const cases=ctx.interviews.filter(x=>x.role===role);
+    const buttons=all('button[data-answer]');
+    assert.equal(buttons.length,10);
+    assert.equal(new Set(buttons.map(b=>b.getAttribute('aria-controls'))).size,10);
+    buttons.forEach((b,i)=>toggle(b,cases[i],cases[i].prompt));
+    for(const x of cases){
+      go('#mock/'+x.id);
+      one('#draft').value='work in progress';
+      assert.equal(all('button[data-answer]').length,1);
+      toggle(one('button[data-answer]'),x,x.bridge);
+      assert.equal(one('#draft').value,'work in progress');
+      assert.ok(one('#second').hidden && one('#review').hidden);
+    }
+  }
+  assert.deepEqual(reviews(),before);
+  const toggleAnswer=one('button[data-answer]');
+  toggleAnswer.click();
+  one('#second').scrollIntoView=one('#review').scrollIntoView=()=>{};
+  one('#reveal').click();
+  assert.ok(!one('#second').hidden && one('.case-context').hidden);
+  one('#reveal').click();
+  assert.equal(one('#review button[data-answer]'),toggleAnswer);
+  assert.equal(toggleAnswer.getAttribute('aria-expanded'),'true');
+  toggleAnswer.click();
+  assert.ok(one('#review .case-answer').hidden);
+  assert.equal(one('#draft').value,'work in progress');
+  console.log('PASS: answer reveals on all three role pages and 30 mock cases preserve drafts and scores');
+}
+
 // A glossary deep link should lead to the experiment regardless of spelling.
 {
   const {ctx,go,one,all}=launch();
@@ -608,4 +661,66 @@ console.log('PASS: malformed progress recovery and in-session progress with bloc
     assert.ok(one('main a[href="#lesson/'+step.lesson+'"]'));
   }
   console.log('PASS: GPU map, timing, memory, scheduling, device comparison, sizing, routing, traffic and practice');
+}
+
+// Use the same navigation, controls and local progress as a reader.
+{
+  const saved=new Map();
+  const {ctx,go,one,all}=launch(saved);
+  const bank=ctx.dataGuide.bank;
+  assert.equal(bank.length,43);
+  assert.equal(new Set(bank.map(q=>q.id)).size,43);
+  for(const q of bank){
+    for(const field of ['title','question','answer','example','pitfall','follow','deeper'])assert.ok(q[field]?.trim(),q.id+' '+field);
+    assert.match(q.source[1],/^https:\/\//);
+    go('#data/questions/'+q.id);
+    assert.equal(one('.ds-question h2').textContent,q.question);
+    assert.ok(one('#ds-model').hidden);
+    one('#ds-reveal').click();
+    assert.ok(!one('#ds-model').hidden);
+    assert.equal(one('.ds-spoken').textContent,q.answer);
+    if(q.setup)assert.equal(one('#ds-sql').value,q.sqlite||q.code);
+  }
+  go('#data');
+  assert.equal(all('.ds-node').length,6);
+  for (const b of all('.ds-node')){
+    b.click();
+    assert.ok(bank.some(q=>one('#ds-detail a').getAttribute('href')==='#data/questions/'+q.id));
+  }
+  one('#ds-stream').click();
+  one('#ds-buy').click();
+  one('#ds-retry').click();
+  assert.equal(one('#ds-kpi-2').textContent,'1');
+  assert.match(one('#ds-outcome').textContent,/129\.90/);
+  one('#ds-stream').click();
+  assert.match(one('#ds-outcome').textContent,/142\.89/);
+  one('#ds-fail').click();
+  one('#ds-buy').click();
+  assert.match(one('#ds-outcome').textContent,/503/);
+  one('#ds-fail').click();
+  one('#ds-retry').click();
+  one('#ds-retry').click();
+  assert.match(one('#ds-outcome').textContent,/155\.88/);
+  go('#data/deploy');
+  assert.equal(all('.ds-road details').length,6);
+  one('#ds-regression').checked=true;
+  one('#ds-regression').onchange();
+  assert.match(one('#ds-release-msg').textContent,/0\.5%/);
+  one('#ds-backout').click();
+  assert.match(one('#ds-release-msg').textContent,/Stable/);
+  one('#ds-units').value='30';
+  one('#ds-units').oninput();
+  assert.match(one('#ds-budget').textContent,/Over by 40/);
+  go('#data/questions/isolation-levels');
+  one('#ds-reveal').click();
+  one('[data-rate="again"]').click();
+  one('.ds-options button:last-child').click();
+  assert.match(one('.ds-example [role="status"]').textContent,/1 reviewer remains/);
+  const next=launch(saved);
+  next.go('#data/questions/isolation-levels');
+  assert.equal(next.one('[data-rate="again"]').getAttribute('aria-pressed'),'true');
+  next.go('#data/round');
+  next.one('[data-length="45"]').click();
+  assert.equal(next.one('#ds-duration').textContent,'45:00');
+  console.log('PASS: Data systems questions, order flow, failover, rollout, connection budget and interview review');
 }

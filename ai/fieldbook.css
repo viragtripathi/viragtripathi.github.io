@@ -163,6 +163,32 @@ textarea.code{width:100%;overflow:auto;white-space:pre;resize:vertical}
 .focuspage{width:min(850px,87.5%);margin:auto}
 #clock{font:22px var(--mono);font-variant-numeric:tabular-nums}
 blockquote{margin:20px 0;padding-left:20px;border-left:2px solid var(--gold);font-size:19px}
+.case-item{border-bottom:1px solid var(--edge)}
+.case-line{display:flex;align-items:center;gap:clamp(12px,2vw,28px)}
+.case-line .row{flex:1;min-width:0;border:0}
+.answer-toggle{flex:none;min-height:42px;color:var(--gold);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.answer-toggle svg{transform:rotate(90deg)}
+.answer-toggle[aria-expanded=true] svg{transform:rotate(-90deg)}
+.case-answer{padding:clamp(18px,2.3vw,30px);border-radius:16px;border:1px solid var(--edge);background:var(--paper);overflow-wrap:anywhere;line-height:1.65}
+.case-item .case-answer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:clamp(24px,3vw,48px);margin-bottom:20px}
+.case-answer .eyebrow{margin-bottom:9px}
+.case-answer p{margin-bottom:20px}
+.case-context,.case-bridge{color:var(--muted)}
+.case-bridge{border-left:2px solid var(--gold);padding-left:16px;font-size:15px}
+.case-sample{min-width:0}
+.case-sample .btn{margin-top:20px}
+.case-sample pre:focus-visible{outline:2px solid var(--gold)}
+.case-comparison{margin:22px 0}
+.case-comparison .case-answer{margin-top:16px;background:var(--bg)}
+@media(max-width:800px){
+  .case-item .case-answer{grid-template-columns:minmax(0,1fr);gap:0}
+}
+@media(max-width:580px){
+  .case-line{display:block;padding-bottom:16px}
+  .case-line .row{padding-bottom:12px}
+  .case-line .answer-toggle{margin-left:36px;min-height:40px;font-size:13px}
+  .case-comparison .case-answer{padding:16px}
+}
 dialog{width:min(690px,92%);background:#101118;border:1px solid #373841;border-radius:20px;padding:0;color:var(--ink);box-shadow:0 32px 120px #000b}
 dialog::backdrop{background:#030308bd;backdrop-filter:blur(8px)}
 .selected-term{border-left:3px solid var(--gold);padding:4px 18px;margin:24px 0}

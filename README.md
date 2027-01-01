@@ -68,7 +68,9 @@ The guide at [viragtripathi.github.io/ai/](https://viragtripathi.github.io/ai/) 
 
 ```sh
 python3 scripts/build_ai_labs.py
+python3 scripts/build_order_starter.py
 node scripts/check_ai.cjs
+node scripts/check_data_sql.cjs
 python3 scripts/check_site.py
 ```
 
@@ -83,6 +85,10 @@ Serve the repository over HTTP for the browser Python worker. Open /ai/ and pres
 [What is an LLM?](ai/index.html#llm) follows Flight 42 through eight scenes inspired by [Andrej Karpathy’s talk](https://www.youtube.com/watch?v=zjkBMFhNj_g). Each scene links to the relevant moment in the talk. Edit the narration, timing and lesson links in `ai/llm-scenes.js` and the local simulations in `ai/llm.js`.
 
 [From numbers to ChatGPT](ai/index.html#chatbot) is an interactive nine-scene guide. Edit the captions and lesson links in `ai/chatbot-scenes.js` and the exercises in `ai/chatbot.js`.
+
+The [data systems interview](ai/index.html#data) connects a Google Cloud order flow to [deployment practice](ai/index.html#data/deploy), [43 questions](ai/index.html#data/questions) and a [timed round](ai/index.html#data/round). Edit the questions in `ai/content/data-*.js`. The interactive diagrams live in `ai/data-architecture.js` and `ai/data-examples.js`. The architecture and rollout are simulations. The [order service](ai/data-starter/README.md) implements the write path with Python and PostgreSQL. Run `python3 scripts/build_order_starter.py` to refresh the download after edits. The build packages only the files listed in the script and the repository license.
+
+Serve the Fieldbook over HTTP to use the SQL editor. Its worker loads the locally bundled [sql.js 1.13.0](https://github.com/sql-js/sql.js/releases/tag/v1.13.0) JavaScript and WebAssembly from `ai/vendor/sqljs/` under the included [license](ai/vendor/sqljs/LICENSE). Each run gets a new SQLite database. Keep PostgreSQL solutions separate from SQLite adaptations and run `node scripts/check_data_sql.cjs` after changing the fixtures or the runtime.
 
 [Hill climbing in practice](ai/index.html#hill-climbing) explores how the number of passages affects an assistant’s answers on 100 simulated questions. Try both score patterns in `ai/hill-climbing.js` and compare starting points. The glossary definitions live with the evaluation lesson in `ai/content/production.js`.
 
@@ -124,6 +130,7 @@ python3 scripts/check_site.py
 python3 scripts/check_generated.py
 node --check assets/site.js
 node scripts/check_ai.cjs
+node scripts/check_data_sql.cjs
 node scripts/check_ambience.cjs
 git diff --check
 npm install --prefix .venv/lab-tests --no-save --no-package-lock --ignore-scripts domino@2.1.6

@@ -32,6 +32,7 @@ jobs:
           python3 scripts/check_site.py
           python3 scripts/check_generated.py
           node scripts/check_ai.cjs
+          node scripts/check_data_sql.cjs
       - name: Install the test DOM outside the site
         run: npm install --prefix "$RUNNER_TEMP/dom" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund domino@2.1.6
       - name: Exercise interactive pages and both game editions

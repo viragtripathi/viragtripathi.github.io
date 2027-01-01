@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_PASSWORD: ${ORDERS_ADMIN_PASSWORD:?Generate .env as shown in README.md}
+      ORDERS_LOCAL_PASSWORD: ${ORDERS_LOCAL_PASSWORD:?Generate .env as shown in README.md}
+    volumes:
+      - orders-data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-orders.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "orders"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPASSWORD: ${ORDERS_LOCAL_PASSWORD:?Generate .env as shown in README.md}
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+volumes:
+  orders-data:

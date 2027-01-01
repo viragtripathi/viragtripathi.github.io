@@ -172,7 +172,10 @@ window.lessons.push(...[
       ['Feature flag', 'A switch in software that lets a team turn a feature on or off for selected users without rebuilding the app.'],
       ['Production', 'The live setting where real people use the software and its actions can affect actual records.'],
       ['Deployment', 'Putting a version of software or a model in place so it can run. A team can install it on a server before letting users try it.'],
-      ['Versioning', 'Giving each revision its own name or number so you can tell which one ran and compare it with earlier versions.']
+      ['Versioning', 'Giving each revision its own name or number so you can tell which one ran and compare it with earlier versions.'],
+      ['Failover', 'Switching service to a healthy replacement when the original becomes unavailable. An app may need to reconnect and retry unfinished work.'],
+      ['Recovery point objective (RPO)', 'How much recent history the business can tolerate losing, measured in time. A five-minute target means restoring at least through 11:55 after a noon failure.'],
+      ['Recovery time objective (RTO)', 'How long the business can tolerate a disruption. With a 30-minute target, checkout should work by 12:30 after a noon outage.']
     ],
     quiz: ['The same plan and delay now map to a different correct charge after a policy change. Which change does this illustrate?', ['Only a change in traffic volume', 'A slower model', 'Concept drift for a prediction based on plan and delay'], 2, 'The relationship between those inputs and the expected charge has changed. Including a policy version can help distinguish the old rule from the new one.'],
     sources: [

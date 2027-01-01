@@ -7,15 +7,18 @@ import sys
 from tempfile import TemporaryDirectory
 
 import build_narration
+import build_order_starter
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILDS = {
     'scripts/build_site.py': ('index.html', 'licensing.html', 'work/ai.html', 'work/debezium.html', 'work/ibm.html'),
     'scripts/build_ai_labs.py': ('ai/ai-labs.py', 'ai/ai-labs.ipynb', 'ai/python-essentials.py'),
+    'scripts/build_order_starter.py': ('ai/order-service.zip',),
     'scripts/build_lab.py': ('lab/Pips-AI-Lab.html',),
 }
 INPUTS = (
     'LICENSE', 'content/portfolio.json', 'ai/content/labs.js', 'ai/content/python.js',
+    *build_order_starter.INPUTS,
     'lab/index.html', 'lab/audio/*.mp3', 'assets/favicon.svg', 'assets/*.css', 'assets/*.js',
 )
 

@@ -1,0 +1,5 @@
+*
+!.dockerignore
+!Dockerfile
+!api.py
+!requirements.txt

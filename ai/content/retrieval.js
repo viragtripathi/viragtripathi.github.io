@@ -178,7 +178,14 @@ window.lessons.push(
       ['Freshness', 'How up to date the information is. A store’s count from a minute ago may be more useful than yesterday’s count.'],
       ['Access control', 'The rules and checks that decide who can see or change information. A branch manager might be able to open only their own store’s records.'],
       ['Cache', 'A place to keep data or the result of earlier work so the next request can reuse it quickly.'],
-      ['Changefeed', 'A stream of messages about changes to data. When a manager edits a policy, the search service can receive a message telling it which page changed.']
+      ['Changefeed', 'A stream of messages about changes to data. When a manager edits a policy, the search service can receive a message telling it which page changed.'],
+      ['System of record (SOR)', 'The place trusted to settle a particular fact. A search result may show an old address. The customer profile service owns the current one.'],
+      ['Online transaction processing (OLTP)', 'Handling many short requests, such as saving an order or checking one receipt, while people use the app.'],
+      ['Online analytical processing (OLAP)', 'Exploring many records together to answer questions such as which stores grew fastest last year.'],
+      ['Write-ahead log (WAL)', 'A record of changes that a database writes before flushing the changed data pages to disk. PostgreSQL can use it to recover and to feed a change stream.'],
+      ['Replication lag', 'The gap between a change at the source and its appearance in a copy. A receipt may be available while a sales report still excludes that order.'],
+      ['Primary key', 'One column or a set of columns that uniquely identifies each row. For example, two orders cannot share the same primary key.'],
+      ['Write skew', 'Two transactions each read the same state and make changes to different rows. Together they can break a rule, such as keeping one reviewer on duty.']
     ],
     quiz: ['After revision 9 deletes a page, a delayed copy of revision 8 arrives. What should the consumer do?', ['Keep the deletion marker and reject the older write.', 'Restore revision 8 because it arrived last.', 'Keep both versions searchable until tomorrow.'], 0, 'In this versioned design the deletion is newer. Arrival time alone cannot establish which state should win.'],
     sources: [['Cockroach Labs · Changefeed delivery guarantees', 'https://www.cockroachlabs.com/docs/stable/changefeed-messages'], ['Microsoft · Document-level access control', 'https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview']]
